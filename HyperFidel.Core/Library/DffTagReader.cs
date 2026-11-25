@@ -155,9 +155,21 @@ internal static class DffTagReader
         p = mimeEnd + 1;
         if (p >= end) return;
         p++; // picture type
-        // description, terminated by a single 0x00 (Latin1/UTF8) or 0x0000 (UTF-16)
-        while (p < end && data[p] != 0) p += encoding is 1 or 2 ? 2 : 1;
-        p += encoding is 1 or 2 ? 2 : 1;
+        // Description is terminated by one 0x00 (Latin1/UTF8) or a two-byte
+        // 0x0000 code unit (UTF-16), optionally preceded by a BOM. Skipping a
+        // single byte for UTF-16 shifts the embedded image data and corrupts it.
+        if (encoding is 1 or 2)
+        {
+            while (p + 1 < end && !(data[p] == 0 && data[p + 1] == 0))
+                p += 2;
+            p = Math.Min(end, p + 2);
+        }
+        else
+        {
+            while (p < end && data[p] != 0)
+                p++;
+            p = Math.Min(end, p + 1);
+        }
         if (p >= end) return;
 
         var image = new byte[end - p];

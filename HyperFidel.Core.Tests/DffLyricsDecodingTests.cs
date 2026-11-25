@@ -4,8 +4,9 @@ using Xunit;
 namespace HyperFidel.Core.Tests;
 
 /// <summary>
-/// Verifies that ID3v2.3 USLT lyrics with a BOM-prefixed UTF-16 description are
-/// decoded correctly instead of being shifted by one byte and turned into mojibake.
+/// Verifies that ID3v2.3 unsynchronised lyrics and picture frames whose
+/// description is a BOM-prefixed UTF-16 string are decoded at the correct byte
+/// offset instead of being shifted and turned into mojibake / corrupt images.
 /// </summary>
 public sealed class DffLyricsDecodingTests
 {
@@ -16,20 +17,21 @@ public sealed class DffLyricsDecodingTests
     [Fact]
     public void Apply_Utf16UsltWithBomDescription_DecodesChineseLyrics()
     {
-        var root = Path.Combine(
-            Path.GetTempPath(), $"hyperfidel-dff-lyrics-{Guid.NewGuid():N}");
-        Directory.CreateDirectory(root);
+        var root = TestRoot();
         var file = Path.Combine(root, "track.dff");
         const string lyrics =
             "[00:24.00]曾经说出 今生不爱你\r\n[00:30.00]我共你是 但有份没有缘";
         try
         {
-            BuildDffWithUslt(file, lyrics);
-            var record = new TrackRecord
-            {
-                Path = file, SourcePath = file, FileName = "track.dff"
-            };
+            var payload = new MemoryStream();
+            payload.WriteByte(0x01); // UTF-16LE
+            payload.Write(new byte[] { (byte)'c', (byte)'h', (byte)'i' });
+            payload.Write(new byte[] { 0xFF, 0xFE, 0x00, 0x00 }); // BOM-only empty description
+            payload.Write(new byte[] { 0xFF, 0xFE }); // lyrics BOM
+            payload.Write(System.Text.Encoding.Unicode.GetBytes(lyrics));
+            BuildDff(file, "USLT", payload.ToArray());
 
+            var record = NewRecord(file);
             DffTagReader.Apply(record, file);
 
             Assert.Equal(lyrics, record.Lyrics);
@@ -41,26 +43,59 @@ public sealed class DffLyricsDecodingTests
     }
 
     /// <summary>
-    /// Builds a minimal DFF whose DIIN chunk contains an ID3v2.3 tag with one
-    /// USLT frame: UTF-16 text, "chi" language, BOM-only empty description.
+    /// A UTF-16 APIC frame with a BOM-prefixed empty description preserves the
+    /// embedded image bytes exactly.
     /// </summary>
-    /// <param name="path">Destination file path.</param>
-    /// <param name="lyrics">Lyrics text to embed.</param>
-    private static void BuildDffWithUslt(string path, string lyrics)
+    [Fact]
+    public void Apply_Utf16ApicWithBomDescription_PreservesCoverBytes()
     {
-        using var description = new MemoryStream();
-        description.Write(new byte[] { 0xFF, 0xFE, 0x00, 0x00 }); // UTF-16LE BOM + terminator
-        using var payload = new MemoryStream();
-        payload.WriteByte(0x01); // UTF-16LE
-        payload.Write(new byte[] { (byte)'c', (byte)'h', (byte)'i' });
-        payload.Write(description.ToArray());
-        payload.Write(new byte[] { 0xFF, 0xFE }); // lyrics BOM
-        var lyricBytes = System.Text.Encoding.Unicode.GetBytes(lyrics);
-        payload.Write(lyricBytes);
+        var root = TestRoot();
+        var file = Path.Combine(root, "cover.dff");
+        var image = new byte[] { 0x89, 0x50, 0x4E, 0x47, 0x00, 0x01, 0x02, 0x03, 0xFF };
+        try
+        {
+            var payload = new MemoryStream();
+            payload.WriteByte(0x01); // UTF-16LE
+            payload.Write(System.Text.Encoding.ASCII.GetBytes("image/png"));
+            payload.WriteByte(0x00); // mime terminator
+            payload.WriteByte(0x03); // picture type: front cover
+            payload.Write(new byte[] { 0xFF, 0xFE, 0x00, 0x00 }); // BOM-only empty description
+            payload.Write(image);
+            BuildDff(file, "APIC", payload.ToArray());
 
-        var frame = payload.ToArray();
+            var record = NewRecord(file);
+            DffTagReader.Apply(record, file);
+
+            Assert.Equal(image, record.CoverData);
+            Assert.Equal("image/png", record.CoverMimeType);
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    private static string TestRoot()
+    {
+        var root = Path.Combine(
+            Path.GetTempPath(), $"hyperfidel-dff-{Guid.NewGuid():N}");
+        Directory.CreateDirectory(root);
+        return root;
+    }
+
+    private static TrackRecord NewRecord(string path) => new()
+    {
+        Path = path, SourcePath = path, FileName = Path.GetFileName(path)
+    };
+
+    /// <summary>Builds a minimal DFF whose DIIN chunk holds one ID3v2.3 frame.</summary>
+    /// <param name="path">Destination file path.</param>
+    /// <param name="frameId">Four-character ID3 frame identifier.</param>
+    /// <param name="frame">Raw frame payload.</param>
+    private static void BuildDff(string path, string frameId, byte[] frame)
+    {
         using var tagBody = new MemoryStream();
-        tagBody.Write(new byte[] { (byte)'U', (byte)'S', (byte)'L', (byte)'T' });
+        tagBody.Write(System.Text.Encoding.ASCII.GetBytes(frameId));
         var size = frame.Length;
         tagBody.Write(new byte[]
         {
@@ -83,7 +118,6 @@ public sealed class DffLyricsDecodingTests
         var id3Bytes = id3.ToArray();
 
         using var file = new FileStream(path, FileMode.Create, FileAccess.Write);
-        // Minimal DSDIFF header: FRM8 + size + DSD ; then DIIN chunk with the ID3 tag.
         file.Write(new byte[] { (byte)'F', (byte)'R', (byte)'M', (byte)'8' });
         var frmSize = 4 + 4 + 4 + 4 + id3Bytes.Length;
         file.Write(new byte[]

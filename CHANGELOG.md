@@ -11,9 +11,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Chinese lyrics embedded in DFF files are no longer garbled. The ID3v2.3
   unsynchronised-lyrics reader now skips a UTF-16 description by its two-byte
   terminator and strips the leading byte-order mark, so the lyric text starts at
-  the correct byte. Lyrics display now prefers the decoded embedded text over
-  legacy online-download fields, which could contain mojibake. Libraries scanned
-  before this fix pick up correct lyrics after a full metadata refresh.
+  the correct byte. The same description-terminator fix also applies to embedded
+  cover images. Lyrics display now prefers the decoded embedded text over legacy
+  online-download fields, which could contain mojibake. Libraries scanned before
+  this fix pick up correct lyrics and per-track covers after a full metadata
+  refresh.
 - Tracks in the same album that carry different embedded cover images now show
   their own cover in the now-playing view, lyrics background and system media
   metadata instead of all sharing the album's first cover. Each track's artwork
