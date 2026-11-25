@@ -103,15 +103,14 @@ internal sealed class LocalNowPlayingMetadataProvider : INowPlayingMetadataProvi
         using var db = AudioDatabase.OpenDefault();
         var record = db.GetByPath(track.PlaybackPath);
 
-        // Embedded tag lyrics are already decoded by TagLib and take priority.
-        if (record is not null &&
-            (!string.IsNullOrWhiteSpace(record.DownloadedLyrics ?? record.Lyrics) ||
-             !string.IsNullOrWhiteSpace(record.SyncedLyrics)))
+        // Only embedded tag lyrics are used. The legacy downloaded_lyrics and
+        // synced_lyrics columns came from the removed online lookup and can hold
+        // mojibake (e.g. GBK bytes decoded as Latin-1), so they must never take
+        // priority over the correctly decoded embedded text.
+        if (record is not null && !string.IsNullOrWhiteSpace(record.Lyrics))
         {
-            return Task.FromResult<NowPlayingLyrics?>(new NowPlayingLyrics(
-                record.DownloadedLyrics ?? record.Lyrics,
-                record.SyncedLyrics,
-                record.LyricsFetchedAt));
+            return Task.FromResult<NowPlayingLyrics?>(
+                new NowPlayingLyrics(record.Lyrics, null, null));
         }
 
         // No embedded lyrics: read a local sidecar .lrc next to the audio file,

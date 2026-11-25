@@ -108,14 +108,24 @@ internal static class DffTagReader
         var encoding = data[offset];
         var p = offset + 1;
         var end = offset + length;
-        // language (3 bytes) then a terminated description
+        // Language (3 ASCII bytes) precedes the description. For UTF-16 the
+        // description is a sequence of 2-byte code units terminated by 0x0000
+        // (often preceded by a BOM, e.g. FF FE 00 00 for an empty description).
+        // The terminator is TWO bytes; skipping only one shifts the whole lyric
+        // stream by a byte and turns Chinese text into mojibake.
         p += 3;
-        while (p < end && data[p] != 0)
+        if (encoding is 1 or 2)
         {
-            p += encoding is 1 or 2 ? 2 : 1;
-            if (encoding is 1 or 2 && p > offset + 1 && data[p - 1] == 0 && data[p] == 0) { p++; break; }
+            while (p + 1 < end && !(data[p] == 0 && data[p + 1] == 0))
+                p += 2;
+            p = Math.Min(end, p + 2);
         }
-        if (p < end) p++;
+        else
+        {
+            while (p < end && data[p] != 0)
+                p++;
+            p = Math.Min(end, p + 1);
+        }
         if (p >= end) return string.Empty;
         var payload = new ReadOnlySpan<byte>(data, p, end - p);
         var value = encoding switch
@@ -125,6 +135,10 @@ internal static class DffTagReader
             3 => Encoding.UTF8.GetString(payload),
             _ => Encoding.Latin1.GetString(payload)
         };
+        // GetString decodes a leading BOM into U+FEFF; strip it so it cannot
+        // shift enhanced-LRC timestamp parsing or show as a stray glyph.
+        if (value.Length > 0 && value[0] == '\uFEFF')
+            value = value[1..];
         return value.TrimEnd('\0').Trim();
     }
 
