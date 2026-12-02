@@ -30,3 +30,6 @@ Logo/only_logo.ai
 *.snupkg
 *.trx
 *.log
+
+# Local git worktrees
+.worktrees/
