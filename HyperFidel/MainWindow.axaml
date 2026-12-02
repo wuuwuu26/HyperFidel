@@ -2677,15 +2677,17 @@
                                    FontWeight="Bold"
                                    LetterSpacing="2.4"
                                    Foreground="{DynamicResource AppAccentBrush}"/>
-                        <Border Width="264" Height="264"
-                                Margin="0,18,0,0"
+                        <Border Margin="0,18,0,0"
                                 CornerRadius="14"
-                                ClipToBounds="True"
-                                Background="{DynamicResource AppArtworkPlaceholderBrush}"
                                 BoxShadow="0 16 40 0 #90000000">
-                            <Image x:Name="LyricsCoverImage"
-                                   Stretch="UniformToFill"
-                                   Source="{Binding Source, ElementName=LyricsBackgroundImage}"/>
+                            <Border Width="264" Height="264"
+                                    Background="{DynamicResource AppArtworkPlaceholderBrush}"
+                                    CornerRadius="14"
+                                    ClipToBounds="True">
+                                <Image x:Name="LyricsCoverImage"
+                                       Stretch="UniformToFill"
+                                       Source="{Binding Source, ElementName=LyricsBackgroundImage}"/>
+                            </Border>
                         </Border>
                         <TextBlock Text="{Binding Text, ElementName=NowPlayingTitleBlock}"
                                    Margin="0,22,0,0"
