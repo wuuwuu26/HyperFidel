@@ -2630,9 +2630,9 @@
                 <Border>
                     <Border.Background>
                         <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
-                            <GradientStop Color="#4D0C1725" Offset="0"/>
-                            <GradientStop Color="#A60C1725" Offset="0.55"/>
-                            <GradientStop Color="#E608111E" Offset="1"/>
+                            <GradientStop Color="#3D0C1725" Offset="0"/>
+                            <GradientStop Color="#9E0C1725" Offset="0.55"/>
+                            <GradientStop Color="#F208111E" Offset="1"/>
                         </LinearGradientBrush>
                     </Border.Background>
                 </Border>
@@ -2650,15 +2650,17 @@
                             Content="{DynamicResource L_ImmersivePlayback}"
                             Click="ImmersiveLyricsButton_OnClick"/>
                     <Button x:Name="RefreshLyricsButton"
-                            Theme="{StaticResource TransportBtnTheme}"
+                            Padding="12,6"
+                            Theme="{StaticResource HeaderFilterButtonTheme}"
                             ToolTip.Tip="{DynamicResource L_RefreshLyrics}"
                             Click="RefreshLyricsButton_OnClick">
-                        <TextBlock Text="↻" FontSize="{DynamicResource FontSizeTitle}"/>
+                        <TextBlock Text="↻" FontSize="{DynamicResource FontSizeBody}"/>
                     </Button>
-                    <Button Theme="{StaticResource TransportBtnTheme}"
+                    <Button Padding="12,6"
+                            Theme="{StaticResource HeaderFilterButtonTheme}"
                             ToolTip.Tip="{DynamicResource L_CloseLyrics}"
                             Click="CloseLyricsButton_OnClick">
-                        <TextBlock Text="×" FontSize="{DynamicResource FontSizeTitle}"/>
+                        <TextBlock Text="×" FontSize="{DynamicResource FontSizeBody}"/>
                     </Button>
                 </StackPanel>
 
@@ -2667,73 +2669,54 @@
                         <ColumnDefinition Width="330"/>
                         <ColumnDefinition Width="*"/>
                     </Grid.ColumnDefinitions>
-                    <Border Grid.Column="0"
-                            VerticalAlignment="Center"
-                            Background="{StaticResource LyricsHifiPanelBrush}"
-                            BorderBrush="{StaticResource CardHoverGradientBrush}"
-                            BorderThickness="1"
-                            CornerRadius="18"
-                            Padding="22"
-                            BoxShadow="0 18 42 0 #90000000">
-                        <StackPanel>
-                            <TextBlock Text="HYPERFIDEL"
+                    <StackPanel Grid.Column="0"
+                                VerticalAlignment="Center"
+                                Margin="0,0,0,0">
+                        <TextBlock Text="HYPERFIDEL"
+                                   FontSize="10"
+                                   FontWeight="Bold"
+                                   LetterSpacing="2.4"
+                                   Foreground="{DynamicResource AppAccentBrush}"/>
+                        <Border Width="264" Height="264"
+                                Margin="0,18,0,0"
+                                CornerRadius="14"
+                                ClipToBounds="True"
+                                Background="{DynamicResource AppArtworkPlaceholderBrush}"
+                                BoxShadow="0 16 40 0 #90000000">
+                            <Image x:Name="LyricsCoverImage"
+                                   Stretch="UniformToFill"
+                                   Source="{Binding Source, ElementName=LyricsBackgroundImage}"/>
+                        </Border>
+                        <TextBlock Text="{Binding Text, ElementName=NowPlayingTitleBlock}"
+                                   Margin="0,22,0,0"
+                                   FontSize="23"
+                                   FontWeight="SemiBold"
+                                   TextTrimming="CharacterEllipsis"
+                                   Foreground="{DynamicResource AppPrimaryTextBrush}"/>
+                        <TextBlock Text="{Binding Text, ElementName=NowPlayingArtistBlock}"
+                                   Margin="0,6,0,0"
+                                   FontSize="15"
+                                   TextTrimming="CharacterEllipsis"
+                                   Foreground="{DynamicResource AppSecondaryTextBrush}"/>
+                        <TextBlock Text="{Binding Text, ElementName=NowPlayingAlbumBlock}"
+                                   Margin="0,3,0,0"
+                                   FontSize="13"
+                                   TextTrimming="CharacterEllipsis"
+                                   Foreground="{DynamicResource AppMutedTextBrush}"/>
+                        <StackPanel Margin="0,20,0,0">
+                            <TextBlock Text="{DynamicResource L_OutputQuality}"
                                        FontSize="10"
-                                       FontWeight="Bold"
-                                       LetterSpacing="2.4"
-                                       Foreground="{DynamicResource AppAccentBrush}"/>
-                            <Border Margin="0,12,0,0"
-                                    BorderBrush="{StaticResource GenreCloudNodeBorderBrush}"
-                                    BorderThickness="1"
-                                    CornerRadius="14"
-                                    Padding="4"
-                                    Background="#080706">
-                                <Border Width="264" Height="264"
-                                        CornerRadius="10"
-                                        ClipToBounds="True"
-                                        Background="{DynamicResource AppArtworkPlaceholderBrush}">
-                                    <Image x:Name="LyricsCoverImage"
-                                           Stretch="UniformToFill"
-                                           Source="{Binding Source, ElementName=LyricsBackgroundImage}"/>
-                                </Border>
-                            </Border>
-                            <TextBlock Text="{Binding Text, ElementName=NowPlayingTitleBlock}"
-                                       Margin="0,18,0,0"
-                                       FontSize="23"
                                        FontWeight="SemiBold"
-                                       TextTrimming="CharacterEllipsis"
-                                       Foreground="{DynamicResource AppPrimaryTextBrush}"/>
-                            <TextBlock Text="{Binding Text, ElementName=NowPlayingArtistBlock}"
-                                       Margin="0,6,0,0"
-                                       FontSize="15"
-                                       TextTrimming="CharacterEllipsis"
+                                       LetterSpacing="1.2"
                                        Foreground="{DynamicResource AppMutedTextBrush}"/>
-                            <TextBlock Text="{Binding Text, ElementName=NowPlayingAlbumBlock}"
-                                       Margin="0,3,0,0"
-                                       FontSize="13"
-                                       TextTrimming="CharacterEllipsis"
-                                       Foreground="{DynamicResource AppMutedTextBrush}"/>
-                            <Border Margin="0,16,0,0"
-                                    Background="#0E0D0A"
-                                    BorderBrush="{StaticResource GenreCloudBreadcrumbBorderBrush}"
-                                    BorderThickness="1"
-                                    CornerRadius="10"
-                                    Padding="12,8">
-                                <StackPanel>
-                                    <TextBlock Text="{DynamicResource L_OutputQuality}"
-                                               FontSize="10"
-                                               FontWeight="SemiBold"
-                                               LetterSpacing="1.2"
-                                               Foreground="{DynamicResource AppMutedTextBrush}"/>
-                                    <TextBlock x:Name="LyricsFormatTextBlock"
-                                               Text="{Binding Text, ElementName=FileInfoTextBlock}"
-                                               Margin="0,3,0,0"
-                                               FontSize="12"
-                                               Foreground="{DynamicResource AppAccentBrush}"
-                                               TextWrapping="Wrap"/>
-                                </StackPanel>
-                            </Border>
+                            <TextBlock x:Name="LyricsFormatTextBlock"
+                                       Text="{Binding Text, ElementName=FileInfoTextBlock}"
+                                       Margin="0,4,0,0"
+                                       FontSize="12"
+                                       Foreground="{DynamicResource AppAccentBrush}"
+                                       TextWrapping="Wrap"/>
                         </StackPanel>
-                    </Border>
+                    </StackPanel>
                     <Grid Grid.Column="1" Margin="46,0,0,0">
                         <ListBox x:Name="LyricsListBox"
                                  x:DataType="local:LyricLineViewModel"
@@ -2775,7 +2758,7 @@
                                     </Setter>
                                     <Style Selector="^:selected">
                                         <Setter Property="Foreground" Value="{DynamicResource AppPrimaryTextBrush}"/>
-                                        <Setter Property="FontSize" Value="26"/>
+                                        <Setter Property="FontSize" Value="23"/>
                                         <Setter Property="FontWeight" Value="Bold"/>
                                         <Setter Property="Opacity" Value="1"/>
                                     </Style>

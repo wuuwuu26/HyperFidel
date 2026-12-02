@@ -93,6 +93,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- The immersive playback page now uses one minimal visual style: the album
+  cover sits directly on the blurred artwork backdrop with a soft shadow
+  instead of a gold-rimmed card, the output-quality line is plain text, and
+  the top actions share one button theme. The active lyric line is gentler,
+  and the veil is deepened so lyrics stay readable.
 - Renaming to HyperFidel keeps existing installations working: the default data
   root moves from `%LOCALAPPDATA%\HyperFi` to `%LOCALAPPDATA%\HyperFidel` and
   copies the previous library on first launch, `HYPERFI_DATA_DIR` is replaced by
