@@ -403,10 +403,15 @@ public partial class MainWindow : Window
 
         await Dispatcher.UIThread.InvokeAsync(() =>
         {
+            if (!string.Equals(row.ThumbnailPath, path, StringComparison.OrdinalIgnoreCase))
+            {
+                (image as IDisposable)?.Dispose();
+                return;
+            }
+
             row.ThumbnailLoadQueued = false;
-            row.ThumbnailLoadCompleted = image is not null;
-            if (string.Equals(row.ThumbnailPath, path, StringComparison.OrdinalIgnoreCase))
-                row.Thumbnail = image;
+            row.ThumbnailLoadCompleted = image is not null || !IsHttpUrl(path);
+            row.Thumbnail = image;
         }, DispatcherPriority.Background);
     }
 
