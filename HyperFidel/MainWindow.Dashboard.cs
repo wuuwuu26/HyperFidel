@@ -482,7 +482,7 @@ public partial class MainWindow : Window
 
         var hero = new Border
         {
-            Height = 160,
+            MinHeight = 160,
             Background = FindResource<IBrush>("DashboardHeroBackgroundBrush"),
             CornerRadius = new CornerRadius(16),
             ClipToBounds = true,
@@ -503,9 +503,9 @@ public partial class MainWindow : Window
             Padding = new Thickness(27, 21)
         };
         var layout = new Grid();
-        layout.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1.05, GridUnitType.Star) });
+        layout.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         layout.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(24) });
-        layout.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1.35, GridUnitType.Star) });
+        layout.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1.15, GridUnitType.Star) });
 
         var stack = new StackPanel { Spacing = 5, VerticalAlignment = VerticalAlignment.Center };
         stack.Children.Add(new TextBlock
@@ -535,7 +535,7 @@ public partial class MainWindow : Window
             Margin = new Thickness(0, 2, 0, 10)
         });
 
-        var actions = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 10 };
+        var actions = new WrapPanel { Orientation = Orientation.Horizontal };
         var randomButton = DashboardHeroButton(LocalizationManager.Current.DashboardRandomPlayback, primary: true);
         randomButton.Click += DashboardRandomPlayback_OnClick;
         actions.Children.Add(randomButton);
@@ -553,10 +553,9 @@ public partial class MainWindow : Window
         Grid.SetColumn(stack, 0);
         layout.Children.Add(stack);
 
-        var stats = new StackPanel
+        var stats = new WrapPanel
         {
             Orientation = Orientation.Horizontal,
-            Spacing = 12,
             HorizontalAlignment = HorizontalAlignment.Right,
             VerticalAlignment = VerticalAlignment.Center
         };
@@ -594,7 +593,8 @@ public partial class MainWindow : Window
             BorderBrush = primary ? FindResource<IBrush>("AppAccentBrush") : new SolidColorBrush(Color.Parse("#7A6742")),
             BorderThickness = new Thickness(1),
             CornerRadius = new CornerRadius(9),
-            Cursor = new Cursor(StandardCursorType.Hand)
+            Cursor = new Cursor(StandardCursorType.Hand),
+            Margin = new Thickness(0, 0, 10, 4)
         };
         return button;
     }
@@ -646,9 +646,11 @@ public partial class MainWindow : Window
         });
         return new Border
         {
-            Width = 148,
-            MinHeight = 126,
-            Padding = new Thickness(14, 12),
+            MinWidth = 92,
+            MaxWidth = 148,
+            MinHeight = 106,
+            Margin = new Thickness(6, 6, 6, 6),
+            Padding = new Thickness(12, 10),
             CornerRadius = new CornerRadius(12),
             Background = new SolidColorBrush(Color.FromArgb(0xB5, 0x1A, 0x14, 0x0A)),
             BorderBrush = new SolidColorBrush(Color.Parse("#3A3222")),

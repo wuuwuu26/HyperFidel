@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed
+
+- The Dashboard greeting hero no longer clips its counters in narrow or
+  scaled-down windows. The four summary cards shrink and wrap into a balanced
+  grid, and the hero grows in height as needed.
+
 ## [0.3.0] - 2026-12-06
 
 ### Fixed
