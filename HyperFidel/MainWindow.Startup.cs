@@ -427,7 +427,7 @@ public partial class MainWindow : Window
             NowPlayingArtworkImage.Source = CreateArtworkImage(artworkPaths?.Thumb96Path, 96);
             LyricsBackgroundImage.Source = CreateArtworkImage(
                 artworkPaths?.OriginalPath ?? artworkPaths?.Thumb320Path,
-                1600);
+                3000);
             var trackInfo = db.GetTrackIdAndFavorite(path);
             var artist = db.GetArtistByTrackPath(path);
             _currentTrackId = trackInfo?.Id;
