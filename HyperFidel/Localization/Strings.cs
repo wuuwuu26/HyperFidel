@@ -497,6 +497,8 @@ public sealed record LocalizedStrings(
     public string RecentAlbums { get; init; } = "";
     /// <summary>Gets the dashboard album-recommendations section title.</summary>
     public string AlbumRecommendations { get; init; } = "";
+    /// <summary>Gets the dashboard track-recommendations section title.</summary>
+    public string TrackRecommendations { get; init; } = "";
     /// <summary>Gets the recommendation mood option that applies no mood preference.</summary>
     public string RecommendationMoodAll { get; init; } = "";
     /// <summary>Gets the relaxed recommendation mood option.</summary>

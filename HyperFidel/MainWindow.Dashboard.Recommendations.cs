@@ -296,9 +296,14 @@ public partial class MainWindow : Window
     private static bool ContainsAny(string value, params string[] tokens) =>
         tokens.Any(token => value.Contains(token, StringComparison.Ordinal));
 
-    // Rendering of ranked track rows is owned by the separate UI-layer task;
-    // this data-layer change keeps the filter controls and a temporary empty
-    // content host so the section compiles without album-card rendering.
+    /// <summary>
+    /// Builds the Dashboard recommendation section: period and mood filters, a
+    /// List/Stage switch, and ranked playable track rows. The default Stage view
+    /// renders a five-position song-card carousel; the List view renders compact
+    /// track strips. Either view starts playback at the selected track with the
+    /// full recommendation list as its queue.
+    /// </summary>
+    /// <param name="tracks">Ranked, playable recommendation track rows.</param>
     private void DashboardBuildRecommendations(List<ContentRow> tracks)
     {
         var period = new ComboBox
@@ -372,10 +377,11 @@ public partial class MainWindow : Window
         var contentHost = new Border();
         void ApplyViewMode()
         {
-            // Track-row rendering is provided by the companion UI task.
             contentHost.Child = tracks.Count == 0
                 ? DashboardNoDataText(LocalizationManager.Current.RecommendationNoMatches)
-                : DashboardNoDataText(LocalizationManager.Current.RecommendationNoMatches);
+                : _settings.DashboardRecommendationStageView
+                    ? DashboardCreateRecommendationStage(tracks)
+                    : DashboardCreateRecommendationTrackList(tracks);
         }
 
         listMode.IsCheckedChanged += (_, _) =>
@@ -396,22 +402,139 @@ public partial class MainWindow : Window
         };
         ApplyViewMode();
         DashboardPanel.Children.Add(DashboardBuildMediaSectionCard(
-            LocalizationManager.Current.AlbumRecommendations,
+            LocalizationManager.Current.TrackRecommendations,
             null,
             contentHost,
             null,
             filters));
     }
 
-    /// <summary>Builds the tall cover-flow stage used by Dashboard album recommendations.</summary>
-    /// <param name="albums">Ranked recommendation albums.</param>
+    /// <summary>Builds the List view of ranked recommendation tracks as compact playable strips.</summary>
+    /// <param name="tracks">Ranked, playable recommendation track rows.</param>
+    /// <returns>A vertically scrolling strip host.</returns>
+    private Control DashboardCreateRecommendationTrackList(IReadOnlyList<ContentRow> tracks)
+    {
+        var panel = new StackPanel { Spacing = 2 };
+        foreach (var track in tracks)
+            panel.Children.Add(DashboardBuildRecommendationTrackRow(track, tracks));
+
+        return new ScrollViewer
+        {
+            Content = panel,
+            VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
+            HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
+            MaxHeight = 430
+        };
+    }
+
+    /// <summary>Builds one compact recommendation track row with cover, title and artist.</summary>
+    /// <param name="track">The track row to render.</param>
+    /// <param name="allTracks">The full ranked list used as the playback queue.</param>
+    /// <returns>A playable bordered strip.</returns>
+    private Border DashboardBuildRecommendationTrackRow(ContentRow track, IReadOnlyList<ContentRow> allTracks)
+    {
+        EnsureArtworkHydrated(track);
+        var row = new Border
+        {
+            Height = 52,
+            Padding = new Thickness(8, 4),
+            Background = FindResource<IBrush>("AppSurfaceBrush"),
+            BorderBrush = FindResource<IBrush>("AppGridLineBrush"),
+            BorderThickness = new Thickness(0, 0, 0, 1),
+            CornerRadius = new CornerRadius(4),
+            Cursor = new Cursor(StandardCursorType.Hand)
+        };
+
+        var grid = new Grid { ColumnDefinitions =
+        {
+            new ColumnDefinition(GridLength.Auto),
+            new ColumnDefinition(new GridLength(1, GridUnitType.Star)),
+            new ColumnDefinition(GridLength.Auto)
+        } };
+
+        var artFrame = new Border
+        {
+            Width = 40,
+            Height = 40,
+            Background = FindResource<IBrush>("AppArtworkPlaceholderBrush"),
+            BorderBrush = FindResource<IBrush>("AppArtworkEdgeBrush"),
+            BorderThickness = new Thickness(1),
+            CornerRadius = new CornerRadius(3),
+            ClipToBounds = true,
+            VerticalAlignment = VerticalAlignment.Center
+        };
+        var art = new Image
+        {
+            Width = 40,
+            Height = 40,
+            Stretch = Stretch.UniformToFill,
+            IsHitTestVisible = false,
+            Source = track.Thumbnail ?? track.Artwork
+        };
+        artFrame.Child = art;
+        grid.Children.Add(artFrame);
+
+        var texts = new StackPanel
+        {
+            Margin = new Thickness(10, 0, 6, 0),
+            VerticalAlignment = VerticalAlignment.Center,
+            Spacing = 2
+        };
+        texts.Children.Add(new TextBlock
+        {
+            Text = string.IsNullOrWhiteSpace(track.Title) ? LocalizationManager.Current.Unknown : track.Title,
+            FontSize = ResolveFontSize("FontSizeCaption"),
+            FontWeight = FontWeight.SemiBold,
+            Foreground = FindResource<IBrush>("AppPrimaryTextBrush"),
+            TextTrimming = TextTrimming.CharacterEllipsis,
+            MaxLines = 1
+        });
+        texts.Children.Add(new TextBlock
+        {
+            Text = track.Artist ?? string.Empty,
+            FontSize = ResolveFontSize("FontSizeMeta"),
+            Foreground = FindResource<IBrush>("AppSecondaryTextBrush"),
+            TextTrimming = TextTrimming.CharacterEllipsis,
+            MaxLines = 1,
+            IsVisible = !string.IsNullOrWhiteSpace(track.Artist)
+        });
+        Grid.SetColumn(texts, 1);
+        grid.Children.Add(texts);
+
+        if (!string.IsNullOrWhiteSpace(track.Duration))
+        {
+            var duration = new TextBlock
+            {
+                Text = track.Duration,
+                FontSize = ResolveFontSize("FontSizeMeta"),
+                Foreground = FindResource<IBrush>("AppSecondaryTextBrush"),
+                VerticalAlignment = VerticalAlignment.Center
+            };
+            Grid.SetColumn(duration, 2);
+            grid.Children.Add(duration);
+        }
+
+        row.Child = grid;
+        ToolTip.SetTip(row, track.Title);
+        row.PointerReleased += async (_, e) =>
+        {
+            if (FindAncestor<Button>(e.Source as Visual) is not null)
+                return;
+            e.Handled = true;
+            await PlayTrackFromRowsAsync(track, allTracks.ToList());
+        };
+        return row;
+    }
+
+    /// <summary>Builds the tall cover-flow stage used by Dashboard track recommendations.</summary>
+    /// <param name="tracks">Ranked recommendation track rows.</param>
     /// <returns>A stage with circular previous/next navigation.</returns>
-    private Control DashboardCreateRecommendationStage(IReadOnlyList<DashboardAlbum> albums)
+    private Control DashboardCreateRecommendationStage(IReadOnlyList<ContentRow> tracks)
     {
         _dashboardRecommendationStageIndex = Math.Clamp(
             _dashboardRecommendationStageIndex,
             0,
-            Math.Max(0, albums.Count - 1));
+            Math.Max(0, tracks.Count - 1));
         var stage = new Grid
         {
             Height = 430,
@@ -426,7 +549,7 @@ public partial class MainWindow : Window
         var next = DashboardCreateCarouselButton(forward: true);
         previous.Width = next.Width = 32;
         previous.Height = next.Height = 32;
-        previous.IsEnabled = next.IsEnabled = albums.Count > 1;
+        previous.IsEnabled = next.IsEnabled = tracks.Count > 1;
         var navigation = new StackPanel
         {
             Orientation = Orientation.Horizontal,
@@ -443,24 +566,26 @@ public partial class MainWindow : Window
         var moving = false;
         Grid? deck = null;
         deck = DashboardBuildRecommendationStageDeck(
-            albums,
+            tracks,
             _dashboardRecommendationStageIndex,
-            direction => _ = MoveAsync(direction));
+            direction => _ = MoveAsync(direction),
+            tracks);
         viewport.Children.Add(deck);
 
         async Task MoveAsync(int direction)
         {
-            if (moving || albums.Count < 2)
+            if (moving || tracks.Count < 2)
                 return;
             moving = true;
             previous.IsEnabled = next.IsEnabled = false;
             var oldDeck = deck!;
             _dashboardRecommendationStageIndex =
-                (_dashboardRecommendationStageIndex + direction + albums.Count) % albums.Count;
+                (_dashboardRecommendationStageIndex + direction + tracks.Count) % tracks.Count;
             var newDeck = DashboardBuildRecommendationStageDeck(
-                albums,
+                tracks,
                 _dashboardRecommendationStageIndex,
-                nextDirection => _ = MoveAsync(nextDirection));
+                nextDirection => _ = MoveAsync(nextDirection),
+                tracks);
             newDeck.Opacity = 0;
             var oldMotion = new TransformGroup();
             var oldRotate = new RotateTransform();
@@ -512,14 +637,16 @@ public partial class MainWindow : Window
     }
 
     /// <summary>Builds one static five-position frame of the recommendation stage.</summary>
-    /// <param name="albums">Ranked recommendation albums.</param>
+    /// <param name="tracks">Ranked recommendation track rows.</param>
     /// <param name="centerIndex">Index shown in the center.</param>
-    /// <param name="move">Callback receiving minus one or plus one when a side album is selected.</param>
+    /// <param name="move">Callback receiving minus one or plus one when a side card is selected.</param>
+    /// <param name="allTracks">The full ranked list used as the playback queue.</param>
     /// <returns>The arranged cover deck.</returns>
     private Grid DashboardBuildRecommendationStageDeck(
-        IReadOnlyList<DashboardAlbum> albums,
+        IReadOnlyList<ContentRow> tracks,
         int centerIndex,
-        Action<int> move)
+        Action<int> move,
+        IReadOnlyList<ContentRow> allTracks)
     {
         var deck = new Grid
         {
@@ -534,21 +661,18 @@ public partial class MainWindow : Window
                 new ColumnDefinition(new GridLength(0.7, GridUnitType.Star))
             }
         };
-        var template = FindResource<IDataTemplate>("AlbumArtworkCardTemplate");
-        if (template is null)
-            return deck;
 
         var usedIndices = new HashSet<int>();
         for (var offset = -2; offset <= 2; offset++)
         {
-            var albumIndex = (centerIndex + offset + albums.Count) % albums.Count;
-            if (!usedIndices.Add(albumIndex))
+            var trackIndex = (centerIndex + offset + tracks.Count) % tracks.Count;
+            if (!usedIndices.Add(trackIndex))
                 continue;
 
             var isCenter = offset == 0;
             var distance = Math.Abs(offset);
-            var card = BuildRecentAlbumCard(albums[albumIndex], template);
-            card.IsHitTestVisible = isCenter;
+            var track = tracks[trackIndex];
+            var card = DashboardBuildRecommendationTrackCard(track);
             var scale = distance switch
             {
                 0 => 1.18,
@@ -579,25 +703,129 @@ public partial class MainWindow : Window
                 Opacity = isCenter ? 1 : distance == 1 ? 0.78 : 0.42,
                 HorizontalAlignment = HorizontalAlignment.Center,
                 VerticalAlignment = VerticalAlignment.Center,
-                Cursor = new Cursor(isCenter ? StandardCursorType.Arrow : StandardCursorType.Hand),
+                Cursor = new Cursor(StandardCursorType.Hand),
                 Child = card,
                 ZIndex = 10 - distance
             };
-            if (!isCenter)
+            host.PointerReleased += async (_, e) =>
             {
-                var direction = Math.Sign(offset);
-                host.PointerPressed += (_, e) =>
-                {
-                    if (e.GetCurrentPoint(host).Properties.PointerUpdateKind != PointerUpdateKind.LeftButtonPressed)
-                        return;
-                    e.Handled = true;
-                    move(direction);
-                };
-            }
+                e.Handled = true;
+                if (isCenter)
+                    await PlayTrackFromRowsAsync(track, allTracks.ToList());
+                else
+                    move(Math.Sign(offset));
+            };
             Grid.SetColumn(host, offset + 2);
             deck.Children.Add(host);
         }
         return deck;
+    }
+
+    /// <summary>
+    /// Builds a recommendation song card: the track's own cover in a soft-shadowed
+    /// frame, its title in the primary text style, and the artist below. The card
+    /// reuses the recently played card visual language without any album navigation.
+    /// </summary>
+    /// <param name="track">The ranked track row to render.</param>
+    /// <returns>The bordered song card.</returns>
+    private Border DashboardBuildRecommendationTrackCard(ContentRow track)
+    {
+        EnsureArtworkHydrated(track);
+        const double artSize = 180;
+        var card = new Border
+        {
+            Padding = new Thickness(6),
+            Background = Brushes.Transparent,
+            CornerRadius = new CornerRadius(4)
+        };
+        card.Classes.Add("motionCard");
+
+        var stack = new StackPanel { Spacing = 4, HorizontalAlignment = HorizontalAlignment.Center };
+        var artHost = new Border
+        {
+            Width = artSize,
+            Height = artSize,
+            Background = FindResource<IBrush>("AppArtworkPlaceholderBrush"),
+            BorderBrush = FindResource<IBrush>("AppArtworkEdgeBrush"),
+            BorderThickness = new Thickness(1),
+            CornerRadius = new CornerRadius(3),
+            ClipToBounds = true
+        };
+        var artContent = new Grid();
+        artContent.Children.Add(new HyperFidel.Controls.InitialsAvatar
+        {
+            DisplayName = string.IsNullOrWhiteSpace(track.Title) ? track.Artist : track.Title,
+            FontSize = 44,
+            IsHitTestVisible = false
+        });
+        var artwork = track.Artwork ?? track.Thumbnail;
+        if (artwork is not null)
+            artContent.Children.Add(new Image
+            {
+                Source = artwork,
+                Width = artSize,
+                Height = artSize,
+                Stretch = Stretch.UniformToFill,
+                IsHitTestVisible = false
+            });
+        artHost.Child = artContent;
+        var artFrame = new Border
+        {
+            CornerRadius = new CornerRadius(3),
+            BoxShadow = BoxShadows.Parse("0 10 22 0 #A6000000"),
+            Child = artHost
+        };
+        artFrame.Classes.Add("coverFrame");
+        stack.Children.Add(artFrame);
+
+        var playOverlay = new Border
+        {
+            Width = artSize,
+            Height = artSize,
+            ZIndex = 10,
+            Background = new SolidColorBrush(Color.FromArgb(0x66, 0, 0, 0)),
+            CornerRadius = new CornerRadius(3),
+            IsHitTestVisible = false,
+            IsVisible = false,
+            Child = new TextBlock
+            {
+                Text = "▶",
+                FontSize = 30,
+                Foreground = Brushes.White,
+                HorizontalAlignment = HorizontalAlignment.Center,
+                VerticalAlignment = VerticalAlignment.Center
+            }
+        };
+        artContent.Children.Add(playOverlay);
+
+        stack.Children.Add(new TextBlock
+        {
+            Text = string.IsNullOrWhiteSpace(track.Title) ? LocalizationManager.Current.Unknown : track.Title,
+            FontSize = ResolveFontSize("FontSizeCaption"),
+            FontWeight = FontWeight.SemiBold,
+            Foreground = FindResource<IBrush>("AppPrimaryTextBrush"),
+            TextTrimming = TextTrimming.CharacterEllipsis,
+            MaxLines = 1,
+            HorizontalAlignment = HorizontalAlignment.Center,
+            Margin = new Thickness(2, 2, 2, 0)
+        });
+        var artist = new TextBlock
+        {
+            Text = track.Artist ?? string.Empty,
+            FontSize = ResolveFontSize("FontSizeMeta"),
+            Foreground = FindResource<IBrush>("AppSecondaryTextBrush"),
+            TextTrimming = TextTrimming.CharacterEllipsis,
+            MaxLines = 1,
+            HorizontalAlignment = HorizontalAlignment.Center,
+            Margin = new Thickness(2, 0, 2, 0),
+            IsVisible = !string.IsNullOrWhiteSpace(track.Artist)
+        };
+        stack.Children.Add(artist);
+        ToolTip.SetTip(card, track.Title);
+        card.Child = stack;
+        card.PointerEntered += (_, _) => playOverlay.IsVisible = true;
+        card.PointerExited += (_, _) => playOverlay.IsVisible = false;
+        return card;
     }
 
     private async void DashboardRecommendationPeriod_OnSelectionChanged(object? sender, SelectionChangedEventArgs e)
