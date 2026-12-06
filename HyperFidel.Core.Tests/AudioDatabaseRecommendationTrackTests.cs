@@ -38,7 +38,9 @@ public sealed class AudioDatabaseRecommendationTrackTests
                     command.ExecuteNonQuery();
                 }
 
-                var alpha = db.GetTrackList().Single(track => track.Title == "Alpha");
+                var tracks = db.GetTrackList();
+                var alpha = tracks.Single(track => track.Title == "Alpha");
+                var gammaInfo = tracks.Single(track => track.Title == "Gamma");
                 AudioDatabase.SetActiveProfile("alpha");
                 db.SetTrackFavorite(alpha.Id, true);
 
@@ -47,14 +49,15 @@ public sealed class AudioDatabaseRecommendationTrackTests
                 var alphaCandidate = Assert.Single(candidates, row => row.Title == "Alpha");
                 Assert.Equal(alpha.Id, alphaCandidate.Id);
                 Assert.Equal("Artist A", alphaCandidate.Artist);
-                Assert.Equal(alpha.Id, alphaCandidate.ArtistId!.Value);
+                Assert.Equal(alpha.ArtistId, alphaCandidate.ArtistId);
                 Assert.Equal("Rock;Pop", alphaCandidate.Genres);
                 Assert.Equal(120d, alphaCandidate.Bpm!.Value);
                 Assert.Equal("/tmp/album-320.jpg", alphaCandidate.ArtworkPath);
                 Assert.True(alphaCandidate.IsFavorite);
-                Assert.Equal(alpha.Path, alphaCandidate.FilePath);
 
                 var gamma = Assert.Single(candidates, row => row.Title == "Gamma");
+                Assert.Equal(gammaInfo.ArtistId, gamma.ArtistId);
+                Assert.NotEqual(alphaCandidate.ArtistId, gamma.ArtistId);
                 Assert.Null(gamma.Bpm);
                 Assert.Null(gamma.ArtworkPath);
                 Assert.False(gamma.IsFavorite);
@@ -67,6 +70,25 @@ public sealed class AudioDatabaseRecommendationTrackTests
         {
             AudioDatabase.SetActiveProfile(previous);
         }
+    }
+
+    /// <summary>Requested genre tokens bound the candidate scan to matching raw genre cells.</summary>
+    [Fact]
+    public void GetRecommendationTracks_FiltersByRequestedGenres()
+    {
+        using var database = CoreTestDatabase.Create("hyperfidel-track-recommendation-genres");
+        using var db = database.Open();
+        db.Upsert(CreateTrack(database.PathOf("one", "alpha.flac"), "Alpha", "Artist A", "Rock;Pop", 120));
+        db.Upsert(CreateTrack(database.PathOf("one", "beta.flac"), "Beta", "Artist A", "Jazz", 90));
+        db.Upsert(CreateTrack(database.PathOf("two", "gamma.flac"), "Gamma", "Artist B", "Pop", 0));
+
+        var rock = db.GetRecommendationTracks(new[] { "rock" });
+        Assert.Equal("Alpha", Assert.Single(rock).Title);
+
+        var pop = db.GetRecommendationTracks(new[] { "Pop" });
+        Assert.Equal(new[] { "Alpha", "Gamma" }, pop.Select(row => row.Title).OrderBy(title => title).ToArray());
+
+        Assert.Empty(db.GetRecommendationTracks(new[] { "Metal" }));
     }
 
     /// <summary>Heard-track identities filter by the active profile and optional period.</summary>

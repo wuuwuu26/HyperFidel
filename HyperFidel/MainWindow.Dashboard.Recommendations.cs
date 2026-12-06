@@ -160,7 +160,7 @@ public partial class MainWindow : Window
                 .Select(item => RecommendationTrackKey(item.Title, item.Artist))
                 .ToHashSet(StringComparer.Ordinal);
 
-            var ranked = db.GetRecommendationTracks()
+            var ranked = db.GetRecommendationTracks(genres.Select(item => item.Genre))
                 .Select(track =>
                 {
                     var genreScore = SplitRecommendationGenres(track.Genres)
@@ -185,7 +185,8 @@ public partial class MainWindow : Window
                 .Take(20)
                 .ToList();
 
-            // Hydrate only the ranked rows so the full library is never materialised.
+            // The candidate scan is already narrowed to top-genre tracks; hydrate only
+            // the ranked rows so full track records are never materialised.
             var details = db.GetTrackListByIds(ranked.Select(item => item.Track.Id))
                 .ToDictionary(track => track.Id);
             var result = new List<ContentRow>(ranked.Count);
@@ -203,10 +204,8 @@ public partial class MainWindow : Window
         });
         metrics?.Record("recommendations-local", localTimer.ElapsedMilliseconds);
 
-        // The dormant remote stand-in has no track-candidate API. Keep the phase
-        // measured for parity with other sources without introducing network I/O.
-        metrics?.Record("recommendations-remote", 0);
-
+        // The dormant remote stand-in has no track-candidate API and contributes
+        // no candidates; recommendations are local-only and perform no I/O.
         return rows;
     }
 
@@ -224,7 +223,10 @@ public partial class MainWindow : Window
         $"{NormalizeRecommendationToken(album)}\u001f{NormalizeRecommendationToken(artist)}";
 
     private static string RecommendationTrackKey(string? title, string? artist) =>
-        $"{NormalizeRecommendationToken(title)}\u001f{NormalizeRecommendationToken(artist)}";
+        $"{NormalizeRecommendationTitle(title)}\u001f{NormalizeRecommendationToken(artist)}";
+
+    private static string NormalizeRecommendationTitle(string? value) =>
+        (value ?? string.Empty).Trim().ToUpperInvariant();
 
     private static List<DashboardAlbum> MergeDashboardAlbums(IEnumerable<DashboardAlbum> albums) =>
         albums
@@ -428,7 +430,7 @@ public partial class MainWindow : Window
     /// <returns>A playable bordered strip.</returns>
     private Border DashboardBuildRecommendationTrackRow(ContentRow track, IReadOnlyList<ContentRow> allTracks)
     {
-        EnsureArtworkHydrated(track);
+        EnsureArtworkHydrated(track, hydrateArtwork: false, hydrateThumbnail: true);
         var row = new Border
         {
             Height = 52,
@@ -564,8 +566,7 @@ public partial class MainWindow : Window
         deck = DashboardBuildRecommendationStageDeck(
             tracks,
             _dashboardRecommendationStageIndex,
-            direction => _ = MoveAsync(direction),
-            tracks);
+            direction => _ = MoveAsync(direction));
         viewport.Children.Add(deck);
 
         async Task MoveAsync(int direction)
@@ -580,8 +581,7 @@ public partial class MainWindow : Window
             var newDeck = DashboardBuildRecommendationStageDeck(
                 tracks,
                 _dashboardRecommendationStageIndex,
-                nextDirection => _ = MoveAsync(nextDirection),
-                tracks);
+                nextDirection => _ = MoveAsync(nextDirection));
             newDeck.Opacity = 0;
             var oldMotion = new TransformGroup();
             var oldRotate = new RotateTransform();
@@ -636,13 +636,11 @@ public partial class MainWindow : Window
     /// <param name="tracks">Ranked recommendation track rows.</param>
     /// <param name="centerIndex">Index shown in the center.</param>
     /// <param name="move">Callback receiving minus one or plus one when a side card is selected.</param>
-    /// <param name="allTracks">The full ranked list used as the playback queue.</param>
     /// <returns>The arranged cover deck.</returns>
     private Grid DashboardBuildRecommendationStageDeck(
         IReadOnlyList<ContentRow> tracks,
         int centerIndex,
-        Action<int> move,
-        IReadOnlyList<ContentRow> allTracks)
+        Action<int> move)
     {
         var deck = new Grid
         {
@@ -658,17 +656,13 @@ public partial class MainWindow : Window
             }
         };
 
-        var usedIndices = new HashSet<int>();
-        for (var offset = -2; offset <= 2; offset++)
+        foreach (var position in RecommendationStageLayout.Build(centerIndex, tracks.Count))
         {
-            var trackIndex = (centerIndex + offset + tracks.Count) % tracks.Count;
-            if (!usedIndices.Add(trackIndex))
-                continue;
-
-            var isCenter = offset == 0;
+            var offset = position.Offset;
+            var isCenter = position.IsCenter;
             var distance = Math.Abs(offset);
-            var track = tracks[trackIndex];
-            var card = DashboardBuildRecommendationTrackCard(track);
+            var track = tracks[position.TrackIndex];
+            var card = DashboardBuildRecommendationTrackCard(track, showPlayOverlay: isCenter);
             var scale = distance switch
             {
                 0 => 1.18,
@@ -703,15 +697,16 @@ public partial class MainWindow : Window
                 Child = card,
                 ZIndex = 10 - distance
             };
+            var direction = Math.Sign(offset);
             host.PointerReleased += async (_, e) =>
             {
                 if (e.GetCurrentPoint(host).Properties.PointerUpdateKind != PointerUpdateKind.LeftButtonReleased)
                     return;
                 e.Handled = true;
                 if (isCenter)
-                    await PlayTrackFromRowsAsync(track, allTracks.ToList());
+                    await PlayTrackFromRowsAsync(track, tracks.ToList());
                 else
-                    move(Math.Sign(offset));
+                    move(direction);
             };
             Grid.SetColumn(host, offset + 2);
             deck.Children.Add(host);
@@ -725,10 +720,11 @@ public partial class MainWindow : Window
     /// reuses the recently played card visual language without any album navigation.
     /// </summary>
     /// <param name="track">The ranked track row to render.</param>
+    /// <param name="showPlayOverlay">Whether to show the hover play affordance; only the centered card plays.</param>
     /// <returns>The bordered song card.</returns>
-    private Border DashboardBuildRecommendationTrackCard(ContentRow track)
+    private Border DashboardBuildRecommendationTrackCard(ContentRow track, bool showPlayOverlay)
     {
-        EnsureArtworkHydrated(track);
+        EnsureArtworkHydrated(track, hydrateArtwork: true, hydrateThumbnail: false);
         const double artSize = 180;
         var card = new Border
         {
@@ -776,25 +772,30 @@ public partial class MainWindow : Window
         artFrame.Classes.Add("coverFrame");
         stack.Children.Add(artFrame);
 
-        var playOverlay = new Border
+        if (showPlayOverlay)
         {
-            Width = artSize,
-            Height = artSize,
-            ZIndex = 10,
-            Background = new SolidColorBrush(Color.FromArgb(0x66, 0, 0, 0)),
-            CornerRadius = new CornerRadius(3),
-            IsHitTestVisible = false,
-            IsVisible = false,
-            Child = new TextBlock
+            var playOverlay = new Border
             {
-                Text = "▶",
-                FontSize = 30,
-                Foreground = Brushes.White,
-                HorizontalAlignment = HorizontalAlignment.Center,
-                VerticalAlignment = VerticalAlignment.Center
-            }
-        };
-        artContent.Children.Add(playOverlay);
+                Width = artSize,
+                Height = artSize,
+                ZIndex = 10,
+                Background = new SolidColorBrush(Color.FromArgb(0x66, 0, 0, 0)),
+                CornerRadius = new CornerRadius(3),
+                IsHitTestVisible = false,
+                IsVisible = false,
+                Child = new TextBlock
+                {
+                    Text = "▶",
+                    FontSize = 30,
+                    Foreground = Brushes.White,
+                    HorizontalAlignment = HorizontalAlignment.Center,
+                    VerticalAlignment = VerticalAlignment.Center
+                }
+            };
+            artContent.Children.Add(playOverlay);
+            card.PointerEntered += (_, _) => playOverlay.IsVisible = true;
+            card.PointerExited += (_, _) => playOverlay.IsVisible = false;
+        }
 
         stack.Children.Add(new TextBlock
         {
@@ -821,8 +822,6 @@ public partial class MainWindow : Window
         stack.Children.Add(artist);
         ToolTip.SetTip(card, track.Title);
         card.Child = stack;
-        card.PointerEntered += (_, _) => playOverlay.IsVisible = true;
-        card.PointerExited += (_, _) => playOverlay.IsVisible = false;
         return card;
     }
 

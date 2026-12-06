@@ -3170,7 +3170,9 @@ responsiveness, not a measured portable first-frame deadline.
   3. **Track recommendations** (`DashboardBuildRecommendations`): ranked,
      playable per-track rows from `LoadDashboardRecommendationsAsync` not album
      cards. `AudioDatabase.GetRecommendationTracks` supplies compact genre, BPM,
-     favorite and per-track artwork (own cover with an album fallback);
+     favorite and per-track artwork (own cover with an album fallback) and
+     narrows the candidate scan to the top listening genres before ranking;
+     only the ranked rows are hydrated through `GetTrackListByIds`.
      `GetPlayedTrackIdentities` de-emphasizes heard tracks by title and artist,
      and the mood selector weights genres/BPM without excluding candidates. The
      dormant remote stand-in contributes no candidates and performs no I/O.
@@ -3184,10 +3186,13 @@ responsiveness, not a measured portable first-frame deadline.
      a `motionCard`/`coverFrame` soft-shadowed frame, its title and artist. A
      center card click plays that track with the full recommendation list as its
      queue through `PlayTrackFromRowsAsync`; a side-card click moves that card
-     to the center. The List view (`DashboardCreateRecommendationTrackList`)
-     renders compact playable strips with cover, title, artist and duration;
-     each also calls `PlayTrackFromRowsAsync`. The stage index and ownership
-     guards are unchanged, and no section binds the shared `ContentDataGrid`.
+     to the center. Only the center card shows the play affordance, and
+     `RecommendationStageLayout` always renders a centered card so one- and
+     two-track results stay playable. The List view
+     (`DashboardCreateRecommendationTrackList`) renders compact playable strips
+     with cover, title, artist and duration; each also calls
+     `PlayTrackFromRowsAsync`. The stage index and ownership guards are
+     unchanged, and no section binds the shared `ContentDataGrid`.
   4. **Stats section** (`DashboardBuildStatsSection`): a first row mirrors the
      visual hierarchy of the reference design with Listening stats, Most
      listened genres, Calendar, and Quick access cards. The period selector

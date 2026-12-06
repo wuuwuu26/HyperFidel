@@ -1022,10 +1022,10 @@ byte-range streaming without FFmpeg.
   Played/Recently Added artwork strips, album links plus source and favorite
   state on history cards, a period-aware listening seven-point labeled and
   smoothed listening-trend chart, compact proportional genre/album/artist
-  analytics, history-based album recommendations with period and mood selectors
-  plus a persisted List/animated cover-stage view, quick access, and a clickable
-  playback calendar. Album rankings retain artwork, and linked genres open the
-  matching filtered track list.
+  analytics, history-based song recommendations with period and mood selectors
+  plus a persisted List/animated song-card stage view, quick access, and a
+  clickable playback calendar. Album rankings retain artwork, and linked genres
+  open the matching filtered track list.
 - Dashboard performance investigations can use the bounded rolling
   `logs/dashboard-performance.log` beneath the HyperFidel data directory. It
   contains only phase names, elapsed times, build outcome, and server count;

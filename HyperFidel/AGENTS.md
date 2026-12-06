@@ -1637,6 +1637,8 @@ This file applies to the Windows, Linux, and macOS Avalonia desktop client under
   track's own cover, title and artist); the centered card plays that track with
   the full recommendation list as its queue, neighboring cards are progressively
   scaled, angled, and faded, and navigation crossfades rotated stage frames.
+  Only the centered card shows the play affordance, and
+  `RecommendationStageLayout` always keeps a centered card for short lists.
   The List view uses compact playable track strips. Clicking a card or strip
   reuses `PlayTrackFromRowsAsync`, never album navigation. The period/mood
   filters and the shared stage ReduceMotion, index and ownership guards are

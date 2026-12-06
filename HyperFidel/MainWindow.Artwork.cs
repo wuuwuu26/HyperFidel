@@ -127,27 +127,40 @@ public partial class MainWindow : Window
         }
         }
 
-    private static void EnsureArtworkHydrated(ContentRow row)
-    {
-        if (string.IsNullOrWhiteSpace(row.ArtworkPath))
-            row.Artwork = null;
-        else if (IsHttpUrl(row.ArtworkPath) && row.Artwork is null && !row.ArtworkLoadQueued && !row.ArtworkLoadCompleted)
-        {
-            row.ArtworkLoadQueued = true;
-            _ = LoadArtworkAsync(row, row.ArtworkPath);
-        }
-        else if (row.Artwork is null)
-            row.Artwork = CreateArtworkImage(row.ArtworkPath, 320);
+    private static void EnsureArtworkHydrated(ContentRow row) =>
+        EnsureArtworkHydrated(row, hydrateArtwork: true, hydrateThumbnail: true);
 
-        if (string.IsNullOrWhiteSpace(row.ThumbnailPath))
-            row.Thumbnail = null;
-        else if (IsHttpUrl(row.ThumbnailPath) && row.Thumbnail is null && !row.ThumbnailLoadQueued && !row.ThumbnailLoadCompleted)
+    /// <summary>Hydrates only the requested artwork sizes so unused bitmaps are not decoded.</summary>
+    /// <param name="row">Row whose artwork paths should be decoded.</param>
+    /// <param name="hydrateArtwork">Whether to decode the 320-px artwork.</param>
+    /// <param name="hydrateThumbnail">Whether to decode the 96-px thumbnail.</param>
+    private static void EnsureArtworkHydrated(ContentRow row, bool hydrateArtwork, bool hydrateThumbnail)
+    {
+        if (hydrateArtwork)
         {
-            row.ThumbnailLoadQueued = true;
-            _ = LoadRemoteThumbnailAsync(row, row.ThumbnailPath);
+            if (string.IsNullOrWhiteSpace(row.ArtworkPath))
+                row.Artwork = null;
+            else if (IsHttpUrl(row.ArtworkPath) && row.Artwork is null && !row.ArtworkLoadQueued && !row.ArtworkLoadCompleted)
+            {
+                row.ArtworkLoadQueued = true;
+                _ = LoadArtworkAsync(row, row.ArtworkPath);
+            }
+            else if (row.Artwork is null)
+                row.Artwork = CreateArtworkImage(row.ArtworkPath, 320);
         }
-        else if (row.Thumbnail is null)
-            row.Thumbnail = CreateArtworkImage(row.ThumbnailPath, 96);
+
+        if (hydrateThumbnail)
+        {
+            if (string.IsNullOrWhiteSpace(row.ThumbnailPath))
+                row.Thumbnail = null;
+            else if (IsHttpUrl(row.ThumbnailPath) && row.Thumbnail is null && !row.ThumbnailLoadQueued && !row.ThumbnailLoadCompleted)
+            {
+                row.ThumbnailLoadQueued = true;
+                _ = LoadRemoteThumbnailAsync(row, row.ThumbnailPath);
+            }
+            else if (row.Thumbnail is null)
+                row.Thumbnail = CreateArtworkImage(row.ThumbnailPath, 96);
+        }
     }
 
     private void QueueHydrateVisibleArtworkRows(ListBox listBox)

@@ -250,7 +250,6 @@ public sealed record RecommendationAlbumInfo(
 /// <param name="Bpm">Positive track BPM, or <see langword="null"/>.</param>
 /// <param name="ArtworkPath">Local artwork path from the track's own cover or its album, or <see langword="null"/>.</param>
 /// <param name="IsFavorite">Whether the track is a favorite for the active profile.</param>
-/// <param name="FilePath">Stable library path used to resolve playable track metadata.</param>
 public sealed record RecommendationTrackInfo(
     long Id,
     string Title,
@@ -259,8 +258,7 @@ public sealed record RecommendationTrackInfo(
     string? Genres,
     double? Bpm,
     string? ArtworkPath,
-    bool IsFavorite,
-    string FilePath);
+    bool IsFavorite);
 
 /// <summary>Album identity observed in playback history.</summary>
 /// <param name="Album">Album title.</param>
@@ -5581,11 +5579,28 @@ public sealed class AudioDatabase : IDisposable
     }
 
     /// <summary>Returns compact per-track metadata for track-level recommendations.</summary>
-    /// <returns>Every indexed track with classification, artwork path, and active-profile favorite state.</returns>
-    public List<RecommendationTrackInfo> GetRecommendationTracks()
+    /// <param name="genreTokens">Optional genre tokens from listening history; when supplied, only tracks tagged with at least one matching genre are returned.</param>
+    /// <returns>Matching indexed tracks with classification, artwork path, and active-profile favorite state.</returns>
+    public List<RecommendationTrackInfo> GetRecommendationTracks(IEnumerable<string>? genreTokens = null)
     {
+        var genreFilter = genreTokens is null ? null : BuildRecommendationGenreFilter(genreTokens);
+        if (genreFilter is { Count: 0 })
+            return [];
+
         using var cmd = _conn.CreateCommand();
-        cmd.CommandText = """
+        var filter = string.Empty;
+        if (genreFilter is not null)
+        {
+            var parameters = genreFilter.Select((genre, index) =>
+            {
+                var name = $"$genre{index}";
+                Add(cmd, name, genre);
+                return name;
+            }).ToList();
+            filter = $" WHERE t.genre IN ({string.Join(", ", parameters)})";
+        }
+
+        cmd.CommandText = $"""
             SELECT t.id,
                    COALESCE(NULLIF(TRIM(t.title), ''), t.file_name),
                    COALESCE(ar.name, t.artist, ''),
@@ -5595,13 +5610,12 @@ public sealed class AudioDatabase : IDisposable
                    COALESCE(track_art.thumb_320_path, track_art.original_path,
                             album_art.thumb_320_path, album_art.original_path),
                    COALESCE((SELECT ps.is_favorite FROM profile_track_state ps
-                             WHERE ps.profile_id = $profile AND ps.track_id = t.id), t.is_favorite, 0),
-                   t.path
+                             WHERE ps.profile_id = $profile AND ps.track_id = t.id), t.is_favorite, 0)
             FROM tracks t
             LEFT JOIN artists ar ON ar.id = t.artist_id
             LEFT JOIN artworks track_art ON track_art.id = t.artwork_id
             LEFT JOIN albums al ON al.id = t.album_id
-            LEFT JOIN artworks album_art ON album_art.id = al.artwork_id;
+            LEFT JOIN artworks album_art ON album_art.id = al.artwork_id{filter};
             """;
         Add(cmd, "$profile", ActiveProfileId);
         using var reader = cmd.ExecuteReader();
@@ -5616,8 +5630,37 @@ public sealed class AudioDatabase : IDisposable
                 reader.IsDBNull(4) ? null : reader.GetString(4).Replace(',', ';'),
                 reader.IsDBNull(5) ? null : reader.GetDouble(5),
                 reader.IsDBNull(6) ? null : reader.GetString(6),
-                reader.GetInt64(7) != 0,
-                reader.GetString(8)));
+                reader.GetInt64(7) != 0));
+        }
+        return result;
+    }
+
+    /// <summary>Resolves raw track genre cells that contain at least one requested normalized genre token.</summary>
+    /// <param name="genreTokens">Genre tokens from listening history.</param>
+    /// <returns>Distinct raw genre cells whose tags match a requested token.</returns>
+    private List<string> BuildRecommendationGenreFilter(IEnumerable<string> genreTokens)
+    {
+        var tokens = genreTokens
+            .Select(ArtistNameNormalizer.CreateComparisonKey)
+            .Where(token => token.Length > 0)
+            .ToHashSet(StringComparer.Ordinal);
+        if (tokens.Count == 0)
+            return [];
+
+        using var cmd = _conn.CreateCommand();
+        cmd.CommandText = "SELECT DISTINCT genre FROM tracks WHERE genre IS NOT NULL AND TRIM(genre) != '';";
+        var result = new List<string>();
+        using var reader = cmd.ExecuteReader();
+        while (reader.Read())
+        {
+            var cell = reader.GetString(0);
+            if (cell.Split(new[] { ';', ',', '/', '|' },
+                    StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                .Select(ArtistNameNormalizer.CreateComparisonKey)
+                .Any(tokens.Contains))
+            {
+                result.Add(cell);
+            }
         }
         return result;
     }
@@ -5808,7 +5851,8 @@ public sealed class AudioDatabase : IDisposable
         using var cmd = _conn.CreateCommand();
         cmd.CommandText = """
             SELECT DISTINCT
-                   TRIM(COALESCE(t.title, ph.title, t.file_name, ph.path, '')),
+                   TRIM(COALESCE(NULLIF(TRIM(t.title), ''), NULLIF(TRIM(ph.title), ''),
+                                 t.file_name, ph.path, '')),
                    TRIM(COALESCE(ar.name, t.artist, ph.subtitle, ''))
             FROM play_history ph
             LEFT JOIN tracks t ON t.id = ph.track_id
