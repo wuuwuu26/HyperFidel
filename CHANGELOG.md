@@ -6,6 +6,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed
+
+- Dashboard recommendations now show and rank individual songs instead of
+  albums. The local library supplies compact per-track genre, BPM, artwork and
+  favorite candidates, and heard tracks are de-emphasized by title and artist.
+  The default Stage view keeps its animated cover carousel but now shows song
+  cards with each track's own cover, title and artist; clicking one plays that
+  song with the recommendations as the queue. The List view shows compact
+  playable track strips, and the period and mood filters are retained. Restart
+  previews save and restore playable track rows rather than album cards. Very
+  short result sets still show a centered, playable Stage card, and the
+  candidate query returns a bounded per-genre sample instead of the whole
+  catalog so large libraries build the section quickly.
+
 ### Fixed
 
 - The Dashboard greeting hero no longer clips its counters in narrow or

@@ -115,4 +115,19 @@ public partial class MainWindow
             album.LogicalAlbumIds,
             Parts = album.LogicalAlbumParts?.Select(part => new { part.AlbumId, Source = part.Server?.Id })
         }).ToArray();
+
+    /// <summary>Projects track display and source identities for unchanged-section comparison.</summary>
+    /// <param name="tracks">Current ranked track rows.</param>
+    /// <returns>Transient comparable display values without file paths or connection credentials.</returns>
+    private static object DashboardTrackDisplayInputs(List<ContentRow> tracks) =>
+        tracks.Select(track => new
+        {
+            track.Id,
+            track.Title,
+            track.Artist,
+            track.ArtistId,
+            track.ArtworkPath,
+            track.IsFavorite,
+            Source = track.HyperFidelServer?.Id
+        }).ToArray();
 }

@@ -1651,8 +1651,9 @@ WavPack metadata, PCM/DSD caps and an empty eligible candidate set.
 - `AppSettings.LastMainView`, `AppSettings.AlbumArtworkView`, and
   `AppSettings.ArtistArtworkView` preserve the selected main view and entity
   artwork/table modes
-- `AppSettings.DashboardRecommendationStageView` defaults album recommendations
-  to the tall animated cover stage and persists the Dashboard List/Stage choice
+- `AppSettings.DashboardRecommendationStageView` defaults track recommendations
+  to the tall animated song-card stage and persists the Dashboard List/Stage
+  choice
 - `AppSettings.Volume` and `AppSettings.LastTrackPath` preserve volume and the
   last selected or played track; restoration requires both the file and database
   entry to exist
@@ -3166,7 +3167,39 @@ responsiveness, not a measured portable first-frame deadline.
      skipped. Selecting a card supports Back navigation. Cover/favorite handlers
      refresh the bound card in place on the dashboard surface
      (`UpdateRowArtworkFromBytes`) instead of rebuilding the hidden Albums list.
-  3. **Stats section** (`DashboardBuildStatsSection`): a first row mirrors the
+  3. **Track recommendations** (`DashboardBuildRecommendations`): ranked,
+     playable per-track rows from `LoadDashboardRecommendationsAsync` not album
+     cards. `AudioDatabase.GetRecommendationTracks` supplies compact genre, BPM,
+     favorite and per-track artwork (own cover with album fallback, 320-px
+     artwork plus a 96-px thumbnail) and narrows the candidate scan to the top
+     listening genres before ranking. Its bounded pool keeps a deterministic
+     identity-hash sample of every genre tier, so a large library never returns
+     its complete candidate set and still offers less dominant genres. Only the
+     ranked rows are hydrated through `GetTrackListByIds`.
+     `RecommendationRanking` is the pure, deterministic ranker (genre weight ×
+     mood factor × heard de-emphasis + favorite bonus, tied by title then ID)
+     covered by `HyperFidel.Tests/RecommendationRankingTests.cs`.
+     `GetPlayedTrackIdentities` de-emphasizes heard tracks by title and artist,
+     and the mood selector weights genres/BPM without excluding candidates. The
+     dormant remote stand-in contributes no candidates and performs no I/O.
+     Period and mood filters are retained. The default Stage view
+     (`DashboardCreateRecommendationStage` and
+     `DashboardBuildRecommendationStageDeck`) keeps the five-column cover-flow
+     mechanism — progressive scale/skew/fade, crossfaded translated/rotated
+     frames, circular previous/next buttons and `MotionPreferences` ReduceMotion
+     handling — but renders song cards
+     (`DashboardBuildRecommendationTrackCard`) showing the track's own cover in
+     a `motionCard`/`coverFrame` soft-shadowed frame, its title and artist. A
+     center card click plays that track with the full recommendation list as its
+     queue through `PlayTrackFromRowsAsync`; a side-card click moves that card
+     to the center. Only the center card shows the play affordance, and
+     `RecommendationStageLayout` always renders a centered card so one- and
+     two-track results stay playable. The List view
+     (`DashboardCreateRecommendationTrackList`) renders compact playable strips
+     with cover, title, artist and duration; each also calls
+     `PlayTrackFromRowsAsync`. The stage index and ownership guards are
+     unchanged, and no section binds the shared `ContentDataGrid`.
+  4. **Stats section** (`DashboardBuildStatsSection`): a first row mirrors the
      visual hierarchy of the reference design with Listening stats, Most
      listened genres, Calendar, and Quick access cards. The period selector
      lives inside the Listening stats card, defaults to Last 30 days, and

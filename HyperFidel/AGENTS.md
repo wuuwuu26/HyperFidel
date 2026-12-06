@@ -1627,16 +1627,26 @@ This file applies to the Windows, Linux, and macOS Avalonia desktop client under
   cache lifetime. An unresolved conservative metadata lookup persists its
   attempt timestamp and is retried after 90 days. The worker must never block
   the UI thread or run from a normal library scan.
-- Dashboard album recommendations rank compact local and HyperFidel Server album
-  candidates against genre listening time from the selected history period.
-  Already-heard albums are de-emphasized, and the optional mood selector applies
-  a genre/BPM preference rather than excluding all non-matching candidates.
-  Recommendation cards retain their source context and use the shared album-card
-  navigation. Their default presentation is the taller circular cover stage: the
-  centered album is full-size, neighboring albums are progressively scaled,
-  angled, and faded, and navigation crossfades translated/rotated stage frames.
-  `AppSettings.DashboardRecommendationStageView` persists the List/Stage switch
-  immediately and defaults to Stage.
+- Dashboard track recommendations rank compact local per-track candidates
+  (`AudioDatabase.GetRecommendationTracks`: genre, BPM, own cover with an album
+  fallback, favorite) against genre listening time from the selected history
+  period. The Core query bounds its pool to a deterministic per-genre-tier
+  sample, and the pure `HyperFidel.RecommendationRanking` type owns the
+  genre/mood/heard/favorite weighting and tie-break so the ranking stays
+  testable. Already-heard tracks are de-emphasized by title and artist, and the
+  optional mood selector applies a genre/BPM preference rather than excluding
+  all non-matching candidates. Recommendation rows are playable tracks: the
+  default presentation is the taller circular cover stage of song cards (the
+  track's own cover, title and artist); the centered card plays that track with
+  the full recommendation list as its queue, neighboring cards are progressively
+  scaled, angled, and faded, and navigation crossfades rotated stage frames.
+  Only the centered card shows the play affordance, and
+  `RecommendationStageLayout` always keeps a centered card for short lists.
+  The List view uses compact playable track strips. Clicking a card or strip
+  reuses `PlayTrackFromRowsAsync`, never album navigation. The period/mood
+  filters and the shared stage ReduceMotion, index and ownership guards are
+  unchanged. `AppSettings.DashboardRecommendationStageView` persists the
+  List/Stage switch immediately and defaults to Stage.
 - Dashboard favorite counters must use the same currently resolvable local and
   HyperFidel Server track set as the unified Favorites view; never count raw remote
   favorite keys from settings without validating current facets and track rows.

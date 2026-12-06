@@ -241,10 +241,36 @@ public sealed record RecommendationAlbumInfo(
     string? ArtworkPath,
     bool IsFavorite);
 
+/// <summary>Compact per-track metadata used for track-level dashboard recommendations.</summary>
+/// <param name="Id">Database track identifier.</param>
+/// <param name="Title">Track title, falling back to the file name when untitled.</param>
+/// <param name="Artist">Primary artist display name.</param>
+/// <param name="ArtistId">Database artist identifier, or <see langword="null"/>.</param>
+/// <param name="Genres">Semicolon-separated track genres, or <see langword="null"/>.</param>
+/// <param name="Bpm">Positive track BPM, or <see langword="null"/>.</param>
+/// <param name="ArtworkPath">Local artwork path from the track's own cover or its album, or <see langword="null"/>.</param>
+/// <param name="ThumbnailPath">Local 96-pixel artwork path from the track's own cover or its album, or <see langword="null"/>.</param>
+/// <param name="IsFavorite">Whether the track is a favorite for the active profile.</param>
+public sealed record RecommendationTrackInfo(
+    long Id,
+    string Title,
+    string Artist,
+    long? ArtistId,
+    string? Genres,
+    double? Bpm,
+    string? ArtworkPath,
+    string? ThumbnailPath,
+    bool IsFavorite);
+
 /// <summary>Album identity observed in playback history.</summary>
 /// <param name="Album">Album title.</param>
 /// <param name="Artist">Artist display name.</param>
 public sealed record PlayedAlbumIdentity(string Album, string Artist);
+
+/// <summary>Track identity observed in playback history.</summary>
+/// <param name="Title">Track title.</param>
+/// <param name="Artist">Artist display name.</param>
+public sealed record PlayedTrackIdentity(string Title, string Artist);
 
 /// <summary>Compact physical-track metadata used to detect and repair inconsistent album folders.</summary>
 /// <param name="Id">Database track identifier.</param>
@@ -5554,6 +5580,145 @@ public sealed class AudioDatabase : IDisposable
         return result;
     }
 
+    /// <summary>Returns compact per-track metadata for track-level recommendations.</summary>
+    /// <param name="genreTokens">
+    /// Optional genre tokens from listening history, ordered from most to least
+    /// listened. When supplied, only tracks tagged with at least one matching
+    /// genre are returned and the most listened matching genre comes first.
+    /// </param>
+    /// <param name="candidateLimit">
+    /// Maximum number of rows to return; zero returns every match. The bounded
+    /// pool keeps a deterministic identity-hash sample of every genre tier so a
+    /// large library still offers candidates from less dominant genres.
+    /// </param>
+    /// <returns>Matching indexed tracks with classification, artwork paths, and active-profile favorite state.</returns>
+    public List<RecommendationTrackInfo> GetRecommendationTracks(
+        IEnumerable<string>? genreTokens = null,
+        int candidateLimit = 0)
+    {
+        var genreFilter = genreTokens is null ? null : BuildRecommendationGenreFilter(genreTokens);
+        if (genreFilter is { Count: 0 })
+            return [];
+
+        using var cmd = _conn.CreateCommand();
+        var where = string.Empty;
+        var genreRank = "0";
+        var tierCount = 1;
+        if (genreFilter is not null)
+        {
+            var parameters = new List<string>(genreFilter.Count);
+            var whens = new List<string>(genreFilter.Count);
+            for (var index = 0; index < genreFilter.Count; index++)
+            {
+                var name = $"$genre{index}";
+                Add(cmd, name, genreFilter[index].Cell);
+                parameters.Add(name);
+                whens.Add($"WHEN {name} THEN {genreFilter[index].Rank}");
+            }
+
+            where = $" WHERE t.genre IN ({string.Join(", ", parameters)})";
+            genreRank = $"CASE t.genre {string.Join(" ", whens)} ELSE 0 END";
+            tierCount = Math.Max(1, genreFilter.Max(item => item.Rank) + 1);
+        }
+
+        // A bounded pool keeps a deterministic identity-hash sample of every genre
+        // tier, so a large library still offers candidates from less dominant
+        // genres instead of returning only its single most listened one.
+        var perTier = candidateLimit > 0 ? Math.Max(1, candidateLimit / tierCount) : int.MaxValue;
+        Add(cmd, "$perTier", perTier);
+        Add(cmd, "$limit", candidateLimit > 0 ? candidateLimit : -1);
+
+        cmd.CommandText = $"""
+            WITH candidate AS (
+                SELECT t.id AS id,
+                       COALESCE(NULLIF(TRIM(t.title), ''), t.file_name) AS title,
+                       COALESCE(ar.name, t.artist, '') AS artist,
+                       t.artist_id AS artist_id,
+                       NULLIF(TRIM(t.genre), '') AS genre,
+                       CASE WHEN t.bpm > 0 THEN CAST(t.bpm AS REAL) END AS bpm,
+                       COALESCE(track_art.thumb_320_path, track_art.original_path,
+                                album_art.thumb_320_path, album_art.original_path) AS artwork,
+                       COALESCE(track_art.thumb_96_path, track_art.thumb_320_path,
+                                album_art.thumb_96_path, album_art.thumb_320_path,
+                                track_art.original_path, album_art.original_path) AS thumbnail,
+                       COALESCE((SELECT ps.is_favorite FROM profile_track_state ps
+                                 WHERE ps.profile_id = $profile AND ps.track_id = t.id), t.is_favorite, 0) AS favorite,
+                       {genreRank} AS genre_rank
+                FROM tracks t
+                LEFT JOIN artists ar ON ar.id = t.artist_id
+                LEFT JOIN artworks track_art ON track_art.id = t.artwork_id
+                LEFT JOIN albums al ON al.id = t.album_id
+                LEFT JOIN artworks album_art ON album_art.id = al.artwork_id{where}
+            )
+            SELECT id, title, artist, artist_id, genre, bpm, artwork, thumbnail, favorite
+            FROM (
+                SELECT candidate.*,
+                       ROW_NUMBER() OVER (
+                           PARTITION BY genre_rank
+                           ORDER BY ((id * 1103515245 + 12345) % 1000), id) AS tier_row
+                FROM candidate
+            )
+            WHERE tier_row <= $perTier
+            ORDER BY genre_rank, tier_row, id
+            LIMIT $limit;
+            """;
+        Add(cmd, "$profile", ActiveProfileId);
+        using var reader = cmd.ExecuteReader();
+        var result = new List<RecommendationTrackInfo>();
+        while (reader.Read())
+        {
+            result.Add(new RecommendationTrackInfo(
+                reader.GetInt64(0),
+                reader.GetString(1),
+                reader.GetString(2),
+                reader.IsDBNull(3) ? null : reader.GetInt64(3),
+                reader.IsDBNull(4) ? null : reader.GetString(4).Replace(',', ';'),
+                reader.IsDBNull(5) ? null : reader.GetDouble(5),
+                reader.IsDBNull(6) ? null : reader.GetString(6),
+                reader.IsDBNull(7) ? null : reader.GetString(7),
+                reader.GetInt64(8) != 0));
+        }
+        return result;
+    }
+
+    /// <summary>Resolves raw track genre cells that contain at least one requested normalized genre token.</summary>
+    /// <param name="genreTokens">Genre tokens ordered from most to least listened.</param>
+    /// <returns>
+    /// Distinct raw genre cells whose tags match a requested token, each with the
+    /// lowest token index it matched so the most listened genre can be preferred.
+    /// </returns>
+    private List<(string Cell, int Rank)> BuildRecommendationGenreFilter(IEnumerable<string> genreTokens)
+    {
+        var ranks = new Dictionary<string, int>(StringComparer.Ordinal);
+        foreach (var token in genreTokens.Select(ArtistNameNormalizer.CreateComparisonKey))
+        {
+            if (token.Length == 0)
+                continue;
+            ranks.TryAdd(token, ranks.Count);
+        }
+        if (ranks.Count == 0)
+            return [];
+
+        using var cmd = _conn.CreateCommand();
+        cmd.CommandText = "SELECT DISTINCT genre FROM tracks WHERE genre IS NOT NULL AND TRIM(genre) != '';";
+        var result = new List<(string Cell, int Rank)>();
+        using var reader = cmd.ExecuteReader();
+        while (reader.Read())
+        {
+            var cell = reader.GetString(0);
+            var rank = cell.Split(new[] { ';', ',', '/', '|' },
+                    StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                .Select(ArtistNameNormalizer.CreateComparisonKey)
+                .Where(ranks.ContainsKey)
+                .Select(token => ranks[token])
+                .DefaultIfEmpty(int.MaxValue)
+                .Min();
+            if (rank != int.MaxValue)
+                result.Add((cell, rank));
+        }
+        return result;
+    }
+
     /// <summary>Returns compact local profiles for provider-neutral similarity vectors.</summary>
     /// <param name="sourceKey">Credential-free source identity attached to each profile.</param>
     /// <param name="offset">Non-negative row offset.</param>
@@ -5729,6 +5894,32 @@ public sealed class AudioDatabase : IDisposable
         var result = new List<PlayedAlbumIdentity>();
         while (reader.Read())
             result.Add(new PlayedAlbumIdentity(reader.GetString(0), reader.GetString(1)));
+        return result;
+    }
+
+    /// <summary>Returns distinct track/artist identities heard within an optional period.</summary>
+    /// <param name="sinceUnix">Inclusive lower Unix-time bound, or <see langword="null"/> for all history.</param>
+    /// <returns>Distinct history track identities.</returns>
+    public List<PlayedTrackIdentity> GetPlayedTrackIdentities(long? sinceUnix = null)
+    {
+        using var cmd = _conn.CreateCommand();
+        cmd.CommandText = """
+            SELECT DISTINCT
+                   TRIM(COALESCE(NULLIF(TRIM(t.title), ''), t.file_name,
+                                 NULLIF(TRIM(ph.title), ''), ph.path, '')),
+                   TRIM(COALESCE(ar.name, t.artist, ph.subtitle, ''))
+            FROM play_history ph
+            LEFT JOIN tracks t ON t.id = ph.track_id
+            LEFT JOIN artists ar ON ar.id = t.artist_id
+            WHERE ph.profile_id = $profile AND ph.position_seconds > 0
+              AND ($since IS NULL OR ph.started_at >= $since);
+            """;
+        cmd.Parameters.AddWithValue("$since", (object?)sinceUnix ?? DBNull.Value);
+        cmd.Parameters.AddWithValue("$profile", ActiveProfileId);
+        using var reader = cmd.ExecuteReader();
+        var result = new List<PlayedTrackIdentity>();
+        while (reader.Read())
+            result.Add(new PlayedTrackIdentity(reader.GetString(0), reader.GetString(1)));
         return result;
     }
 

@@ -60,7 +60,7 @@ public partial class MainWindow : Window
         Last7Days
     }
 
-    /// <summary>Selectable history window for album recommendations.</summary>
+    /// <summary>Selectable history window for Dashboard track recommendations.</summary>
     private enum RecommendationPeriod
     {
         /// <summary>Playback within the last seven days.</summary>
@@ -71,29 +71,10 @@ public partial class MainWindow : Window
         AllTime
     }
 
-    /// <summary>Optional mood bias applied to recommendation candidates.</summary>
-    private enum RecommendationMood
-    {
-        /// <summary>No mood bias.</summary>
-        All,
-        /// <summary>Prefer calm, lower-tempo music.</summary>
-        Relaxed,
-        /// <summary>Prefer driving, higher-tempo music.</summary>
-        Energetic,
-        /// <summary>Prefer bright and upbeat genres.</summary>
-        Happy,
-        /// <summary>Prefer reflective and melancholic genres.</summary>
-        Melancholic
-    }
-
+    /// <summary>Selected history window for Dashboard recommendation candidates.</summary>
     private RecommendationPeriod _dashboardRecommendationPeriod = RecommendationPeriod.LastMonth;
     private RecommendationMood _dashboardRecommendationMood;
     private int _dashboardRecommendationStageIndex;
-
-    private sealed record DashboardRecommendationCandidate(
-        DashboardAlbum Album,
-        string? Genres,
-        double? AverageBpm);
 
     private int _dashboardCatalogGeneration;
 
@@ -320,17 +301,17 @@ public partial class MainWindow : Window
         }
         async Task RefreshRecommendationsAsync()
         {
-            var albums = await recommendationsTask;
+            var tracks = await recommendationsTask;
             if (!CanPublish()) return;
             PublishDashboardSection(2, new
             {
-                Albums = DashboardAlbumDisplayInputs(albums),
+                Tracks = DashboardTrackDisplayInputs(tracks),
                 _dashboardRecommendationPeriod,
                 _dashboardRecommendationMood,
                 _settings.DashboardRecommendationStageView
             },
-                () => DashboardBuildRecommendations(albums));
-            SaveViewPreview(previewIdentity, recommendationKey, SavePreviewAlbums(albums), previewVersion);
+                () => DashboardBuildRecommendations(tracks));
+            SaveViewPreview(previewIdentity, recommendationKey, SavePreviewRows(tracks), previewVersion);
         }
         async Task RefreshMediaAsync()
         {
