@@ -85,16 +85,10 @@ public partial class MainWindow : Window
     }
 
     private string GetPlaylistName(string tag)
-    {
-        if (!long.TryParse(tag.AsSpan("Playlist:".Length), out long id))
-            return "Playlist";
-        try
-        {
-            using var db = AudioDatabase.OpenDefault();
-            return db.GetPlaylistById(id)?.Name ?? "Playlist";
-        }
-        catch { return "Playlist"; }
-    }
+        => long.TryParse(tag.AsSpan("Playlist:".Length), out long id) &&
+           _localPlaylistNames.TryGetValue(id, out var name)
+            ? name
+            : "Playlist";
 
     private string GetHyperFidelPlaylistName(string tag)
         => _hyperfidelPlaylistsByTag.TryGetValue(tag, out var playlist)

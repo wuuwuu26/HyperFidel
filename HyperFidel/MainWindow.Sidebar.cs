@@ -81,8 +81,10 @@ public partial class MainWindow : Window
                 });
             }
 
+            _localPlaylistNames.Clear();
             foreach (var pl in db.GetAllPlaylists())
             {
+                _localPlaylistNames[pl.Id] = pl.Name;
                 Control content = pl.IsSmartPlaylist
                     ? CreateSmartPlaylistSidebarContent(pl.Name)
                     : CreateSidebarEntryContent("IconPlaylist", pl.Name);
