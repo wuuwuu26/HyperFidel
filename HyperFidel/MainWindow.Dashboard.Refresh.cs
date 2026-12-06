@@ -1,6 +1,7 @@
 using Avalonia.Controls;
 using Avalonia.Layout;
 using HyperFidel.Library;
+using System.Diagnostics;
 
 namespace HyperFidel;
 
@@ -63,8 +64,12 @@ public partial class MainWindow
         var visible = DashboardPanel;
         var staging = new StackPanel { Spacing = visible.Spacing };
         DashboardPanel = staging;
+        var stopwatch = Stopwatch.StartNew();
         try { build(); }
         finally { DashboardPanel = visible; }
+        stopwatch.Stop();
+        DashboardPerformanceLog.Write(
+            $"dashboard-section-build index={index} elapsed={stopwatch.ElapsedMilliseconds}ms");
         _dashboardSections[index].Content = staging;
         _dashboardSectionFingerprints[index] = fingerprint;
         _dashboardSectionInputs[index] = inputs;

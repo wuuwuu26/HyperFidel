@@ -268,12 +268,24 @@ public partial class MainWindow : Window
     private void AttachContentDataGridVerticalScrollBar()
     {
         // PART_VerticalScrollbar is created by the DataGrid template after layout.
-        _contentDataGridVerticalScrollBar = ContentDataGrid
-            .GetVisualDescendants()
-            .OfType<ScrollBar>()
-            .FirstOrDefault(scrollBar =>
-                scrollBar.Orientation == Orientation.Vertical &&
-                string.Equals(scrollBar.Name, "PART_VerticalScrollbar", StringComparison.Ordinal));
+        // Reuse the cached instance while it is still connected and matches the
+        // template part; walk the visual tree only when the cache is stale.
+        if (_contentDataGridVerticalScrollBar is not { } cachedScrollBar ||
+            !cachedScrollBar.IsAttachedToVisualTree() ||
+            cachedScrollBar.Orientation != Orientation.Vertical ||
+            !string.Equals(
+                cachedScrollBar.Name,
+                "PART_VerticalScrollbar",
+                StringComparison.Ordinal))
+        {
+            _contentDataGridVerticalScrollBar = ContentDataGrid
+                .GetVisualDescendants()
+                .OfType<ScrollBar>()
+                .FirstOrDefault(scrollBar =>
+                    scrollBar.Orientation == Orientation.Vertical &&
+                    string.Equals(scrollBar.Name, "PART_VerticalScrollbar", StringComparison.Ordinal));
+        }
+
         if (_contentDataGridVerticalScrollBar is not null)
         {
             LogUiDiagnostics(
@@ -294,12 +306,18 @@ public partial class MainWindow : Window
 
         // DataGrid scroll values are pixels. One page intentionally overlaps by one
         // row so users retain visual context after clicking the scrollbar track.
-        var rowHeight = FindVisualChildren<DataGridRow>(ContentDataGrid)
-            .Where(row => row.IsVisible && row.Bounds.Height > 0)
-            .Select(row => row.Bounds.Height)
-            .FirstOrDefault();
-        if (rowHeight > 0 && double.IsFinite(rowHeight))
-            _contentDataGridAverageRowHeight = rowHeight;
+        // Prefer the cached height; walk realized rows only once as a fallback.
+        var rowHeight = _contentDataGridAverageRowHeight;
+        if (!double.IsFinite(rowHeight) || rowHeight <= 0)
+        {
+            rowHeight = FindVisualChildren<DataGridRow>(ContentDataGrid)
+                .Where(row => row.IsVisible && row.Bounds.Height > 0)
+                .Select(row => row.Bounds.Height)
+                .FirstOrDefault();
+            if (rowHeight > 0 && double.IsFinite(rowHeight))
+                _contentDataGridAverageRowHeight = rowHeight;
+        }
+
         var pageSize = _contentDataGridVerticalScrollBar.ViewportSize - rowHeight;
         if (pageSize > 0 && double.IsFinite(pageSize))
             _contentDataGridVerticalScrollBar.LargeChange = pageSize;

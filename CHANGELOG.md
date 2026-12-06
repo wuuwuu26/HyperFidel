@@ -8,6 +8,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- The cover on **Immersive playback** is now shown at its original aspect ratio
+  instead of being cropped to a square. The rest of the artwork backdrop keeps
+  its existing full-bleed presentation.
 - Chinese lyrics embedded in DFF files are no longer garbled. The ID3v2.3
   unsynchronised-lyrics reader now skips a UTF-16 description by its two-byte
   terminator and strips the leading byte-order mark, so the lyric text starts at
@@ -93,6 +96,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- Page switching is faster and stays responsive. The track table reuses its
+  cached scrollbar and row height instead of repeatedly walking the visual tree,
+  local playlist titles no longer open the database on the UI thread, and table
+  thumbnails are decoded off the UI thread. Dashboard section builds are timed
+  in the existing diagnostics log so slow sections can be identified.
 - The immersive playback page now uses one minimal visual style: the album
   cover sits directly on the blurred artwork backdrop with a soft shadow
   instead of a gold-rimmed card, the output-quality line is plain text, and

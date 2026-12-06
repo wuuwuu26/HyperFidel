@@ -2685,7 +2685,7 @@
                                     CornerRadius="14"
                                     ClipToBounds="True">
                                 <Image x:Name="LyricsCoverImage"
-                                       Stretch="UniformToFill"
+                                       Stretch="Uniform"
                                        Source="{Binding Source, ElementName=LyricsBackgroundImage}"/>
                             </Border>
                         </Border>

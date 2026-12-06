@@ -192,7 +192,9 @@ public partial class MainWindow : Window
     private bool _alphabetScrollUpdatePending;
     private bool _isAlphabetProgrammaticScroll;
     private ScrollBar? _contentDataGridVerticalScrollBar;
-    private double _contentDataGridAverageRowHeight = 32d;
+    // Zero means "not measured yet"; UpdateContentDataGridPageSize caches the
+    // first realized row height so the DataGrid fast path can reuse it.
+    private double _contentDataGridAverageRowHeight;
     private int _diagnosticScrollEventCount;
     private int _diagnosticLoadingRowCount;
 
@@ -206,6 +208,8 @@ public partial class MainWindow : Window
     private bool _shuffleEnabled;
     private readonly HashSet<string> _playedQueuePaths = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<string, HyperFidelPlaylistInfo> _hyperfidelPlaylistsByTag = new(StringComparer.Ordinal);
+    /// <summary>Maps local playlist IDs to their names for synchronous header lookup.</summary>
+    private readonly Dictionary<long, string> _localPlaylistNames = [];
     private readonly List<int> _shuffleHistory = [];
     private int _shuffleHistoryPosition = -1;
     private string _currentFilePath = string.Empty;
