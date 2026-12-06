@@ -3106,8 +3106,9 @@ responsiveness, not a measured portable first-frame deadline.
   code in `BuildDashboardAsync`. Section headers are created by the reusable
   `DashboardCreateSectionHeader` (accent underline, optional month navigation).
   The page contains, top to bottom: 0. **Greeting hero**
-  (`DashboardBuildGreeting`): a 210-px hero with a 3-px rounded rim that uses a
-  lightened version of the same background artwork using the linked
+  (`DashboardBuildGreeting`): a hero with a 160-px minimum height and a 3-px
+  rounded rim that uses a lightened version of the same background artwork using
+  the linked
   `Logo/bg.png` asset (`Assets/DashboardHeroBackground.png` at runtime). It
   contains the localized time-of-day greeting, welcome overline and descriptive
   text (all explicitly left-aligned within the hero content column); working
@@ -3122,9 +3123,10 @@ responsiveness, not a measured portable first-frame deadline.
   (`ResolveDashboardRemoteLibrarySummaryAsync`). Stale IDs and unavailable
   servers must not make the hero/Quick Access count differ from the Favorites
   view. The database query returns only aggregate counts and must not
-  materialize complete library lists. The four counters are compact 148-px cards
-  in a right-aligned horizontal group; their circular icon badges remain
-  left-aligned above the value and label.
+  materialize complete library lists. The four counters are compact cards that
+  shrink between 92 and 148 px and wrap into a balanced grid in a right-aligned
+  WrapPanel, so the hero adapts to narrow or scaled-down windows; their circular
+  icon badges remain left-aligned above the value and label.
   1. **Recently played** (`DashboardBuildRecentlyPlayed`, when history exists):
      a horizontal carousel of up to 20 cards from `GetRecentHistory` (deduped by
      path) placed beside Recently Added in the same transparent section.
