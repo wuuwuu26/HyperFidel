@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed
+
+- The track details on **Immersive playback** are easier to read over light
+  cover artwork. The backdrop veil is deeper on the artwork side and the
+  artist, album and output-quality labels use higher-contrast text.
+
 ## [0.2.9] - 2026-12-06
 
 ### Changed
