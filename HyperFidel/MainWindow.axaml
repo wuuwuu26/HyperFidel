@@ -2678,14 +2678,16 @@
                                    LetterSpacing="2.4"
                                    Foreground="{DynamicResource AppAccentBrush}"/>
                         <Border Margin="0,18,0,0"
+                                HorizontalAlignment="Center"
                                 CornerRadius="14"
                                 BoxShadow="0 16 40 0 #90000000">
-                            <Border Width="264" Height="264"
-                                    Background="{DynamicResource AppArtworkPlaceholderBrush}"
-                                    CornerRadius="14"
+                            <Border CornerRadius="14"
                                     ClipToBounds="True">
                                 <Image x:Name="LyricsCoverImage"
                                        Stretch="Uniform"
+                                       MaxWidth="320"
+                                       MaxHeight="440"
+                                       HorizontalAlignment="Center"
                                        Source="{Binding Source, ElementName=LyricsBackgroundImage}"/>
                             </Border>
                         </Border>
