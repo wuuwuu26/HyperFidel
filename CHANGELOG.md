@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.2.7] - 2026-12-06
+
 ### Fixed
 
 - The cover on **Immersive playback** is now shown at its original aspect ratio
