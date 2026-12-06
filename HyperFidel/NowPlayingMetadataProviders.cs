@@ -38,7 +38,7 @@ internal sealed record NowPlayingLyrics(string? Plain, string? Synced, long? Fet
 
 /// <summary>Displayable artwork file paths for the currently playing track.</summary>
 /// <param name="ThumbnailPath">Local file path of a small thumbnail, or <see langword="null"/>.</param>
-/// <param name="LargePath">Local file path of a larger image for backgrounds, or <see langword="null"/>.</param>
+/// <param name="LargePath">Local file path of a larger image for the cover and background, or <see langword="null"/>.</param>
 internal sealed record NowPlayingArtwork(string? ThumbnailPath, string? LargePath);
 
 /// <summary>Resolved artist profile returned by a now-playing metadata provider.</summary>
@@ -132,7 +132,7 @@ internal sealed class LocalNowPlayingMetadataProvider : INowPlayingMetadataProvi
             return Task.FromResult<NowPlayingArtwork?>(null);
         return Task.FromResult<NowPlayingArtwork?>(new NowPlayingArtwork(
             paths.Thumb96Path,
-            paths.Thumb320Path ?? paths.OriginalPath ?? paths.Thumb96Path));
+            paths.OriginalPath ?? paths.Thumb320Path ?? paths.Thumb96Path));
     }
 
     /// <inheritdoc/>

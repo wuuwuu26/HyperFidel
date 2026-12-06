@@ -6,6 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed
+
+- The cover on **Immersive playback** now fills its frame with the original
+  artwork at high resolution instead of showing a low-resolution, letterboxed
+  image. It decodes the cached original artwork at a bounded high resolution
+  and scales to the available space at its native aspect ratio, so no blank
+  margins remain.
+
 ## [0.2.7] - 2026-12-06
 
 ### Fixed

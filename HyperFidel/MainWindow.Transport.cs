@@ -415,8 +415,12 @@ public partial class MainWindow : Window
             // (local). For remote, keep any list thumbnail already shown if the fetch failed.
             if (thumbnailPath is not null || provider is LocalNowPlayingMetadataProvider)
                 NowPlayingArtworkImage.Source = CreateArtworkImage(thumbnailPath, 96);
+            // Decode the shared cover/backdrop source at a high bounded width. The
+            // foreground cover previously received a 320px thumbnail scaled up, so it
+            // looked soft; a 1600px decode from the original stays sharp without the
+            // cost and memory of decoding very large embedded images unbounded.
             if (largePath is not null || provider is LocalNowPlayingMetadataProvider)
-                LyricsBackgroundImage.Source = CreateArtworkImage(largePath, 900);
+                LyricsBackgroundImage.Source = CreateArtworkImage(largePath, 1600);
             RefreshWindowsMediaMetadata();
         }
         catch (OperationCanceledException)
