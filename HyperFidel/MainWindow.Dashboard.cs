@@ -359,12 +359,13 @@ public partial class MainWindow : Window
 
     /// <summary>
     /// Loads the most recent, path-de-duplicated playback-history entries together
-    /// with local album thumbnail paths, shared by the dashboard strip and the
-    /// full "recently played" view.
+    /// with each track's own cover artwork, shared by the dashboard strip and the
+    /// full "recently played" view. Tracks without their own embedded cover are
+    /// omitted so cards show a placeholder instead of the album cover.
     /// </summary>
     /// <param name="count">Maximum number of distinct entries to return.</param>
-    /// <returns>The de-duplicated entries and their album thumbnail paths.</returns>
-    private static Task<(List<DailyHistoryEntry> Entries, Dictionary<long, string> Thumbs, HashSet<long> FavoriteTrackIds)> LoadRecentlyPlayedAsync(int count) =>
+    /// <returns>The de-duplicated entries and their per-track artwork paths keyed by track path.</returns>
+    private static Task<(List<DailyHistoryEntry> Entries, Dictionary<string, string> Thumbs, HashSet<long> FavoriteTrackIds)> LoadRecentlyPlayedAsync(int count) =>
         Task.Run(() =>
         {
             using var db = AudioDatabase.OpenDefault();
@@ -404,10 +405,10 @@ public partial class MainWindow : Window
                 .Select(entry => entry.TrackId!.Value)
                 .Distinct()
                 .ToList();
-            // Use the full-resolution artwork instead of the 96 px list thumbnail;
-            // the card decodes it down to the rendered size, so sharpness follows
-            // the stored cover rather than the small list thumbnail.
-            var thumbs = db.GetAlbumOriginalArtworkByTrackIds(localTrackIds);
+            // Only each track's own embedded cover qualifies. Tracks without one
+            // are omitted so their cards show a placeholder, never the album art.
+            var thumbs = db.GetTrackOriginalArtworkByTrackPaths(
+                deduped.Select(entry => entry.Path));
             var favoriteTrackIds = db.GetTrackListByIds(localTrackIds)
                 .Where(track => track.IsFavorite)
                 .Select(track => track.Id)

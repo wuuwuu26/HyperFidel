@@ -11,6 +11,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The Dashboard greeting hero no longer clips its counters in narrow or
   scaled-down windows. The four summary cards shrink and wrap into a balanced
   grid, and the hero grows in height as needed.
+- Dashboard **Recently played** cards now show each track's own embedded cover
+  instead of its album cover. Tracks without their own cover show an initials
+  placeholder rather than falling back to the album art.
 
 ## [0.3.0] - 2026-12-06
 
