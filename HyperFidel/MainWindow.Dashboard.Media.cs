@@ -535,7 +535,7 @@ public partial class MainWindow : Window
         var artFrame = new Border
         {
             CornerRadius = new CornerRadius(3),
-            BoxShadow = BoxShadows.Parse("0 10 22 0 #A6000000"),
+            BoxShadow = BoxShadows.Parse("0 10 24 0 #8C000000"),
             Child = artHost
         };
         artFrame.Classes.Add("coverFrame");

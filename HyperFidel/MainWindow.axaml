@@ -3040,10 +3040,13 @@
 
         <!-- ═══ TRANSPORT BAR ═══ -->
         <Border x:Name="TransportBar" Grid.Column="0" Grid.ColumnSpan="2" Grid.Row="1"
+                Margin="10,0,10,12"
+                CornerRadius="18"
+                ClipToBounds="True"
                 Background="{DynamicResource AppTransportSurfaceBrush}"
-                BorderThickness="0,1,0,0" BorderBrush="{DynamicResource AppBevelHighlightBrush}"
+                BorderThickness="1" BorderBrush="{DynamicResource AppTransportBorderBrush}"
                 Padding="22,12"
-                BoxShadow="0 -12 28 0 #B3000000">
+                BoxShadow="0 -10 32 0 #73000000">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
