@@ -146,7 +146,7 @@ public partial class MainWindow
         var summaryTask = ReadViewPreviewAsync<DashboardLibrarySummary>(identity, "dashboard-summary");
         var mediaTask = ReadViewPreviewAsync<PreviewMedia>(identity, "dashboard-media");
         var statsTask = ReadViewPreviewAsync<PreviewStats>(identity, statsKey);
-        var recommendationsTask = ReadViewPreviewAsync<List<PreviewAlbum>>(identity, recommendationKey);
+        var recommendationsTask = ReadViewPreviewAsync<List<PreviewRow>>(identity, recommendationKey);
         await Task.WhenAll(summaryTask, mediaTask, statsTask, recommendationsTask);
         if (!canPublish()) return;
         if (summaryTask.Result is { } summary)
@@ -165,15 +165,15 @@ public partial class MainWindow
         }
         if (recommendationsTask.Result is { } recommendations && _dashboardSections[2].Content is null)
         {
-            var albums = RestorePreviewAlbums(recommendations);
+            var tracks = RestorePreviewRows(recommendations);
             PublishDashboardSection(2, new
             {
-                Albums = DashboardAlbumDisplayInputs(albums),
+                Tracks = DashboardTrackDisplayInputs(tracks),
                 _dashboardRecommendationPeriod,
                 _dashboardRecommendationMood,
                 _settings.DashboardRecommendationStageView
             },
-                () => DashboardBuildRecommendations(albums));
+                () => DashboardBuildRecommendations(tracks));
         }
         if (statsTask.Result is { } stats && _dashboardSections[3].Content is null)
             PublishDashboardSection(3, new

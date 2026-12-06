@@ -90,10 +90,14 @@ public partial class MainWindow : Window
     private RecommendationMood _dashboardRecommendationMood;
     private int _dashboardRecommendationStageIndex;
 
+    /// <summary>One track-level recommendation candidate with its classification metadata.</summary>
+    /// <param name="Track">Ranked playable track row.</param>
+    /// <param name="Genres">Semicolon-separated normalized track genres.</param>
+    /// <param name="Bpm">Positive track BPM, or <see langword="null"/>.</param>
     private sealed record DashboardRecommendationCandidate(
-        DashboardAlbum Album,
+        ContentRow Track,
         string? Genres,
-        double? AverageBpm);
+        double? Bpm);
 
     private int _dashboardCatalogGeneration;
 
@@ -320,17 +324,17 @@ public partial class MainWindow : Window
         }
         async Task RefreshRecommendationsAsync()
         {
-            var albums = await recommendationsTask;
+            var tracks = await recommendationsTask;
             if (!CanPublish()) return;
             PublishDashboardSection(2, new
             {
-                Albums = DashboardAlbumDisplayInputs(albums),
+                Tracks = DashboardTrackDisplayInputs(tracks),
                 _dashboardRecommendationPeriod,
                 _dashboardRecommendationMood,
                 _settings.DashboardRecommendationStageView
             },
-                () => DashboardBuildRecommendations(albums));
-            SaveViewPreview(previewIdentity, recommendationKey, SavePreviewAlbums(albums), previewVersion);
+                () => DashboardBuildRecommendations(tracks));
+            SaveViewPreview(previewIdentity, recommendationKey, SavePreviewRows(tracks), previewVersion);
         }
         async Task RefreshMediaAsync()
         {

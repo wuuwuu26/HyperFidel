@@ -127,7 +127,10 @@ public partial class MainWindow : Window
     private void InvalidateDashboardCatalogCache() =>
         Interlocked.Increment(ref _dashboardCatalogGeneration);
 
-    private async Task<List<DashboardAlbum>> LoadDashboardRecommendationsAsync(
+    /// <summary>Loads and ranks compact track candidates for the dashboard recommendation section.</summary>
+    /// <param name="metrics">Optional phase-duration collector.</param>
+    /// <returns>At most twenty ranked, playable track rows.</returns>
+    private async Task<List<ContentRow>> LoadDashboardRecommendationsAsync(
         DashboardBuildMetrics? metrics = null)
     {
         var since = _dashboardRecommendationPeriod switch
@@ -138,81 +141,47 @@ public partial class MainWindow : Window
         };
 
         var localTimer = Stopwatch.StartNew();
-        var localProfile = await Task.Run(() =>
+        var local = await Task.Run(() =>
         {
             using var db = AudioDatabase.OpenDefault();
+            var tracks = db.GetRecommendationTracks();
+            var rows = db.GetTrackListByIds(tracks.Select(track => track.Id)).ToDictionary(track => track.Id);
             return (
                 Genres: db.GetTopGenres(50, since),
-                Played: db.GetPlayedAlbumIdentities(since),
-                Albums: db.GetRecommendationAlbums());
+                Played: db.GetPlayedTrackIdentities(since),
+                Tracks: tracks,
+                Rows: rows);
         });
         metrics?.Record("recommendations-local", localTimer.ElapsedMilliseconds);
 
-        var candidates = localProfile.Albums.Select(album =>
-            new DashboardRecommendationCandidate(
-                new DashboardAlbum(
-                    album.Id,
-                    album.Title,
-                    album.Artist,
-                    album.ArtistId,
-                    0,
-                    null,
-                    album.ArtworkPath,
-                    !string.IsNullOrWhiteSpace(album.ArtworkPath),
-                    album.IsFavorite),
-                album.Genres,
-                album.AverageBpm)).ToList();
-
-        var remoteTimer = Stopwatch.StartNew();
-        var remoteTasks = (_settings.HyperFidelServers ?? [])
-            .Select(server => (Server: server, Task: _hyperfidelClient.GetRecommendationAlbumsAsync(server)))
+        var candidates = local.Tracks
+            .Where(track => local.Rows.ContainsKey(track.Id))
+            .Select(track =>
+            {
+                var row = ToTrackContentRow(local.Rows[track.Id]);
+                row.ArtworkPath = track.ArtworkPath;
+                row.ThumbnailPath = track.ArtworkPath;
+                row.IsFavorite = track.IsFavorite;
+                return new DashboardRecommendationCandidate(row, track.Genres, track.Bpm);
+            })
             .ToList();
-        try
-        {
-            await Task.WhenAll(remoteTasks.Select(item => item.Task));
-        }
-        catch
-        {
-            // Individual client calls return empty results when a server is unavailable.
-        }
 
-        foreach (var (server, task) in remoteTasks)
-        {
-            if (!task.IsCompletedSuccessfully)
-                continue;
-            candidates.AddRange(task.Result.Select(album =>
-                new DashboardRecommendationCandidate(
-                    new DashboardAlbum(
-                        album.Id,
-                        album.Title,
-                        album.Artist,
-                        album.ArtistId,
-                        0,
-                        server,
-                        !string.IsNullOrWhiteSpace(album.ArtworkPath)
-                            ? HyperFidelServerClient.GetAlbumArtworkUrl(server, album.Id, 320)
-                            : null,
-                        !string.IsNullOrWhiteSpace(album.ArtworkPath),
-                        IsHyperFidelFavorite(server, "Album", album.Id)),
-                    album.Genres,
-                    album.AverageBpm)));
-        }
-        metrics?.Record("recommendations-remote", remoteTimer.ElapsedMilliseconds);
+        // The dormant remote stand-in has no track-candidate API. Keep the phase
+        // measured for parity with other sources without introducing network I/O.
+        metrics?.Record("recommendations-remote", 0);
 
-        candidates = MergeDashboardRecommendationCandidates(candidates);
-
-        if (localProfile.Genres.Count == 0)
+        if (local.Genres.Count == 0)
             return [];
 
-        var maximumGenreSeconds = Math.Max(1, localProfile.Genres.Max(item => item.Seconds));
-        var genreWeights = localProfile.Genres
+        var maximumGenreSeconds = Math.Max(1, local.Genres.Max(item => item.Seconds));
+        var genreWeights = local.Genres
             .GroupBy(item => NormalizeRecommendationToken(item.Genre), StringComparer.Ordinal)
             .ToDictionary(
                 group => group.Key,
                 group => group.Sum(item => item.Seconds) / maximumGenreSeconds,
                 StringComparer.Ordinal);
-        var played = localProfile.Played
-            .Select(item => RecommendationAlbumKey(item.Album, item.Artist))
+        var played = local.Played
+            .Select(item => RecommendationTrackKey(item.Title, item.Artist))
             .ToHashSet(StringComparer.Ordinal);
 
         return candidates
@@ -228,19 +197,20 @@ public partial class MainWindow : Window
                 var moodFactor = RecommendationMoodFactor(
                     _dashboardRecommendationMood,
                     candidate.Genres,
-                    candidate.AverageBpm);
-                var heardFactor = played.Contains(RecommendationAlbumKey(
-                    candidate.Album.Title,
-                    candidate.Album.Artist))
+                    candidate.Bpm);
+                var heardFactor = played.Contains(RecommendationTrackKey(
+                    candidate.Track.Title,
+                    candidate.Track.Artist))
                     ? 0.35
                     : 1.0;
-                var favoriteBonus = candidate.Album.IsFavorite ? 0.05 : 0;
+                var favoriteBonus = candidate.Track.IsFavorite ? 0.05 : 0;
                 return (Candidate: candidate, Score: genreScore * moodFactor * heardFactor + favoriteBonus);
             })
             .Where(item => item.Score > 0)
             .OrderByDescending(item => item.Score)
-            .ThenBy(item => item.Candidate.Album.Title, StringComparer.CurrentCultureIgnoreCase)
-            .Select(item => item.Candidate.Album)
+            .ThenBy(item => item.Candidate.Track.Title, StringComparer.CurrentCultureIgnoreCase)
+            .ThenBy(item => item.Candidate.Track.Id)
+            .Select(item => item.Candidate.Track)
             .Take(20)
             .ToList();
     }
@@ -257,6 +227,9 @@ public partial class MainWindow : Window
 
     private static string RecommendationAlbumKey(string? album, string? artist) =>
         $"{NormalizeRecommendationToken(album)}\u001f{NormalizeRecommendationToken(artist)}";
+
+    private static string RecommendationTrackKey(string? title, string? artist) =>
+        $"{NormalizeRecommendationToken(title)}\u001f{NormalizeRecommendationToken(artist)}";
 
     private static List<DashboardAlbum> MergeDashboardAlbums(IEnumerable<DashboardAlbum> albums) =>
         albums
@@ -294,30 +267,6 @@ public partial class MainWindow : Window
         };
     }
 
-    private static List<DashboardRecommendationCandidate> MergeDashboardRecommendationCandidates(
-        IEnumerable<DashboardRecommendationCandidate> candidates) =>
-        candidates
-            .Where(candidate => IsKnownAlbumTitle(candidate.Album.Title))
-            .GroupBy(
-                candidate => RecommendationAlbumKey(candidate.Album.Title, candidate.Album.Artist),
-                StringComparer.Ordinal)
-            .Select(group =>
-            {
-                var values = group.ToList();
-                var bpms = values
-                    .Select(value => value.AverageBpm)
-                    .OfType<double>()
-                    .Where(value => value > 0)
-                    .ToList();
-                return new DashboardRecommendationCandidate(
-                    MergeDashboardAlbumGroup(values.Select(value => value.Album).ToList()),
-                    string.Join(';', values
-                        .SelectMany(value => SplitRecommendationGenres(value.Genres))
-                        .Distinct(StringComparer.Ordinal)),
-                    bpms.Count == 0 ? null : bpms.Average());
-            })
-            .ToList();
-
     private static double RecommendationMoodFactor(
         RecommendationMood mood,
         string? genres,
@@ -347,7 +296,10 @@ public partial class MainWindow : Window
     private static bool ContainsAny(string value, params string[] tokens) =>
         tokens.Any(token => value.Contains(token, StringComparison.Ordinal));
 
-    private void DashboardBuildRecommendations(List<DashboardAlbum> albums)
+    // Rendering of ranked track rows is owned by the separate UI-layer task;
+    // this data-layer change keeps the filter controls and a temporary empty
+    // content host so the section compiles without album-card rendering.
+    private void DashboardBuildRecommendations(List<ContentRow> tracks)
     {
         var period = new ComboBox
         {
@@ -420,11 +372,10 @@ public partial class MainWindow : Window
         var contentHost = new Border();
         void ApplyViewMode()
         {
-            contentHost.Child = albums.Count == 0
+            // Track-row rendering is provided by the companion UI task.
+            contentHost.Child = tracks.Count == 0
                 ? DashboardNoDataText(LocalizationManager.Current.RecommendationNoMatches)
-                : _settings.DashboardRecommendationStageView
-                    ? DashboardCreateRecommendationStage(albums)
-                    : DashboardCreateRecentAlbumsStrip(albums);
+                : DashboardNoDataText(LocalizationManager.Current.RecommendationNoMatches);
         }
 
         listMode.IsCheckedChanged += (_, _) =>

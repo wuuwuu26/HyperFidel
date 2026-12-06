@@ -241,10 +241,36 @@ public sealed record RecommendationAlbumInfo(
     string? ArtworkPath,
     bool IsFavorite);
 
+/// <summary>Compact per-track metadata used for track-level dashboard recommendations.</summary>
+/// <param name="Id">Database track identifier.</param>
+/// <param name="Title">Track title, falling back to the file name when untitled.</param>
+/// <param name="Artist">Primary artist display name.</param>
+/// <param name="ArtistId">Database artist identifier, or <see langword="null"/>.</param>
+/// <param name="Genres">Semicolon-separated track genres, or <see langword="null"/>.</param>
+/// <param name="Bpm">Positive track BPM, or <see langword="null"/>.</param>
+/// <param name="ArtworkPath">Local artwork path from the track's own cover or its album, or <see langword="null"/>.</param>
+/// <param name="IsFavorite">Whether the track is a favorite for the active profile.</param>
+/// <param name="FilePath">Stable library path used to resolve playable track metadata.</param>
+public sealed record RecommendationTrackInfo(
+    long Id,
+    string Title,
+    string Artist,
+    long? ArtistId,
+    string? Genres,
+    double? Bpm,
+    string? ArtworkPath,
+    bool IsFavorite,
+    string FilePath);
+
 /// <summary>Album identity observed in playback history.</summary>
 /// <param name="Album">Album title.</param>
 /// <param name="Artist">Artist display name.</param>
 public sealed record PlayedAlbumIdentity(string Album, string Artist);
+
+/// <summary>Track identity observed in playback history.</summary>
+/// <param name="Title">Track title.</param>
+/// <param name="Artist">Artist display name.</param>
+public sealed record PlayedTrackIdentity(string Title, string Artist);
 
 /// <summary>Compact physical-track metadata used to detect and repair inconsistent album folders.</summary>
 /// <param name="Id">Database track identifier.</param>
@@ -5554,6 +5580,48 @@ public sealed class AudioDatabase : IDisposable
         return result;
     }
 
+    /// <summary>Returns compact per-track metadata for track-level recommendations.</summary>
+    /// <returns>Every indexed track with classification, artwork path, and active-profile favorite state.</returns>
+    public List<RecommendationTrackInfo> GetRecommendationTracks()
+    {
+        using var cmd = _conn.CreateCommand();
+        cmd.CommandText = """
+            SELECT t.id,
+                   COALESCE(NULLIF(TRIM(t.title), ''), t.file_name),
+                   COALESCE(ar.name, t.artist, ''),
+                   t.artist_id,
+                   NULLIF(TRIM(t.genre), ''),
+                   CASE WHEN t.bpm > 0 THEN CAST(t.bpm AS REAL) END,
+                   COALESCE(track_art.thumb_320_path, track_art.original_path,
+                            album_art.thumb_320_path, album_art.original_path),
+                   COALESCE((SELECT ps.is_favorite FROM profile_track_state ps
+                             WHERE ps.profile_id = $profile AND ps.track_id = t.id), t.is_favorite, 0),
+                   t.path
+            FROM tracks t
+            LEFT JOIN artists ar ON ar.id = t.artist_id
+            LEFT JOIN artworks track_art ON track_art.id = t.artwork_id
+            LEFT JOIN albums al ON al.id = t.album_id
+            LEFT JOIN artworks album_art ON album_art.id = al.artwork_id;
+            """;
+        Add(cmd, "$profile", ActiveProfileId);
+        using var reader = cmd.ExecuteReader();
+        var result = new List<RecommendationTrackInfo>();
+        while (reader.Read())
+        {
+            result.Add(new RecommendationTrackInfo(
+                reader.GetInt64(0),
+                reader.GetString(1),
+                reader.GetString(2),
+                reader.IsDBNull(3) ? null : reader.GetInt64(3),
+                reader.IsDBNull(4) ? null : reader.GetString(4).Replace(',', ';'),
+                reader.IsDBNull(5) ? null : reader.GetDouble(5),
+                reader.IsDBNull(6) ? null : reader.GetString(6),
+                reader.GetInt64(7) != 0,
+                reader.GetString(8)));
+        }
+        return result;
+    }
+
     /// <summary>Returns compact local profiles for provider-neutral similarity vectors.</summary>
     /// <param name="sourceKey">Credential-free source identity attached to each profile.</param>
     /// <param name="offset">Non-negative row offset.</param>
@@ -5729,6 +5797,31 @@ public sealed class AudioDatabase : IDisposable
         var result = new List<PlayedAlbumIdentity>();
         while (reader.Read())
             result.Add(new PlayedAlbumIdentity(reader.GetString(0), reader.GetString(1)));
+        return result;
+    }
+
+    /// <summary>Returns distinct track/artist identities heard within an optional period.</summary>
+    /// <param name="sinceUnix">Inclusive lower Unix-time bound, or <see langword="null"/> for all history.</param>
+    /// <returns>Distinct history track identities.</returns>
+    public List<PlayedTrackIdentity> GetPlayedTrackIdentities(long? sinceUnix = null)
+    {
+        using var cmd = _conn.CreateCommand();
+        cmd.CommandText = """
+            SELECT DISTINCT
+                   TRIM(COALESCE(t.title, ph.title, t.file_name, ph.path, '')),
+                   TRIM(COALESCE(ar.name, t.artist, ph.subtitle, ''))
+            FROM play_history ph
+            LEFT JOIN tracks t ON t.id = ph.track_id
+            LEFT JOIN artists ar ON ar.id = t.artist_id
+            WHERE ph.profile_id = $profile AND ph.position_seconds > 0
+              AND ($since IS NULL OR ph.started_at >= $since);
+            """;
+        cmd.Parameters.AddWithValue("$since", (object?)sinceUnix ?? DBNull.Value);
+        cmd.Parameters.AddWithValue("$profile", ActiveProfileId);
+        using var reader = cmd.ExecuteReader();
+        var result = new List<PlayedTrackIdentity>();
+        while (reader.Read())
+            result.Add(new PlayedTrackIdentity(reader.GetString(0), reader.GetString(1)));
         return result;
     }
 

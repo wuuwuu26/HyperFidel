@@ -97,11 +97,14 @@ inert local data only and must never perform I/O. Do not reintroduce networking.
   guided-review findings only. `Analyze(inspectFiles: false)` is index-only;
   default callers retain full checks. `OrderTracks` is shared by search, display
   and persistence (disc, track, source, stable ID).
-- Dashboard recommendations use compact album-level genre/BPM candidates from
-  `AudioDatabase.GetRecommendationAlbums`. Keep this payload free of track rows
-  and artwork bytes. Local recent-album and recommendation queries must aggregate
-  the `tracks` table before joining album, artist, and artwork metadata.
-  Preserve the covering `(album_id, added_at DESC)` index.
+- Dashboard recommendations use compact per-track genre/BPM candidates from
+  `AudioDatabase.GetRecommendationTracks`; `GetPlayedTrackIdentities` supplies
+  heard-track keys and `GetRecommendationAlbums` remains for the album surface.
+  Keep these payloads free of artwork bytes, lyrics, and full records. Track
+  artwork resolves through the track's own cover with an album-cover fallback.
+  Local recent-album queries must aggregate the `tracks` table before joining
+  album, artist, and artwork metadata. Preserve the covering
+  `(album_id, added_at DESC)` index.
 - `SimilarityFeatureService` owns the versioned provider-neutral track feature
   contract. Version two uses effective genre, BPM, explicit mood, favorite,
   personal/community rating, listening history, and optional cached acoustic
