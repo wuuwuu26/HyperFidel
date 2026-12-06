@@ -90,15 +90,6 @@ public partial class MainWindow : Window
     private RecommendationMood _dashboardRecommendationMood;
     private int _dashboardRecommendationStageIndex;
 
-    /// <summary>One track-level recommendation candidate with its classification metadata.</summary>
-    /// <param name="Track">Ranked playable track row.</param>
-    /// <param name="Genres">Semicolon-separated normalized track genres.</param>
-    /// <param name="Bpm">Positive track BPM, or <see langword="null"/>.</param>
-    private sealed record DashboardRecommendationCandidate(
-        ContentRow Track,
-        string? Genres,
-        double? Bpm);
-
     private int _dashboardCatalogGeneration;
 
     /// <summary>Collects one Dashboard build's sanitized phase durations.</summary>

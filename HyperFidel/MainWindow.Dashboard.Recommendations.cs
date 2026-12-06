@@ -140,79 +140,74 @@ public partial class MainWindow : Window
             _ => (long?)null
         };
 
+        var mood = _dashboardRecommendationMood;
         var localTimer = Stopwatch.StartNew();
-        var local = await Task.Run(() =>
+        var rows = await Task.Run(() =>
         {
             using var db = AudioDatabase.OpenDefault();
-            var tracks = db.GetRecommendationTracks();
-            var rows = db.GetTrackListByIds(tracks.Select(track => track.Id)).ToDictionary(track => track.Id);
-            return (
-                Genres: db.GetTopGenres(50, since),
-                Played: db.GetPlayedTrackIdentities(since),
-                Tracks: tracks,
-                Rows: rows);
+            var genres = db.GetTopGenres(50, since);
+            if (genres.Count == 0)
+                return new List<ContentRow>();
+
+            var maximumGenreSeconds = Math.Max(1, genres.Max(item => item.Seconds));
+            var genreWeights = genres
+                .GroupBy(item => NormalizeRecommendationToken(item.Genre), StringComparer.Ordinal)
+                .ToDictionary(
+                    group => group.Key,
+                    group => group.Sum(item => item.Seconds) / maximumGenreSeconds,
+                    StringComparer.Ordinal);
+            var played = db.GetPlayedTrackIdentities(since)
+                .Select(item => RecommendationTrackKey(item.Title, item.Artist))
+                .ToHashSet(StringComparer.Ordinal);
+
+            var ranked = db.GetRecommendationTracks()
+                .Select(track =>
+                {
+                    var genreScore = SplitRecommendationGenres(track.Genres)
+                        .Select(genre => genreWeights.GetValueOrDefault(genre))
+                        .DefaultIfEmpty(0)
+                        .Max();
+                    if (genreScore <= 0)
+                        return (Track: track, Score: 0d);
+
+                    var moodFactor = RecommendationMoodFactor(mood, track.Genres, track.Bpm);
+                    var heardFactor = played.Contains(
+                        RecommendationTrackKey(track.Title, track.Artist))
+                        ? 0.35
+                        : 1.0;
+                    var favoriteBonus = track.IsFavorite ? 0.05 : 0;
+                    return (Track: track, Score: genreScore * moodFactor * heardFactor + favoriteBonus);
+                })
+                .Where(item => item.Score > 0)
+                .OrderByDescending(item => item.Score)
+                .ThenBy(item => item.Track.Title, StringComparer.CurrentCultureIgnoreCase)
+                .ThenBy(item => item.Track.Id)
+                .Take(20)
+                .ToList();
+
+            // Hydrate only the ranked rows so the full library is never materialised.
+            var details = db.GetTrackListByIds(ranked.Select(item => item.Track.Id))
+                .ToDictionary(track => track.Id);
+            var result = new List<ContentRow>(ranked.Count);
+            foreach (var item in ranked)
+            {
+                if (!details.TryGetValue(item.Track.Id, out var info))
+                    continue;
+                var row = ToTrackContentRow(info);
+                row.ArtworkPath = item.Track.ArtworkPath;
+                row.ThumbnailPath = item.Track.ArtworkPath;
+                row.IsFavorite = item.Track.IsFavorite;
+                result.Add(row);
+            }
+            return result;
         });
         metrics?.Record("recommendations-local", localTimer.ElapsedMilliseconds);
-
-        var candidates = local.Tracks
-            .Where(track => local.Rows.ContainsKey(track.Id))
-            .Select(track =>
-            {
-                var row = ToTrackContentRow(local.Rows[track.Id]);
-                row.ArtworkPath = track.ArtworkPath;
-                row.ThumbnailPath = track.ArtworkPath;
-                row.IsFavorite = track.IsFavorite;
-                return new DashboardRecommendationCandidate(row, track.Genres, track.Bpm);
-            })
-            .ToList();
 
         // The dormant remote stand-in has no track-candidate API. Keep the phase
         // measured for parity with other sources without introducing network I/O.
         metrics?.Record("recommendations-remote", 0);
 
-        if (local.Genres.Count == 0)
-            return [];
-
-        var maximumGenreSeconds = Math.Max(1, local.Genres.Max(item => item.Seconds));
-        var genreWeights = local.Genres
-            .GroupBy(item => NormalizeRecommendationToken(item.Genre), StringComparer.Ordinal)
-            .ToDictionary(
-                group => group.Key,
-                group => group.Sum(item => item.Seconds) / maximumGenreSeconds,
-                StringComparer.Ordinal);
-        var played = local.Played
-            .Select(item => RecommendationTrackKey(item.Title, item.Artist))
-            .ToHashSet(StringComparer.Ordinal);
-
-        return candidates
-            .Select(candidate =>
-            {
-                var genreScore = SplitRecommendationGenres(candidate.Genres)
-                    .Select(genre => genreWeights.GetValueOrDefault(genre))
-                    .DefaultIfEmpty(0)
-                    .Max();
-                if (genreScore <= 0)
-                    return (Candidate: candidate, Score: 0d);
-
-                var moodFactor = RecommendationMoodFactor(
-                    _dashboardRecommendationMood,
-                    candidate.Genres,
-                    candidate.Bpm);
-                var heardFactor = played.Contains(RecommendationTrackKey(
-                    candidate.Track.Title,
-                    candidate.Track.Artist))
-                    ? 0.35
-                    : 1.0;
-                var favoriteBonus = candidate.Track.IsFavorite ? 0.05 : 0;
-                return (Candidate: candidate, Score: genreScore * moodFactor * heardFactor + favoriteBonus);
-            })
-            .Where(item => item.Score > 0)
-            .OrderByDescending(item => item.Score)
-            .ThenBy(item => item.Candidate.Track.Title, StringComparer.CurrentCultureIgnoreCase)
-            .ThenBy(item => item.Candidate.Track.Id)
-            .Select(item => item.Candidate.Track)
-            .Take(20)
-            .ToList();
+        return rows;
     }
 
     private static IEnumerable<string> SplitRecommendationGenres(string? genres) =>
@@ -518,7 +513,8 @@ public partial class MainWindow : Window
         ToolTip.SetTip(row, track.Title);
         row.PointerReleased += async (_, e) =>
         {
-            if (FindAncestor<Button>(e.Source as Visual) is not null)
+            if (e.GetCurrentPoint(row).Properties.PointerUpdateKind != PointerUpdateKind.LeftButtonReleased ||
+                FindAncestor<Button>(e.Source as Visual) is not null)
                 return;
             e.Handled = true;
             await PlayTrackFromRowsAsync(track, allTracks.ToList());
@@ -709,6 +705,8 @@ public partial class MainWindow : Window
             };
             host.PointerReleased += async (_, e) =>
             {
+                if (e.GetCurrentPoint(host).Properties.PointerUpdateKind != PointerUpdateKind.LeftButtonReleased)
+                    return;
                 e.Handled = true;
                 if (isCenter)
                     await PlayTrackFromRowsAsync(track, allTracks.ToList());
