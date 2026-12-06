@@ -31,11 +31,11 @@ public static class ThemeManager
         resources["AppFavoriteBrush"]            = Brush(dark ? "#F0875D" : "#C2410C");
         resources["AppAccentTextBrush"]          = Brush(dark ? "#1A1408" : "#FFFFFF");
         resources["AppAccentSoftBrush"]          = Brush(dark ? "#3A2E14" : "#FBF1D6");
-        resources["AppSidebarBrush"]             = Brush(dark ? "#E60D0B07" : "#FAF6EC");
+        resources["AppSidebarBrush"]             = Brush(dark ? "#D90F0C08" : "#FAF6EC");
         resources["AppHeaderBrush"]              = Brush(dark ? "#E6100D08" : "#FFFFFF");
         resources["AppHeaderBorderBrush"]        = Brush(dark ? "#2A2314" : "#E8DFC8");
-        resources["AppContentBrush"]             = Brush(dark ? "#D912100A" : "#FDFBF4");
-        resources["AppSurfaceBrush"]             = Brush(dark ? "#CC1A1610" : "#FFFFFF");
+        resources["AppContentBrush"]             = Brush(dark ? "#CC12100A" : "#FDFBF4");
+        resources["AppSurfaceBrush"]             = Brush(dark ? "#EB1D1811" : "#FFFFFF");
         resources["AppSurfaceHoverBrush"]        = Brush(dark ? "#D9241E14" : "#FAF4E4");
         resources["AppSurfaceSelectedBrush"]     = Brush(dark ? "#E62E2618" : "#F5EBCF");
         resources["AppNowPlayingRowBrush"]       = Brush(dark ? "#E62B2210" : "#FBF1D6");
@@ -63,11 +63,16 @@ public static class ThemeManager
         resources["AppTransportPlayDisabledBrush"] = Brush(dark ? "#E6241E14" : "#EFE4C8");
         resources["AppTransportPlayDisabledTextBrush"] = Brush(dark ? "#4A4232" : "#B8AC90");
         resources["AppArtworkPlaceholderBrush"]  = Brush(dark ? "#CC201B12" : "#EDE4CF");
-        resources["AppContentWellBrush"]         = Gradient(dark ? "#060504" : "#F1EADA", dark ? "#15120B" : "#FDFBF4");
-        resources["AppHeaderSurfaceBrush"]       = Gradient(dark ? "#1B1610" : "#FFFFFF", dark ? "#0E0B07" : "#F4EEDF");
-        resources["AppTransportSurfaceBrush"]    = Gradient(dark ? "#18130C" : "#FFFFFF", dark ? "#090703" : "#F1EADA");
+        resources["AppWindowBackdropBrush"]      = dark
+            ? Gradient("#2A2111", "#0B0906", "#1C1408")
+            : Gradient("#EFE7D7", "#F7F1E4", "#E9E0CE");
+        resources["AppContentWellBrush"]         = Gradient(dark ? "#161109" : "#F1EADA", dark ? "#0B0804" : "#FDFBF4");
+        resources["AppHeaderSurfaceBrush"]       = Gradient(dark ? "#1F1912" : "#FFFFFF", dark ? "#12100A" : "#F4EEDF");
+        resources["AppTransportSurfaceBrush"]    = Gradient(dark ? "#1C1610" : "#FFFFFF", dark ? "#0B0804" : "#F1EADA");
         resources["AppInsetBrush"]               = Gradient(dark ? "#080604" : "#F2ECDE", dark ? "#18140C" : "#FBF7EC");
         resources["AppRaisedBrush"]              = Gradient(dark ? "#241E14" : "#FFFFFF", dark ? "#15110B" : "#F6F0E2");
+        resources["AppFrameBorderBrush"]         = Brush(dark ? "#1FFFFFFF" : "#12000000");
+        resources["AppBackdropGlowOpacity"]      = dark ? 1d : 0d;
         resources["AppArtworkEdgeBrush"]         = Brush(dark ? "#33FFFFFF" : "#2E000000");
         resources["AppBevelHighlightBrush"]      = Brush(dark ? "#33FFFFFF" : "#66FFFFFF");
         resources["AppScrollbarTrackBrush"]      = Brush(dark ? "#CC14110B" : "#F5EFE0");
@@ -115,16 +120,31 @@ public static class ThemeManager
     /// <param name="top">Colour at the top edge.</param>
     /// <param name="bottom">Colour at the bottom edge.</param>
     /// <returns>The configured brush.</returns>
-    private static LinearGradientBrush Gradient(string top, string bottom) => new()
+    private static LinearGradientBrush Gradient(string top, string bottom) =>
+        CreateGradient((top, 0), (bottom, 1));
+
+    /// <summary>Creates a vertical three-stop gradient used for the window backdrop.</summary>
+    /// <param name="top">Colour at the top edge.</param>
+    /// <param name="middle">Colour at 55 percent of the height.</param>
+    /// <param name="bottom">Colour at the bottom edge.</param>
+    /// <returns>The configured brush.</returns>
+    private static LinearGradientBrush Gradient(string top, string middle, string bottom) =>
+        CreateGradient((top, 0), (middle, 0.55), (bottom, 1));
+
+    /// <summary>Builds a top-to-bottom gradient from explicit colour stops.</summary>
+    /// <param name="stops">Colour and relative offset pairs, ordered from top to bottom.</param>
+    /// <returns>The configured brush.</returns>
+    private static LinearGradientBrush CreateGradient(params (string Color, double Offset)[] stops)
     {
-        StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative),
-        EndPoint = new RelativePoint(0, 1, RelativeUnit.Relative),
-        GradientStops =
+        var brush = new LinearGradientBrush
         {
-            new GradientStop(Color.Parse(top), 0),
-            new GradientStop(Color.Parse(bottom), 1)
-        }
-    };
+            StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative),
+            EndPoint = new RelativePoint(0, 1, RelativeUnit.Relative)
+        };
+        foreach (var (color, offset) in stops)
+            brush.GradientStops.Add(new GradientStop(Color.Parse(color), offset));
+        return brush;
+    }
 
     private static Bitmap AssetImage(string uri) => new(AssetLoader.Open(new Uri(uri)));
 }

@@ -1182,14 +1182,7 @@
         </Style>
     </Window.Styles>
 
-    <Grid>
-        <Grid.Background>
-            <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
-                <GradientStop Color="#1C1609" Offset="0"/>
-                <GradientStop Color="#0C0A06" Offset="0.55"/>
-                <GradientStop Color="#171106" Offset="1"/>
-            </LinearGradientBrush>
-        </Grid.Background>
+    <Grid Background="{DynamicResource AppWindowBackdropBrush}">
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="260"/>
             <ColumnDefinition Width="*"/>
@@ -1198,6 +1191,27 @@
             <RowDefinition Height="*"/>
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
+
+        <!-- Decorative backdrop glows: hidden in the light theme through the
+             shared opacity resource, never interactive. -->
+        <Border Grid.ColumnSpan="2" Grid.RowSpan="2" IsHitTestVisible="False"
+                Opacity="{DynamicResource AppBackdropGlowOpacity}">
+            <Border.Background>
+                <RadialGradientBrush Center="12%,0%" GradientOrigin="12%,0%" RadiusX="58%" RadiusY="48%">
+                    <GradientStop Color="#2EE8C46A" Offset="0"/>
+                    <GradientStop Color="#00E8C46A" Offset="1"/>
+                </RadialGradientBrush>
+            </Border.Background>
+        </Border>
+        <Border Grid.ColumnSpan="2" Grid.RowSpan="2" IsHitTestVisible="False"
+                Opacity="{DynamicResource AppBackdropGlowOpacity}">
+            <Border.Background>
+                <RadialGradientBrush Center="92%,100%" GradientOrigin="92%,100%" RadiusX="52%" RadiusY="44%">
+                    <GradientStop Color="#1AF0875D" Offset="0"/>
+                    <GradientStop Color="#00F0875D" Offset="1"/>
+                </RadialGradientBrush>
+            </Border.Background>
+        </Border>
 
         <!-- ═══ SIDEBAR ═══ -->
         <Grid x:Name="SidebarPanel" Grid.Column="0" Grid.Row="0" Background="{DynamicResource AppSidebarBrush}">

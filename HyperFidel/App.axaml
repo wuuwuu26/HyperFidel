@@ -45,11 +45,11 @@
             <SolidColorBrush x:Key="AppFavoriteBrush"            Color="#FF5D7A"/>
             <SolidColorBrush x:Key="AppAccentTextBrush"          Color="#1A1408"/>
             <SolidColorBrush x:Key="AppAccentSoftBrush"          Color="#3A2E14"/>
-            <SolidColorBrush x:Key="AppSidebarBrush"             Color="#08111E"/>
+            <SolidColorBrush x:Key="AppSidebarBrush"             Color="#D90F0C08"/>
             <SolidColorBrush x:Key="AppHeaderBrush"              Color="#0B1523"/>
             <SolidColorBrush x:Key="AppHeaderBorderBrush"        Color="#1B2D40"/>
-            <SolidColorBrush x:Key="AppContentBrush"             Color="#0C1725"/>
-            <SolidColorBrush x:Key="AppSurfaceBrush"             Color="#111E2D"/>
+            <SolidColorBrush x:Key="AppContentBrush"             Color="#CC12100A"/>
+            <SolidColorBrush x:Key="AppSurfaceBrush"             Color="#EB1D1811"/>
             <SolidColorBrush x:Key="AppSurfaceHoverBrush"        Color="#17283A"/>
             <SolidColorBrush x:Key="AppSurfaceSelectedBrush"     Color="#1C3446"/>
             <SolidColorBrush x:Key="AppNowPlayingRowBrush"       Color="#2B2210"/>
@@ -77,17 +77,23 @@
             <SolidColorBrush x:Key="AppTransportPlayDisabledBrush" Color="#26313D"/>
             <SolidColorBrush x:Key="AppTransportPlayDisabledTextBrush" Color="#3A3A55"/>
             <!-- ── Depth surfaces (raised and recessed physical layers) ── -->
+            <LinearGradientBrush x:Key="AppWindowBackdropBrush" StartPoint="0%,0%" EndPoint="100%,100%">
+                <GradientStop Color="#2A2111" Offset="0"/>
+                <GradientStop Color="#0B0906" Offset="0.55"/>
+                <GradientStop Color="#1C1408" Offset="1"/>
+            </LinearGradientBrush>
+            <x:Double x:Key="AppBackdropGlowOpacity">1</x:Double>
             <LinearGradientBrush x:Key="AppContentWellBrush" StartPoint="0%,0%" EndPoint="0%,100%">
-                <GradientStop Color="#060504" Offset="0"/>
-                <GradientStop Color="#15120B" Offset="1"/>
+                <GradientStop Color="#161109" Offset="0"/>
+                <GradientStop Color="#0B0804" Offset="1"/>
             </LinearGradientBrush>
             <LinearGradientBrush x:Key="AppHeaderSurfaceBrush" StartPoint="0%,0%" EndPoint="0%,100%">
-                <GradientStop Color="#1B1610" Offset="0"/>
-                <GradientStop Color="#0E0B07" Offset="1"/>
+                <GradientStop Color="#1F1912" Offset="0"/>
+                <GradientStop Color="#12100A" Offset="1"/>
             </LinearGradientBrush>
             <LinearGradientBrush x:Key="AppTransportSurfaceBrush" StartPoint="0%,0%" EndPoint="0%,100%">
-                <GradientStop Color="#18130C" Offset="0"/>
-                <GradientStop Color="#090703" Offset="1"/>
+                <GradientStop Color="#1C1610" Offset="0"/>
+                <GradientStop Color="#0B0804" Offset="1"/>
             </LinearGradientBrush>
             <LinearGradientBrush x:Key="AppInsetBrush" StartPoint="0%,0%" EndPoint="0%,100%">
                 <GradientStop Color="#080604" Offset="0"/>
@@ -97,6 +103,7 @@
                 <GradientStop Color="#241E14" Offset="0"/>
                 <GradientStop Color="#15110B" Offset="1"/>
             </LinearGradientBrush>
+            <SolidColorBrush x:Key="AppFrameBorderBrush"         Color="#1FFFFFFF"/>
             <SolidColorBrush x:Key="AppArtworkEdgeBrush"         Color="#33FFFFFF"/>
             <SolidColorBrush x:Key="AppBevelHighlightBrush"      Color="#33FFFFFF"/>
             <SolidColorBrush x:Key="AppArtworkPlaceholderBrush"  Color="#222A35"/>
