@@ -1630,7 +1630,10 @@ This file applies to the Windows, Linux, and macOS Avalonia desktop client under
 - Dashboard track recommendations rank compact local per-track candidates
   (`AudioDatabase.GetRecommendationTracks`: genre, BPM, own cover with an album
   fallback, favorite) against genre listening time from the selected history
-  period. Already-heard tracks are de-emphasized by title and artist, and the
+  period. The Core query bounds its pool to a deterministic per-genre-tier
+  sample, and the pure `HyperFidel.RecommendationRanking` type owns the
+  genre/mood/heard/favorite weighting and tie-break so the ranking stays
+  testable. Already-heard tracks are de-emphasized by title and artist, and the
   optional mood selector applies a genre/BPM preference rather than excluding
   all non-matching candidates. Recommendation rows are playable tracks: the
   default presentation is the taller circular cover stage of song cards (the

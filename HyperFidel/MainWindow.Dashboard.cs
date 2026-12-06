@@ -71,21 +71,7 @@ public partial class MainWindow : Window
         AllTime
     }
 
-    /// <summary>Optional mood bias applied to recommendation candidates.</summary>
-    private enum RecommendationMood
-    {
-        /// <summary>No mood bias.</summary>
-        All,
-        /// <summary>Prefer calm, lower-tempo music.</summary>
-        Relaxed,
-        /// <summary>Prefer driving, higher-tempo music.</summary>
-        Energetic,
-        /// <summary>Prefer bright and upbeat genres.</summary>
-        Happy,
-        /// <summary>Prefer reflective and melancholic genres.</summary>
-        Melancholic
-    }
-
+    /// <summary>Selected history window for Dashboard recommendation candidates.</summary>
     private RecommendationPeriod _dashboardRecommendationPeriod = RecommendationPeriod.LastMonth;
     private RecommendationMood _dashboardRecommendationMood;
     private int _dashboardRecommendationStageIndex;

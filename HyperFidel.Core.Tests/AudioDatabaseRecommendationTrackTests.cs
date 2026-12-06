@@ -53,6 +53,7 @@ public sealed class AudioDatabaseRecommendationTrackTests
                 Assert.Equal("Rock;Pop", alphaCandidate.Genres);
                 Assert.Equal(120d, alphaCandidate.Bpm!.Value);
                 Assert.Equal("/tmp/album-320.jpg", alphaCandidate.ArtworkPath);
+                Assert.Equal("/tmp/album-96.jpg", alphaCandidate.ThumbnailPath);
                 Assert.True(alphaCandidate.IsFavorite);
 
                 var gamma = Assert.Single(candidates, row => row.Title == "Gamma");
@@ -60,6 +61,7 @@ public sealed class AudioDatabaseRecommendationTrackTests
                 Assert.NotEqual(alphaCandidate.ArtistId, gamma.ArtistId);
                 Assert.Null(gamma.Bpm);
                 Assert.Null(gamma.ArtworkPath);
+                Assert.Null(gamma.ThumbnailPath);
                 Assert.False(gamma.IsFavorite);
 
                 AudioDatabase.SetActiveProfile("beta");
@@ -89,6 +91,38 @@ public sealed class AudioDatabaseRecommendationTrackTests
         Assert.Equal(new[] { "Alpha", "Gamma" }, pop.Select(row => row.Title).OrderBy(title => title).ToArray());
 
         Assert.Empty(db.GetRecommendationTracks(new[] { "Metal" }));
+    }
+
+    /// <summary>A candidate limit bounds each genre tier and keeps the most listened tier first.</summary>
+    [Fact]
+    public void GetRecommendationTracks_BoundsPoolAndPrefersLeadingGenre()
+    {
+        using var database = CoreTestDatabase.Create("hyperfidel-track-recommendation-limit");
+        using var db = database.Open();
+        for (var index = 0; index < 8; index++)
+        {
+            db.Upsert(CreateTrack(database.PathOf("one", $"rock-{index}.flac"), $"Rock {index}",
+                "Artist A", "Rock", 120));
+        }
+        db.Upsert(CreateTrack(database.PathOf("two", "jazz.flac"), "Jazz One", "Artist B", "Jazz", 90));
+
+        var bounded = db.GetRecommendationTracks(new[] { "Jazz", "Rock" }, candidateLimit: 4);
+
+        // Two tiers share a per-tier quota of two, so the single jazz track plus two
+        // rock tracks fit inside the requested total bound.
+        Assert.Equal(3, bounded.Count);
+        Assert.Equal("Jazz", bounded[0].Genres);
+        Assert.All(bounded.Skip(1), row => Assert.Equal("Rock", row.Genres));
+
+        // A single tier keeps its own deterministic hash-sampled prefix.
+        var rockOnly = db.GetRecommendationTracks(new[] { "Rock" }, candidateLimit: 4);
+        Assert.Equal(4, rockOnly.Count);
+        Assert.All(rockOnly, row => Assert.Equal("Rock", row.Genres));
+        Assert.Equal(
+            rockOnly.Select(row => row.Id),
+            db.GetRecommendationTracks(new[] { "Rock" }, candidateLimit: 4).Select(row => row.Id));
+
+        Assert.Equal(9, db.GetRecommendationTracks(new[] { "Jazz", "Rock" }).Count);
     }
 
     /// <summary>Heard-track identities filter by the active profile and optional period.</summary>

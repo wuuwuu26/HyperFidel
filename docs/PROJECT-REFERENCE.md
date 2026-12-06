@@ -3170,9 +3170,15 @@ responsiveness, not a measured portable first-frame deadline.
   3. **Track recommendations** (`DashboardBuildRecommendations`): ranked,
      playable per-track rows from `LoadDashboardRecommendationsAsync` not album
      cards. `AudioDatabase.GetRecommendationTracks` supplies compact genre, BPM,
-     favorite and per-track artwork (own cover with an album fallback) and
-     narrows the candidate scan to the top listening genres before ranking;
-     only the ranked rows are hydrated through `GetTrackListByIds`.
+     favorite and per-track artwork (own cover with album fallback, 320-px
+     artwork plus a 96-px thumbnail) and narrows the candidate scan to the top
+     listening genres before ranking. Its bounded pool keeps a deterministic
+     identity-hash sample of every genre tier, so a large library never
+     materialises its complete candidate set and still offers less dominant
+     genres. Only the ranked rows are hydrated through `GetTrackListByIds`.
+     `RecommendationRanking` is the pure, deterministic ranker (genre weight ×
+     mood factor × heard de-emphasis + favorite bonus, tied by title then ID)
+     covered by `HyperFidel.Tests/RecommendationRankingTests.cs`.
      `GetPlayedTrackIdentities` de-emphasizes heard tracks by title and artist,
      and the mood selector weights genres/BPM without excluding candidates. The
      dormant remote stand-in contributes no candidates and performs no I/O.

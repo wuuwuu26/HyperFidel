@@ -249,6 +249,7 @@ public sealed record RecommendationAlbumInfo(
 /// <param name="Genres">Semicolon-separated track genres, or <see langword="null"/>.</param>
 /// <param name="Bpm">Positive track BPM, or <see langword="null"/>.</param>
 /// <param name="ArtworkPath">Local artwork path from the track's own cover or its album, or <see langword="null"/>.</param>
+/// <param name="ThumbnailPath">Local 96-pixel artwork path from the track's own cover or its album, or <see langword="null"/>.</param>
 /// <param name="IsFavorite">Whether the track is a favorite for the active profile.</param>
 public sealed record RecommendationTrackInfo(
     long Id,
@@ -258,6 +259,7 @@ public sealed record RecommendationTrackInfo(
     string? Genres,
     double? Bpm,
     string? ArtworkPath,
+    string? ThumbnailPath,
     bool IsFavorite);
 
 /// <summary>Album identity observed in playback history.</summary>
@@ -5579,43 +5581,86 @@ public sealed class AudioDatabase : IDisposable
     }
 
     /// <summary>Returns compact per-track metadata for track-level recommendations.</summary>
-    /// <param name="genreTokens">Optional genre tokens from listening history; when supplied, only tracks tagged with at least one matching genre are returned.</param>
-    /// <returns>Matching indexed tracks with classification, artwork path, and active-profile favorite state.</returns>
-    public List<RecommendationTrackInfo> GetRecommendationTracks(IEnumerable<string>? genreTokens = null)
+    /// <param name="genreTokens">
+    /// Optional genre tokens from listening history, ordered from most to least
+    /// listened. When supplied, only tracks tagged with at least one matching
+    /// genre are returned and the most listened matching genre comes first.
+    /// </param>
+    /// <param name="candidateLimit">
+    /// Maximum number of rows to return; zero returns every match. The bounded
+    /// pool keeps a deterministic identity-hash sample of every genre tier so a
+    /// large library still offers candidates from less dominant genres.
+    /// </param>
+    /// <returns>Matching indexed tracks with classification, artwork paths, and active-profile favorite state.</returns>
+    public List<RecommendationTrackInfo> GetRecommendationTracks(
+        IEnumerable<string>? genreTokens = null,
+        int candidateLimit = 0)
     {
         var genreFilter = genreTokens is null ? null : BuildRecommendationGenreFilter(genreTokens);
         if (genreFilter is { Count: 0 })
             return [];
 
         using var cmd = _conn.CreateCommand();
-        var filter = string.Empty;
+        var where = string.Empty;
+        var genreRank = "0";
+        var tierCount = 1;
         if (genreFilter is not null)
         {
-            var parameters = genreFilter.Select((genre, index) =>
+            var parameters = new List<string>(genreFilter.Count);
+            var whens = new List<string>(genreFilter.Count);
+            for (var index = 0; index < genreFilter.Count; index++)
             {
                 var name = $"$genre{index}";
-                Add(cmd, name, genre);
-                return name;
-            }).ToList();
-            filter = $" WHERE t.genre IN ({string.Join(", ", parameters)})";
+                Add(cmd, name, genreFilter[index].Cell);
+                parameters.Add(name);
+                whens.Add($"WHEN {name} THEN {genreFilter[index].Rank}");
+            }
+
+            where = $" WHERE t.genre IN ({string.Join(", ", parameters)})";
+            genreRank = $"CASE t.genre {string.Join(" ", whens)} ELSE 0 END";
+            tierCount = Math.Max(1, genreFilter.Max(item => item.Rank) + 1);
         }
 
+        // A bounded pool keeps a deterministic identity-hash sample of every genre
+        // tier, so a large library still offers candidates from less dominant
+        // genres instead of returning only its single most listened one.
+        var perTier = candidateLimit > 0 ? Math.Max(1, candidateLimit / tierCount) : int.MaxValue;
+        Add(cmd, "$perTier", perTier);
+        Add(cmd, "$limit", candidateLimit > 0 ? candidateLimit : -1);
+
         cmd.CommandText = $"""
-            SELECT t.id,
-                   COALESCE(NULLIF(TRIM(t.title), ''), t.file_name),
-                   COALESCE(ar.name, t.artist, ''),
-                   t.artist_id,
-                   NULLIF(TRIM(t.genre), ''),
-                   CASE WHEN t.bpm > 0 THEN CAST(t.bpm AS REAL) END,
-                   COALESCE(track_art.thumb_320_path, track_art.original_path,
-                            album_art.thumb_320_path, album_art.original_path),
-                   COALESCE((SELECT ps.is_favorite FROM profile_track_state ps
-                             WHERE ps.profile_id = $profile AND ps.track_id = t.id), t.is_favorite, 0)
-            FROM tracks t
-            LEFT JOIN artists ar ON ar.id = t.artist_id
-            LEFT JOIN artworks track_art ON track_art.id = t.artwork_id
-            LEFT JOIN albums al ON al.id = t.album_id
-            LEFT JOIN artworks album_art ON album_art.id = al.artwork_id{filter};
+            WITH candidate AS (
+                SELECT t.id AS id,
+                       COALESCE(NULLIF(TRIM(t.title), ''), t.file_name) AS title,
+                       COALESCE(ar.name, t.artist, '') AS artist,
+                       t.artist_id AS artist_id,
+                       NULLIF(TRIM(t.genre), '') AS genre,
+                       CASE WHEN t.bpm > 0 THEN CAST(t.bpm AS REAL) END AS bpm,
+                       COALESCE(track_art.thumb_320_path, track_art.original_path,
+                                album_art.thumb_320_path, album_art.original_path) AS artwork,
+                       COALESCE(track_art.thumb_96_path, track_art.thumb_320_path,
+                                album_art.thumb_96_path, album_art.thumb_320_path,
+                                track_art.original_path, album_art.original_path) AS thumbnail,
+                       COALESCE((SELECT ps.is_favorite FROM profile_track_state ps
+                                 WHERE ps.profile_id = $profile AND ps.track_id = t.id), t.is_favorite, 0) AS favorite,
+                       {genreRank} AS genre_rank
+                FROM tracks t
+                LEFT JOIN artists ar ON ar.id = t.artist_id
+                LEFT JOIN artworks track_art ON track_art.id = t.artwork_id
+                LEFT JOIN albums al ON al.id = t.album_id
+                LEFT JOIN artworks album_art ON album_art.id = al.artwork_id{where}
+            )
+            SELECT id, title, artist, artist_id, genre, bpm, artwork, thumbnail, favorite
+            FROM (
+                SELECT candidate.*,
+                       ROW_NUMBER() OVER (
+                           PARTITION BY genre_rank
+                           ORDER BY ((id * 1103515245 + 12345) % 1000), id) AS tier_row
+                FROM candidate
+            )
+            WHERE tier_row <= $perTier
+            ORDER BY genre_rank, tier_row, id
+            LIMIT $limit;
             """;
         Add(cmd, "$profile", ActiveProfileId);
         using var reader = cmd.ExecuteReader();
@@ -5630,37 +5675,46 @@ public sealed class AudioDatabase : IDisposable
                 reader.IsDBNull(4) ? null : reader.GetString(4).Replace(',', ';'),
                 reader.IsDBNull(5) ? null : reader.GetDouble(5),
                 reader.IsDBNull(6) ? null : reader.GetString(6),
-                reader.GetInt64(7) != 0));
+                reader.IsDBNull(7) ? null : reader.GetString(7),
+                reader.GetInt64(8) != 0));
         }
         return result;
     }
 
     /// <summary>Resolves raw track genre cells that contain at least one requested normalized genre token.</summary>
-    /// <param name="genreTokens">Genre tokens from listening history.</param>
-    /// <returns>Distinct raw genre cells whose tags match a requested token.</returns>
-    private List<string> BuildRecommendationGenreFilter(IEnumerable<string> genreTokens)
+    /// <param name="genreTokens">Genre tokens ordered from most to least listened.</param>
+    /// <returns>
+    /// Distinct raw genre cells whose tags match a requested token, each with the
+    /// lowest token index it matched so the most listened genre can be preferred.
+    /// </returns>
+    private List<(string Cell, int Rank)> BuildRecommendationGenreFilter(IEnumerable<string> genreTokens)
     {
-        var tokens = genreTokens
-            .Select(ArtistNameNormalizer.CreateComparisonKey)
-            .Where(token => token.Length > 0)
-            .ToHashSet(StringComparer.Ordinal);
-        if (tokens.Count == 0)
+        var ranks = new Dictionary<string, int>(StringComparer.Ordinal);
+        foreach (var token in genreTokens.Select(ArtistNameNormalizer.CreateComparisonKey))
+        {
+            if (token.Length == 0)
+                continue;
+            ranks.TryAdd(token, ranks.Count);
+        }
+        if (ranks.Count == 0)
             return [];
 
         using var cmd = _conn.CreateCommand();
         cmd.CommandText = "SELECT DISTINCT genre FROM tracks WHERE genre IS NOT NULL AND TRIM(genre) != '';";
-        var result = new List<string>();
+        var result = new List<(string Cell, int Rank)>();
         using var reader = cmd.ExecuteReader();
         while (reader.Read())
         {
             var cell = reader.GetString(0);
-            if (cell.Split(new[] { ';', ',', '/', '|' },
+            var rank = cell.Split(new[] { ';', ',', '/', '|' },
                     StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
                 .Select(ArtistNameNormalizer.CreateComparisonKey)
-                .Any(tokens.Contains))
-            {
-                result.Add(cell);
-            }
+                .Where(ranks.ContainsKey)
+                .Select(token => ranks[token])
+                .DefaultIfEmpty(int.MaxValue)
+                .Min();
+            if (rank != int.MaxValue)
+                result.Add((cell, rank));
         }
         return result;
     }
@@ -5851,8 +5905,8 @@ public sealed class AudioDatabase : IDisposable
         using var cmd = _conn.CreateCommand();
         cmd.CommandText = """
             SELECT DISTINCT
-                   TRIM(COALESCE(NULLIF(TRIM(t.title), ''), NULLIF(TRIM(ph.title), ''),
-                                 t.file_name, ph.path, '')),
+                   TRIM(COALESCE(NULLIF(TRIM(t.title), ''), t.file_name,
+                                 NULLIF(TRIM(ph.title), ''), ph.path, '')),
                    TRIM(COALESCE(ar.name, t.artist, ph.subtitle, ''))
             FROM play_history ph
             LEFT JOIN tracks t ON t.id = ph.track_id

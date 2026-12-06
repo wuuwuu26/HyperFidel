@@ -127,6 +127,9 @@ public partial class MainWindow : Window
     private void InvalidateDashboardCatalogCache() =>
         Interlocked.Increment(ref _dashboardCatalogGeneration);
 
+    /// <summary>Upper bound on compact candidate rows ranked per Dashboard build.</summary>
+    private const int RecommendationCandidateLimit = 2000;
+
     /// <summary>Loads and ranks compact track candidates for the dashboard recommendation section.</summary>
     /// <param name="metrics">Optional phase-duration collector.</param>
     /// <returns>At most twenty ranked, playable track rows.</returns>
@@ -151,42 +154,25 @@ public partial class MainWindow : Window
 
             var maximumGenreSeconds = Math.Max(1, genres.Max(item => item.Seconds));
             var genreWeights = genres
-                .GroupBy(item => NormalizeRecommendationToken(item.Genre), StringComparer.Ordinal)
+                .GroupBy(item => RecommendationRanking.NormalizeToken(item.Genre), StringComparer.Ordinal)
                 .ToDictionary(
                     group => group.Key,
                     group => group.Sum(item => item.Seconds) / maximumGenreSeconds,
                     StringComparer.Ordinal);
             var played = db.GetPlayedTrackIdentities(since)
-                .Select(item => RecommendationTrackKey(item.Title, item.Artist))
+                .Select(item => RecommendationRanking.TrackKey(item.Title, item.Artist))
                 .ToHashSet(StringComparer.Ordinal);
 
-            var ranked = db.GetRecommendationTracks(genres.Select(item => item.Genre))
-                .Select(track =>
-                {
-                    var genreScore = SplitRecommendationGenres(track.Genres)
-                        .Select(genre => genreWeights.GetValueOrDefault(genre))
-                        .DefaultIfEmpty(0)
-                        .Max();
-                    if (genreScore <= 0)
-                        return (Track: track, Score: 0d);
+            var ranked = RecommendationRanking.Rank(
+                db.GetRecommendationTracks(
+                    genres.Select(item => item.Genre),
+                    RecommendationCandidateLimit),
+                genreWeights,
+                mood,
+                played);
 
-                    var moodFactor = RecommendationMoodFactor(mood, track.Genres, track.Bpm);
-                    var heardFactor = played.Contains(
-                        RecommendationTrackKey(track.Title, track.Artist))
-                        ? 0.35
-                        : 1.0;
-                    var favoriteBonus = track.IsFavorite ? 0.05 : 0;
-                    return (Track: track, Score: genreScore * moodFactor * heardFactor + favoriteBonus);
-                })
-                .Where(item => item.Score > 0)
-                .OrderByDescending(item => item.Score)
-                .ThenBy(item => item.Track.Title, StringComparer.CurrentCultureIgnoreCase)
-                .ThenBy(item => item.Track.Id)
-                .Take(20)
-                .ToList();
-
-            // The candidate scan is already narrowed to top-genre tracks; hydrate only
-            // the ranked rows so full track records are never materialised.
+            // Only the ranked rows are hydrated, so full track records are never
+            // materialised for the whole candidate pool.
             var details = db.GetTrackListByIds(ranked.Select(item => item.Track.Id))
                 .ToDictionary(track => track.Id);
             var result = new List<ContentRow>(ranked.Count);
@@ -196,7 +182,7 @@ public partial class MainWindow : Window
                     continue;
                 var row = ToTrackContentRow(info);
                 row.ArtworkPath = item.Track.ArtworkPath;
-                row.ThumbnailPath = item.Track.ArtworkPath;
+                row.ThumbnailPath = item.Track.ThumbnailPath ?? item.Track.ArtworkPath;
                 row.IsFavorite = item.Track.IsFavorite;
                 result.Add(row);
             }
@@ -209,24 +195,8 @@ public partial class MainWindow : Window
         return rows;
     }
 
-    private static IEnumerable<string> SplitRecommendationGenres(string? genres) =>
-        (genres ?? string.Empty)
-        .Split(new[] { ';', ',', '/', '|' }, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
-        .Select(NormalizeRecommendationToken)
-        .Where(value => value.Length > 0)
-        .Distinct(StringComparer.Ordinal);
-
-    private static string NormalizeRecommendationToken(string? value) =>
-        ArtistNameNormalizer.CreateComparisonKey(value);
-
     private static string RecommendationAlbumKey(string? album, string? artist) =>
-        $"{NormalizeRecommendationToken(album)}\u001f{NormalizeRecommendationToken(artist)}";
-
-    private static string RecommendationTrackKey(string? title, string? artist) =>
-        $"{NormalizeRecommendationTitle(title)}\u001f{NormalizeRecommendationToken(artist)}";
-
-    private static string NormalizeRecommendationTitle(string? value) =>
-        (value ?? string.Empty).Trim().ToUpperInvariant();
+        $"{RecommendationRanking.NormalizeToken(album)}\u001f{RecommendationRanking.NormalizeToken(artist)}";
 
     private static List<DashboardAlbum> MergeDashboardAlbums(IEnumerable<DashboardAlbum> albums) =>
         albums
@@ -263,35 +233,6 @@ public partial class MainWindow : Window
                 .ToList()
         };
     }
-
-    private static double RecommendationMoodFactor(
-        RecommendationMood mood,
-        string? genres,
-        double? averageBpm)
-    {
-        if (mood == RecommendationMood.All)
-            return 1;
-
-        var genreText = string.Join(' ', SplitRecommendationGenres(genres));
-        var matches = mood switch
-        {
-            RecommendationMood.Relaxed =>
-                averageBpm is > 0 and <= 105 ||
-                ContainsAny(genreText, "ambient", "chill", "classical", "jazz", "acoustic", "soul"),
-            RecommendationMood.Energetic =>
-                averageBpm >= 120 ||
-                ContainsAny(genreText, "rock", "metal", "dance", "electronic", "punk", "techno"),
-            RecommendationMood.Happy =>
-                ContainsAny(genreText, "pop", "disco", "funk", "reggae", "dance", "ska"),
-            RecommendationMood.Melancholic =>
-                ContainsAny(genreText, "blues", "ambient", "classical", "gothic", "sad", "doom"),
-            _ => true
-        };
-        return matches ? 1.4 : 0.55;
-    }
-
-    private static bool ContainsAny(string value, params string[] tokens) =>
-        tokens.Any(token => value.Contains(token, StringComparison.Ordinal));
 
     /// <summary>
     /// Builds the Dashboard recommendation section: period and mood filters, a
