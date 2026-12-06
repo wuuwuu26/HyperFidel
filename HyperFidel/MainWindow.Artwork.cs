@@ -389,6 +389,27 @@ public partial class MainWindow : Window
         }, DispatcherPriority.Background);
     }
 
+    private static async Task LoadLocalThumbnailAsync(ContentRow row, string path)
+    {
+        IImage? image = null;
+        try
+        {
+            image = await Task.Run(() => CreateArtworkImage(path, 96));
+        }
+        catch
+        {
+            image = null;
+        }
+
+        await Dispatcher.UIThread.InvokeAsync(() =>
+        {
+            row.ThumbnailLoadQueued = false;
+            row.ThumbnailLoadCompleted = image is not null;
+            if (string.Equals(row.ThumbnailPath, path, StringComparison.OrdinalIgnoreCase))
+                row.Thumbnail = image;
+        }, DispatcherPriority.Background);
+    }
+
     private static void EnsureThumbnailHydrated(ContentRow row)
     {
         if (string.IsNullOrWhiteSpace(row.ThumbnailPath))
@@ -401,8 +422,13 @@ public partial class MainWindow : Window
             row.ThumbnailLoadQueued = true;
             _ = LoadRemoteThumbnailAsync(row, row.ThumbnailPath);
         }
-        else if (row.Thumbnail is null)
-            row.Thumbnail = CreateArtworkImage(row.ThumbnailPath, 96);
+        else if (row.Thumbnail is null &&
+                 !row.ThumbnailLoadQueued &&
+                 !row.ThumbnailLoadCompleted)
+        {
+            row.ThumbnailLoadQueued = true;
+            _ = LoadLocalThumbnailAsync(row, row.ThumbnailPath);
+        }
     }
 
     private static async Task LoadRemoteThumbnailAsync(ContentRow row, string url)
