@@ -60,7 +60,7 @@ public partial class MainWindow : Window
         Last7Days
     }
 
-    /// <summary>Selectable history window for album recommendations.</summary>
+    /// <summary>Selectable history window for Dashboard track recommendations.</summary>
     private enum RecommendationPeriod
     {
         /// <summary>Playback within the last seven days.</summary>

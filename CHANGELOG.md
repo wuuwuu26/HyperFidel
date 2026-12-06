@@ -17,8 +17,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   playable track strips, and the period and mood filters are retained. Restart
   previews save and restore playable track rows rather than album cards. Very
   short result sets still show a centered, playable Stage card, and the
-  candidate scan is bounded so large libraries do not read the whole catalog to
-  build the section.
+  candidate query returns a bounded per-genre sample instead of the whole
+  catalog so large libraries build the section quickly.
 
 ### Fixed
 
