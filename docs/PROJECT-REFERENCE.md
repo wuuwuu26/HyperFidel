@@ -15,8 +15,8 @@ Avalonia desktop music library with:
 
 - Cross-platform core library in `HyperFidel.Core/` (library scan, database,
   search, streaming models)
-- Avalonia 12.1.2 frontend in `HyperFidel/` (Windows, Linux, and macOS; references
-  `HyperFidel.Core`)
+- Avalonia 12.1.2 frontend in `HyperFidel/` (Windows, Linux, and macOS;
+  references `HyperFidel.Core`)
 - Cross-platform headless music server in `HyperFidel.Server/` (ASP.NET Core;
   references `HyperFidel.Core`; exposes REST + streaming over the local network)
 - Native Steinberg ASIO bridge in `Native/AsioBridge/`
@@ -57,10 +57,10 @@ ID uses OpenAL. Existing profiles must be classified from that ID.
 
 Direct ALSA bypasses the system mixer, so while such a profile is selected the
 client mirrors the PipeWire/PulseAudio default sink volume through `pactl`:
-system volume and mute changes drive the software PCM gain, and HyperFidel volume
-changes are written back to the default sink. The synchronizer is a mirror, not
-part of the audio path, and OpenAL profiles keep their normal system-mixed
-volume.
+system volume and mute changes drive the software PCM gain, and HyperFidel
+volume changes are written back to the default sink. The synchronizer is a
+mirror, not part of the audio path, and OpenAL profiles keep their normal
+system-mixed volume.
 
 Before opening a direct ALSA device, `AlsaHardwareVolume` sets every playback
 mixer control on that card to its maximum and unmutes it. A hardware control
@@ -103,29 +103,30 @@ music library:
 `ArtistImageSearchService`, `ArtistNameNormalizer`, `ArtworkCache`,
 `MusicBrainzCoverSearch`, model records, `ArtistInfoSource` enum.
 
-**HyperFidel.Core/Audio/**: `ReplayGain`, `ReplayGainMode`, `EqualizerApoParser`,
-`ParametricEqualizer`, `FfmpegPcmDecoder`, `FfmpegLocator` (cross-platform:
-downloads missing FFmpeg/FFprobe on Windows and macOS; Linux uses
-system-installed tools), `WaveformCache` (cached compact FFmpeg-generated peak
-data for the transport waveform), `SeekDiagnostics` (sanitized transport seek,
-FFmpeg decoder, and server-side transcode diagnostics under `logs/seek.log`),
-`EqualizerProfile`, `EqualizerFilter`, `EqualizerFilterType`,
+**HyperFidel.Core/Audio/**: `ReplayGain`, `ReplayGainMode`,
+`EqualizerApoParser`, `ParametricEqualizer`, `FfmpegPcmDecoder`, `FfmpegLocator`
+(cross-platform: downloads missing FFmpeg/FFprobe on Windows and macOS; Linux
+uses system-installed tools), `WaveformCache` (cached compact FFmpeg-generated
+peak data for the transport waveform), `SeekDiagnostics` (sanitized transport
+seek, FFmpeg decoder, and server-side transcode diagnostics under
+`logs/seek.log`), `EqualizerProfile`, `EqualizerFilter`, `EqualizerFilterType`,
 `CrossfeedProcessor` (optional headphone crossfeed) and `CrossfeedStrength`, and
 `StreamingLoudnessNormalizer` (optional loudness matching for radio and podcast
 streams).
 
-**HyperFidel.Core/Web/**: `WebBrowsingService` (SSRF-guarded page fetch + SearXNG
-search), `WebBrowsingOptions` (persisted config), `HtmlContentExtractor`
+**HyperFidel.Core/Web/**: `WebBrowsingService` (SSRF-guarded page fetch +
+SearXNG search), `WebBrowsingOptions` (persisted config), `HtmlContentExtractor`
 (HTML→text/Markdown). Backs the `search_web`, `fetch_page`, and
 `fetch_page_as_markdown` tools for MCP and the AI chat.
 
-**HyperFidel.Core/Streaming/**: `IStreamingCatalog`, `IStreamingPlaybackProvider`,
-`IStreamingCredentialStore`, `StreamingModels` (all streaming model records,
-enums, `PlexServerSettings`, and `HyperFidelServerSettings`), `PlexServerClient`,
-`HyperFidelServerClient` (HTTP client for browsing and streaming a remote HyperFidel
-Server library — provides `GetArtistsAsync`, `GetAlbumsByArtistAsync`,
-`GetAlbumsAsync`, `GetTracksByAlbumAsync`, `GetTracksAsync`,
-`GetLibrarySummaryAsync`, `TestConnectionAsync`, and static URL helpers
+**HyperFidel.Core/Streaming/**: `IStreamingCatalog`,
+`IStreamingPlaybackProvider`, `IStreamingCredentialStore`, `StreamingModels`
+(all streaming model records, enums, `PlexServerSettings`, and
+`HyperFidelServerSettings`), `PlexServerClient`, `HyperFidelServerClient` (HTTP
+client for browsing and streaming a remote HyperFidel Server library — provides
+`GetArtistsAsync`, `GetAlbumsByArtistAsync`, `GetAlbumsAsync`,
+`GetTracksByAlbumAsync`, `GetTracksAsync`, `GetLibrarySummaryAsync`,
+`TestConnectionAsync`, and static URL helpers
 `GetStreamUrl`/`GetAlbumArtworkUrl`/`GetArtistArtworkUrl`; also uploads
 client-selected album and artist artwork through `UploadAlbumArtworkAsync` and
 `UploadArtistImageAsync`; remote track DTOs mirror the local list metadata used
@@ -135,10 +136,10 @@ supports them. It also exposes `GetArtistAsync` for a single cached artist
 profile and per-track lyrics caching via `GetTrackLyricsAsync` /
 `UploadTrackLyricsAsync`).
 
-**Access control:** `InternalsVisibleTo("HyperFidel")` is set in `AssemblyInfo.cs`
-so the HyperFidel Windows app can access internal Core members (audio-processing
-internals). `HyperFidel.Server` does **not** have this grant and uses only the
-public Core surface.
+**Access control:** `InternalsVisibleTo("HyperFidel")` is set in
+`AssemblyInfo.cs` so the HyperFidel Windows app can access internal Core members
+(audio-processing internals). `HyperFidel.Server` does **not** have this grant
+and uses only the public Core surface.
 
 `SmartPlaylistCriteria.Resolve(candidates)` evaluates stored filter criteria
 against the compact track set from `AudioDatabase.GetSmartPlaylistTracks()` and
@@ -178,34 +179,35 @@ Run the managed unit tests with
 `dotnet test HyperFidel.Core.Tests/HyperFidel.Core.Tests.csproj`,
 `dotnet test HyperFidel.Tests/HyperFidel.Tests.csproj`, and
 `dotnet test HyperFidel.Server.Tests/HyperFidel.Server.Tests.csproj`.
-`HyperFidel.Core.Tests` covers the cross-platform core library; `HyperFidel.Tests`
-covers pure desktop helpers that do not require a running Avalonia UI;
-`HyperFidel.Server.Tests` covers middleware and isolated in-memory endpoint hosts.
-Do not move shared behavior into a UI-only class when a `HyperFidel.Core` type can
-own it and stay cross-platform testable. The Windows build workflow runs all
-three test projects plus the isolated Windows headless workflow smoke suite.
-`scripts/verify-all.ps1` runs the same checks locally in one command (managed
-builds with `--warnaserror`, the non-Windows desktop compile via `-p:OS=Unix`,
-all three test projects, Windows UI smoke on Windows, and the three parity
-scripts) and stops at the first failure; CI still runs these steps itself. The
-non-Windows compile matters because the desktop swaps in `Compatibility/Linux`
-implementations for several Windows types, so a Windows-only local build cannot
-see a broken Linux or macOS call site. Use it before declaring work complete.
-Every test that changes the process-wide playback profile through
-`AudioDatabase.SetActiveProfile` must save `AudioDatabase.ActiveProfileId` first
-and restore it in a `finally`. `ActiveProfileId` is process-wide `AsyncLocal`
-state, so a leaked profile makes unrelated profile-scoped queries (playback
-history, the year-in-review summary, cross-device positions) silently return
-nothing, and the resulting failure looks like a query bug instead of a
-test-isolation bug. Every test that opens a library database must use
-`HyperFidel.Core.Tests.CoreTestDatabase`, which owns a unique temporary directory
-per test and clears only that database's SQLite pool on disposal. Never call
-`AudioDatabase.OpenDefault()`, reference `AppPaths.DataRoot`, delete a shared
-database file, or call `SqliteConnection.ClearAllPools()` from a test: xUnit
-runs test classes in parallel, so shared paths and process-wide pool clearing
-leak rows between tests and produce intermittent failures. `TestEnvironment`'s
-module initializer remains the safety net that keeps the whole run away from the
-real per-user data directory.
+`HyperFidel.Core.Tests` covers the cross-platform core library;
+`HyperFidel.Tests` covers pure desktop helpers that do not require a running
+Avalonia UI; `HyperFidel.Server.Tests` covers middleware and isolated in-memory
+endpoint hosts. Do not move shared behavior into a UI-only class when a
+`HyperFidel.Core` type can own it and stay cross-platform testable. The Windows
+build workflow runs all three test projects plus the isolated Windows headless
+workflow smoke suite. `scripts/verify-all.ps1` runs the same checks locally in
+one command (managed builds with `--warnaserror`, the non-Windows desktop
+compile via `-p:OS=Unix`, all three test projects, Windows UI smoke on Windows,
+and the three parity scripts) and stops at the first failure; CI still runs
+these steps itself. The non-Windows compile matters because the desktop swaps in
+`Compatibility/Linux` implementations for several Windows types, so a
+Windows-only local build cannot see a broken Linux or macOS call site. Use it
+before declaring work complete. Every test that changes the process-wide
+playback profile through `AudioDatabase.SetActiveProfile` must save
+`AudioDatabase.ActiveProfileId` first and restore it in a `finally`.
+`ActiveProfileId` is process-wide `AsyncLocal` state, so a leaked profile makes
+unrelated profile-scoped queries (playback history, the year-in-review summary,
+cross-device positions) silently return nothing, and the resulting failure looks
+like a query bug instead of a test-isolation bug. Every test that opens a
+library database must use `HyperFidel.Core.Tests.CoreTestDatabase`, which owns a
+unique temporary directory per test and clears only that database's SQLite pool
+on disposal. Never call `AudioDatabase.OpenDefault()`, reference
+`AppPaths.DataRoot`, delete a shared database file, or call
+`SqliteConnection.ClearAllPools()` from a test: xUnit runs test classes in
+parallel, so shared paths and process-wide pool clearing leak rows between tests
+and produce intermittent failures. `TestEnvironment`'s module initializer
+remains the safety net that keeps the whole run away from the real per-user data
+directory.
 
 `build.ps1` always builds the vendored MIT-licensed `CwAsioBridge.dll`, then
 builds `AsioBridge.dll` when the Steinberg SDK is available, and finally builds
@@ -295,10 +297,10 @@ See `packaging/README.md` for validation evidence and remaining acceptance.
 
 ## HyperFidel.Server
 
-`HyperFidel.Server` is a `net10.0` ASP.NET Core Minimal API server that exposes the
-local music library over the network. It references `HyperFidel.Core` and has no
-Windows-specific dependencies; it runs on Windows, Linux, and macOS. The server
-project references `SkiaSharp.NativeAssets.Linux.NoDependencies` so Linux
+`HyperFidel.Server` is a `net10.0` ASP.NET Core Minimal API server that exposes
+the local music library over the network. It references `HyperFidel.Core` and
+has no Windows-specific dependencies; it runs on Windows, Linux, and macOS. The
+server project references `SkiaSharp.NativeAssets.Linux.NoDependencies` so Linux
 packages include the native SkiaSharp library required for artwork thumbnail
 generation; do not replace this with an external ImageMagick/convert runtime
 dependency.
@@ -399,14 +401,14 @@ dependency.
   endpoints plus authenticated `/api/settings/replaygain` GET/PUT for the
   server-owned scan-time ReplayGain preference; the ReplayGain PUT updates the
   live watcher and persists the value immediately. The library-path PUT persists
-  `HyperFidel:LibraryPaths`, refreshes `LibraryWatcherService`, and starts a scan.
-  Settings are written to the editable, service-writable config
+  `HyperFidel:LibraryPaths`, refreshes `LibraryWatcherService`, and starts a
+  scan. Settings are written to the editable, service-writable config
   (`/etc/hyperfidel-server/appsettings.json` via
   `ConfigurationEndpoints.LinuxConfigFilePath` when that directory exists,
   otherwise the content-root `appsettings.json`); the content-root copy under
-  `/usr/lib/hyperfidel-server` is root-owned/read-only and overwritten on package
-  upgrades. `Program.cs` layers the same `/etc` file on top of the bundled
-  defaults at startup (optional, so it is a no-op on Windows/dev)
+  `/usr/lib/hyperfidel-server` is root-owned/read-only and overwritten on
+  package upgrades. `Program.cs` layers the same `/etc` file on top of the
+  bundled defaults at startup (optional, so it is a no-op on Windows/dev)
 
 **Build:**
 
@@ -422,25 +424,26 @@ Release: `amd64`/`arm64` DEB and `x86_64`/`aarch64` RPM. Support files live in
 `.github/server-release/` (systemd unit, postinst/prerm scripts). The packages
 install to `/usr/lib/hyperfidel-server/`, expose a `/usr/bin/hyperfidel-server`
 symlink, ship a default config at `/etc/hyperfidel-server/appsettings.json`, and
-register `hyperfidel-server.service` running as the `hyperfidel-server` system user.
-The signed update-manifest workflow waits for the Windows installer and portable
-archive, every Linux and macOS desktop artifact, and all four server packages
-before signing, refuses partial manifests, and supports a manual tag input for
-rebuilding an already published release.
+register `hyperfidel-server.service` running as the `hyperfidel-server` system
+user. The signed update-manifest workflow waits for the Windows installer and
+portable archive, every Linux and macOS desktop artifact, and all four server
+packages before signing, refuses partial manifests, and supports a manual tag
+input for rebuilding an already published release.
 
-The `hyperfidel-server` service user is created with `--no-create-home` and has no
-writable `$HOME`, so the default data directory (`$HOME/.local/share/HyperFidel`)
-cannot be created. `AppPaths.DataRoot` therefore honours the `HYPERFIDEL_DATA_DIR`
-environment variable, and the systemd unit sets
-`HYPERFIDEL_DATA_DIR=/var/lib/hyperfidel-server` plus `StateDirectory=hyperfidel-server`
-(the post-install also creates `/var/lib/hyperfidel-server` owned by the service
-user). The server's SQLite database, caches, and downloaded artwork live there.
-Explicit data roots never import legacy Player settings or caches. Default roots
-copy missing legacy files once, guarded by `.legacy-data-migrated`. A removed
-marker allows migration again; renaming the default root alone is not a clean
-reset when Player still exists. Concurrent destination creation is tolerated
-only for file-exists errors, without overwriting; other I/O failures propagate
-and leave migration unmarked for retry. Regression tests use temporary roots.
+The `hyperfidel-server` service user is created with `--no-create-home` and has
+no writable `$HOME`, so the default data directory
+(`$HOME/.local/share/HyperFidel`) cannot be created. `AppPaths.DataRoot`
+therefore honours the `HYPERFIDEL_DATA_DIR` environment variable, and the
+systemd unit sets `HYPERFIDEL_DATA_DIR=/var/lib/hyperfidel-server` plus
+`StateDirectory=hyperfidel-server` (the post-install also creates
+`/var/lib/hyperfidel-server` owned by the service user). The server's SQLite
+database, caches, and downloaded artwork live there. Explicit data roots never
+import legacy Player settings or caches. Default roots copy missing legacy files
+once, guarded by `.legacy-data-migrated`. A removed marker allows migration
+again; renaming the default root alone is not a clean reset when Player still
+exists. Concurrent destination creation is tolerated only for file-exists
+errors, without overwriting; other I/O failures propagate and leave migration
+unmarked for retry. Regression tests use temporary roots.
 
 Do not remove the data-directory override or the systemd unit will abort on
 startup with `UnauthorizedAccessException`/`SIGABRT`.
@@ -472,38 +475,38 @@ format within the limit, selection fails before output starts; advertised higher
 rates must never bypass an explicit cap. Pure desktop tests cover 384-kHz
 WavPack metadata, PCM/DSD caps and an empty eligible candidate set.
 
-- `HyperFidel/OutputProfile.cs`: named audio output configuration (backend, device
-  IDs, display name); multiple profiles allow switching between output devices
-  without reconfiguring each time
-- `HyperFidel/Audio/AudioPlayerRetirement.cs`: UI-free ownership of detached-player
-  background disposal. Each synchronous backend disposal uses an independent
-  LongRunning worker on TaskScheduler.Default with DenyChildAttach, so blocked
-  drivers do not occupy shared thread-pool workers needed by timeout callbacks,
-  preparation or drain continuations. `MainWindow.StopPlaybackAsync` clears
-  window playback state, removes the gapless event subscription, and transfers
-  its detached player to this helper. Ordinary transitions wait at most two
-  seconds for the current disposal; an empty ordinary transition returns
-  immediately. Timed-out workers remain tracked until completion. A complete
-  output-release wait covers every retirement already registered, even when no
-  active player remains. Disposal and existing error-sink failures are isolated;
-  completed work and unused budget timers are removed. The injected TimeProvider
-  makes deadline tests deterministic. PlaybackSessionCoordinator owns active
-  output and its cancellation. Queue, history, source context and UI cleanup
-  remain window-owned; pending-start tracking is separate from this retirement
-  helper. No backend selection, PCM/DSD processing or native output changes are
-  introduced here.
-- `HyperFidel/Audio/PlaybackSessionCoordinator.cs`: single dispatcher-affine active
-  output and linked cancellation owner. TryBegin admits current uncancelled
-  intents only with empty output. TryAttach rejects stale or occupied handoffs;
-  rejected players remain caller-owned. DetachForRetry checks intent and player
-  identity and preserves cancellation for the next gapless preparation. Detach
-  clears ownership before cancellation callbacks and returns output once for
-  retirement. Callback/reporting failures cannot strand output. Window
-  source/history/UI adapters and the authoritative queue remain separate. Tests
-  exercise handoff with fake players without a window or audio hardware. Owns
-  combines intent, live cancellation and identity. SeekAsync checks before and
-  after best-effort initial/resume seek; PrepareReadiness and TrySetPaused guard
-  backend pause/resume callbacks before transport publication.
+- `HyperFidel/OutputProfile.cs`: named audio output configuration (backend,
+  device IDs, display name); multiple profiles allow switching between output
+  devices without reconfiguring each time
+- `HyperFidel/Audio/AudioPlayerRetirement.cs`: UI-free ownership of
+  detached-player background disposal. Each synchronous backend disposal uses an
+  independent LongRunning worker on TaskScheduler.Default with DenyChildAttach,
+  so blocked drivers do not occupy shared thread-pool workers needed by timeout
+  callbacks, preparation or drain continuations. `MainWindow.StopPlaybackAsync`
+  clears window playback state, removes the gapless event subscription, and
+  transfers its detached player to this helper. Ordinary transitions wait at
+  most two seconds for the current disposal; an empty ordinary transition
+  returns immediately. Timed-out workers remain tracked until completion. A
+  complete output-release wait covers every retirement already registered, even
+  when no active player remains. Disposal and existing error-sink failures are
+  isolated; completed work and unused budget timers are removed. The injected
+  TimeProvider makes deadline tests deterministic. PlaybackSessionCoordinator
+  owns active output and its cancellation. Queue, history, source context and UI
+  cleanup remain window-owned; pending-start tracking is separate from this
+  retirement helper. No backend selection, PCM/DSD processing or native output
+  changes are introduced here.
+- `HyperFidel/Audio/PlaybackSessionCoordinator.cs`: single dispatcher-affine
+  active output and linked cancellation owner. TryBegin admits current
+  uncancelled intents only with empty output. TryAttach rejects stale or
+  occupied handoffs; rejected players remain caller-owned. DetachForRetry checks
+  intent and player identity and preserves cancellation for the next gapless
+  preparation. Detach clears ownership before cancellation callbacks and returns
+  output once for retirement. Callback/reporting failures cannot strand output.
+  Window source/history/UI adapters and the authoritative queue remain separate.
+  Tests exercise handoff with fake players without a window or audio hardware.
+  Owns combines intent, live cancellation and identity. SeekAsync checks before
+  and after best-effort initial/resume seek; PrepareReadiness and TrySetPaused
+  guard backend pause/resume callbacks before transport publication.
   PlaybackSessionLifecycleTests compose held factory/seek, readiness and full
   release with real helpers, including cancelled late output and unique
   retirement. Window stop adapters retain their captured intent across every
@@ -528,16 +531,16 @@ WavPack metadata, PCM/DSD caps and an empty eligible candidate set.
   its adapter closes queue edits and disables the window before full release.
   Actual Close remains window-owned. Unit tests cover these boundaries without a
   window; isolated window checks include reentrant queue cancellation.
-- `HyperFidel/Audio/PlaybackStartOwnership.cs`: dispatcher-affine intent generation
-  and late-factory cleanup. Start captures ownership before remote lookup; stop
-  invalidates it. Backend creation receives a fixed token, including native DSD
-  fallbacks. Check ownership after retirement, creation and resume seeks before
-  publishing UI state. Late-created players transfer to the shared retirement
-  helper; obsolete lifetime errors do not reach caller stop handlers. Guard
-  remote lookup registration on the dispatcher. Active output is session-owned;
-  the queue remains window-owned.
-- `HyperFidel/Audio/PlaybackReadiness.cs`: dispatcher-owned prepared-player result
-  separate from track completion. Initial seek and paused state precede
+- `HyperFidel/Audio/PlaybackStartOwnership.cs`: dispatcher-affine intent
+  generation and late-factory cleanup. Start captures ownership before remote
+  lookup; stop invalidates it. Backend creation receives a fixed token,
+  including native DSD fallbacks. Check ownership after retirement, creation and
+  resume seeks before publishing UI state. Late-created players transfer to the
+  shared retirement helper; obsolete lifetime errors do not reach caller stop
+  handlers. Guard remote lookup registration on the dispatcher. Active output is
+  session-owned; the queue remains window-owned.
+- `HyperFidel/Audio/PlaybackReadiness.cs`: dispatcher-owned prepared-player
+  result separate from track completion. Initial seek and paused state precede
   readiness; abandoned starts return null, preparation errors reach the awaiting
   caller, and later failures reach an active-player-guarded observer. Output
   switching and lock reacquisition use readiness instead of awaiting the full
@@ -667,16 +670,16 @@ WavPack metadata, PCM/DSD caps and an empty eligible candidate set.
   whole-track await. Pending independent append/next lookups remain a separate
   queue-edit ownership concern.
 
-- `HyperFidel/Audio/PlaybackPreparationTracker.cs`: dispatcher-owned cancellation
-  and completion leases for lookup, creation and initial/resume seek. They end
-  before waiting for track completion. Cancellation never removes an unresolved
-  factory; late player cleanup must be registered before ending preparation.
-  Complete output release cancels pending preparation, waits for its snapshot,
-  then drains retirement again. Transport stop detaches immediately and
-  registers background disposal. Normal window close keeps the dispatcher alive
-  and blocks new starts until preparation and disposal finish, then closes once.
-  Release completion checks its generation before changing lock/status state.
-  Update installation and library import await the shared
+- `HyperFidel/Audio/PlaybackPreparationTracker.cs`: dispatcher-owned
+  cancellation and completion leases for lookup, creation and initial/resume
+  seek. They end before waiting for track completion. Cancellation never removes
+  an unresolved factory; late player cleanup must be registered before ending
+  preparation. Complete output release cancels pending preparation, waits for
+  its snapshot, then drains retirement again. Transport stop detaches
+  immediately and registers background disposal. Normal window close keeps the
+  dispatcher alive and blocks new starts until preparation and disposal finish,
+  then closes once. Release completion checks its generation before changing
+  lock/status state. Update installation and library import await the shared
   `MainWindow.PreparePlaybackShutdownAsync` drain before direct lifetime
   shutdown.
 - `HyperFidel/Audio/AirPlayDeviceDiscovery.cs` and `AirPlayAudioPlayer.cs`:
@@ -705,9 +708,9 @@ WavPack metadata, PCM/DSD caps and an empty eligible candidate set.
 - `HyperFidel/Audio/SteinbergAsioStream.cs`: runtime-selecting C# wrapper for
   `AsioBridge.dll` and `CwAsioBridge.dll`
 - `HyperFidel/Audio/FfmpegAudioPlayer.cs`: PCM path
-- `HyperFidel.Core/Audio/FfmpegPcmDecoder.cs`: FFmpeg PCM decoder process with an
-  initial prefetched block used for gapless transitions. For `http(s)` inputs it
-  caps FFmpeg's stream analysis (`-analyzeduration`/`-probesize`) and adds
+- `HyperFidel.Core/Audio/FfmpegPcmDecoder.cs`: FFmpeg PCM decoder process with
+  an initial prefetched block used for gapless transitions. For `http(s)` inputs
+  it caps FFmpeg's stream analysis (`-analyzeduration`/`-probesize`) and adds
   reconnect options so the first decode of a remote/HTTP track does not block on
   FFmpeg's default 5 s probe window. The PCM probe paths
   (`FfmpegAudioPlayer.ProbeAsync`, `WasapiAudioPlayer.ProbeAsync`) apply the
@@ -746,8 +749,8 @@ WavPack metadata, PCM/DSD caps and an empty eligible candidate set.
   significant byte. Direct ALSA DSF startup first tries the hardware-advertised
   `DSD_U32_BE` format at DSD-rate/32 and falls back to `S32_LE` DoP at
   DSD-rate/16.
-- `HyperFidel/Compatibility/Linux/RemoteDsfDopAudioPlayer.cs`: matching Linux DoP
-  path for authenticated HTTP-range DSF streams. It incrementally reads the
+- `HyperFidel/Compatibility/Linux/RemoteDsfDopAudioPlayer.cs`: matching Linux
+  DoP path for authenticated HTTP-range DSF streams. It incrementally reads the
   remote planar DSF blocks and applies the same direct-ALSA marker framing.
 - `HyperFidel/Audio/RemoteDsfAudioPlayer.cs`: native DSF-to-DSD path for
   authenticated HyperFidel Server streams. It reads DSF headers and audio blocks
@@ -755,26 +758,28 @@ WavPack metadata, PCM/DSD caps and an empty eligible candidate set.
   downloading the complete file first. Transport text may claim native DSD only
   when this player or the local native DSD players are actually active.
 - `HyperFidel/Audio/DffAudioPlayer.cs`: native DFF/DSDIFF-to-DSD path
-- `HyperFidel/Audio/RemoteDffAudioPlayer.cs`: native uncompressed DFF/DSDIFF-to-DSD
-  path for authenticated HyperFidel Server streams. It parses the remote `FRM8`,
-  `PROP`, and `DSD` chunks through HTTP byte ranges, rejects DST-compressed DFF,
-  bit-reverses the DSD payload like the local DFF player, and feeds ASIO/cwASIO
-  without downloading the complete file first.
-- `HyperFidel/Audio/WasapiAudioPlayer.cs`: exclusive-mode WASAPI PCM path; converts
-  DSD sources to PCM in real time and selects the highest supported output
-  sample rate up to the source rate plus the highest supported output precision
-- `HyperFidel/Audio/WasapiDeviceProvider.cs`: WASAPI devices and capability queries
+- `HyperFidel/Audio/RemoteDffAudioPlayer.cs`: native uncompressed
+  DFF/DSDIFF-to-DSD path for authenticated HyperFidel Server streams. It parses
+  the remote `FRM8`, `PROP`, and `DSD` chunks through HTTP byte ranges, rejects
+  DST-compressed DFF, bit-reverses the DSD payload like the local DFF player,
+  and feeds ASIO/cwASIO without downloading the complete file first.
+- `HyperFidel/Audio/WasapiAudioPlayer.cs`: exclusive-mode WASAPI PCM path;
+  converts DSD sources to PCM in real time and selects the highest supported
+  output sample rate up to the source rate plus the highest supported output
+  precision
+- `HyperFidel/Audio/WasapiDeviceProvider.cs`: WASAPI devices and capability
+  queries
 - `HyperFidel/WindowsMediaTransportService.cs`: optional Windows System Media
   Transport Controls host for global media buttons, lock-screen/system-overlay
   metadata, artwork, playback status, and timeline updates; its `MediaPlayer`
   instance is control-only and never outputs HyperFidel audio
-- `HyperFidel/LibraryCatalogProviders.cs`: shared catalog abstraction for local and
-  remote HyperFidel libraries. `ILibraryCatalogProvider` exposes common artist,
-  album, track, search, and album-artwork operations;
+- `HyperFidel/LibraryCatalogProviders.cs`: shared catalog abstraction for local
+  and remote HyperFidel libraries. `ILibraryCatalogProvider` exposes common
+  artist, album, track, search, and album-artwork operations;
   `LocalLibraryCatalogProvider` maps `AudioDatabase` rows, and
-  `HyperFidelServerLibraryCatalogProvider` maps `HyperFidelServerClient` responses
-  into the same UI-facing models so library masks can be reused instead of
-  branching on local vs. server rows.
+  `HyperFidelServerLibraryCatalogProvider` maps `HyperFidelServerClient`
+  responses into the same UI-facing models so library masks can be reused
+  instead of branching on local vs. server rows.
 - `HyperFidel/NowPlayingMetadataProviders.cs`: reusable abstraction for the
   transport lyrics, artist-info, and cover views. `INowPlayingMetadataProvider`
   exposes `GetCachedLyricsAsync`/`DownloadLyricsAsync`, `GetArtistProfileAsync`,
@@ -788,8 +793,9 @@ WavPack metadata, PCM/DSD caps and an empty eligible candidate set.
   it. `MainWindow` selects the provider for the currently playing track
   (`_currentNowPlayingProvider`) so lyrics and artist info work identically for
   local and remote tracks. For a remote track the now-playing artist button
-  navigates within that track's server library (`OpenHyperFidelArtistAlbumsAsync`
-  using the row's `HyperFidelServer` and `ArtistId`), not the local album view.
+  navigates within that track's server library
+  (`OpenHyperFidelArtistAlbumsAsync` using the row's `HyperFidelServer` and
+  `ArtistId`), not the local album view.
 - `HyperFidel/MainWindow.*.cs`: `MainWindow` remains one Avalonia partial class,
   split into domain-sized partials without changing ownership or runtime
   behavior. `MainWindow.xaml.cs` is intentionally reduced to shared state:
@@ -831,15 +837,16 @@ WavPack metadata, PCM/DSD caps and an empty eligible candidate set.
 - `HyperFidel.Core/Audio/ReplayGain.cs` and `ReplayGainMode.cs`: parse persisted
   track/album gain values, select the configured fallback mode, and calculate
   the linear PCM gain factor
-- `HyperFidel.Core/Audio/EqualizerApoParser.cs`: imports Equalizer APO and AutoEQ
-  preamp, parametric filter, and `GraphicEQ` text profiles. Recognized malformed
-  directives, unsupported filter parameters and non-finite values reject the
-  complete import. Explicit zero-gain profiles are valid. Files are limited to
-  four MiB and profiles to 512 active filters. Parametric imports accept `Fc`,
-  `Gain` and `Q`; `BW Oct` is rejected rather than silently using a default Q.
-- `HyperFidel.Core/Audio/ParametricEqualizer.cs`: stereo biquad PCM equalizer with
-  a short crossfade when the active profile changes and filter-state reset after
-  seeks
+- `HyperFidel.Core/Audio/EqualizerApoParser.cs`: imports Equalizer APO and
+  AutoEQ preamp, parametric filter, and `GraphicEQ` text profiles. Recognized
+  malformed directives, unsupported filter parameters and non-finite values
+  reject the complete import. Explicit zero-gain profiles are valid. Files are
+  limited to four MiB and profiles to 512 active filters. Parametric imports
+  accept `Fc`, `Gain` and `Q`; `BW Oct` is rejected rather than silently using a
+  default Q.
+- `HyperFidel.Core/Audio/ParametricEqualizer.cs`: stereo biquad PCM equalizer
+  with a short crossfade when the active profile changes and filter-state reset
+  after seeks
 - `HyperFidel.Core/Audio/CrossfeedProcessor.cs`: optional headphone crossfeed
   applied after ReplayGain and the equalizer in the ASIO and WASAPI PCM paths,
   wired through `ICrossfeedAudioPlayer`. It is off by default, must keep
@@ -850,17 +857,17 @@ WavPack metadata, PCM/DSD caps and an empty eligible candidate set.
   `ILoudnessNormalizerAudioPlayer`. It is off by default, runs **only** for
   radio and podcast streams (never library tracks, which use ReplayGain, or
   native DSD), must not pump on short passages, and must reset after a seek
-- `HyperFidel/Controls/EqualizerResponseControl.cs`: logarithmic frequency-response
-  graph for the editable parametric equalizer profile in Settings, including a
-  20 Hz–20 kHz scale and numbered dashed markers that map filter frequencies to
-  dynamic editor rows. Marker bubbles sit below the scale; colliding numbers
-  remain bottom-aligned and shift horizontally with a short leader instead of
-  moving upward.
-- `HyperFidel/Controls/InitialsAvatar.cs`: reusable `TemplatedControl` placeholder
-  for missing album/artist artwork. It derives one or two initials plus a
-  deterministic diagonal gradient (seeded from the display name) so empty cover
-  slots look intentional instead of flat grey. Its default template lives in
-  `App.axaml` (`{x:Type controls:InitialsAvatar}`). Used in the album detail
+- `HyperFidel/Controls/EqualizerResponseControl.cs`: logarithmic
+  frequency-response graph for the editable parametric equalizer profile in
+  Settings, including a 20 Hz–20 kHz scale and numbered dashed markers that map
+  filter frequencies to dynamic editor rows. Marker bubbles sit below the scale;
+  colliding numbers remain bottom-aligned and shift horizontally with a short
+  leader instead of moving upward.
+- `HyperFidel/Controls/InitialsAvatar.cs`: reusable `TemplatedControl`
+  placeholder for missing album/artist artwork. It derives one or two initials
+  plus a deterministic diagonal gradient (seeded from the display name) so empty
+  cover slots look intentional instead of flat grey. Its default template lives
+  in `App.axaml` (`{x:Type controls:InitialsAvatar}`). Used in the album detail
   header, album/artist artwork cards, and the artist-info image; because remote
   entities reuse the same `ContentRow`-bound masks, local and remote share it.
   Set `DisplayName` (bound to the row `Title` or an element reference) and
@@ -877,24 +884,24 @@ WavPack metadata, PCM/DSD caps and an empty eligible candidate set.
   catalog invalidation refresh visibility. Watcher changes do this in their
   existing coalesced dispatcher pass, never on the worker.
 
-- The empty-library sidebar hint offers localized Directories, HyperFidel servers
-  and Output device actions through `MainWindow.Settings.cs`. They open the
-  existing Library, HyperFidelServers and AudioDevice sections of embedded
+- The empty-library sidebar hint offers localized Directories, HyperFidel
+  servers and Output device actions through `MainWindow.Settings.cs`. They open
+  the existing Library, HyperFidelServers and AudioDevice sections of embedded
   Settings. The output entry shares the transport Settings action. The row has
   no height cap or transition; both captions wrap and provide explicit
   accessible names. Existing source visibility rules hide the hint when a local
-  folder or HyperFidel Server is configured. The navigation ListBox uses Continue
-  tab traversal so all nested setup buttons are reachable with Tab/Shift+Tab and
-  activate through normal Enter handling rather than being skipped by the
-  default single-entry tab policy. The setupAction class adds focus-visible
-  accent border/fill in the existing header/Settings button templates. It
-  changes no geometry and adds no motion; the empty-view Settings and
-  output-profile actions share that marker. setupAction suppresses the duplicate
-  default focus adorner. Small sidebar and folder-scan hints use secondary text.
-  Headless checks simulate 100/200% scaling and assert opaque text/focus
-  contrast; physical display evidence is separate. Fresh transport disables Play
-  until it knows a source, and empty Stop/failed restoration preserve that state
-  without changing output lifetime.
+  folder or HyperFidel Server is configured. The navigation ListBox uses
+  Continue tab traversal so all nested setup buttons are reachable with
+  Tab/Shift+Tab and activate through normal Enter handling rather than being
+  skipped by the default single-entry tab policy. The setupAction class adds
+  focus-visible accent border/fill in the existing header/Settings button
+  templates. It changes no geometry and adds no motion; the empty-view Settings
+  and output-profile actions share that marker. setupAction suppresses the
+  duplicate default focus adorner. Small sidebar and folder-scan hints use
+  secondary text. Headless checks simulate 100/200% scaling and assert opaque
+  text/focus contrast; physical display evidence is separate. Fresh transport
+  disables Play until it knows a source, and empty Stop/failed restoration
+  preserve that state without changing output lifetime.
 - Both live Settings root changes and accepted Settings use
   `SetConfiguredLibraryPaths` in `MainWindow.Settings.cs`. It copies the roots,
   expands Library when the first local root is added, and retains collapsed
@@ -911,36 +918,37 @@ WavPack metadata, PCM/DSD caps and an empty eligible candidate set.
   the existing create/configure/delete actions. Their captions wrap with bounded
   widths and flexible heights; selection and callbacks are unchanged.
 
-- `HyperFidel/Controls/StatusBadge.cs`: small pill indicator (`TemplatedControl`,
-  default template in `App.axaml`) with a coloured dot and short label, driven
-  by `Text` and a `State` (`StatusBadgeState.Ok`/`Warning`/`Off`). Settings uses
-  it to surface FFmpeg, Steinberg ASIO, cwASIO, and MCP server availability;
-  `SettingsView` populates the badges in `UpdateSubsystemStatusBadges()` /
-  `UpdateMcpStatusBadge()`. Each HyperFidel Server and Plex server row also carries
-  a live connection badge probed asynchronously (`CheckServerStatusAsync` +
-  `ProbeHyperFidelServerAsync`/`ProbePlexServerAsync`), so opening Settings never
-  blocks on network calls; pending probes are cancelled per-list on rebuild and
-  in `Deactivate()`. When a probe succeeds the timestamp is persisted through
-  `ServerConnectionStore`; when it fails the row badge shows "Unreachable" and a
-  muted detail line reports the last successful connection (or "Never
-  connected").
+- `HyperFidel/Controls/StatusBadge.cs`: small pill indicator
+  (`TemplatedControl`, default template in `App.axaml`) with a coloured dot and
+  short label, driven by `Text` and a `State`
+  (`StatusBadgeState.Ok`/`Warning`/`Off`). Settings uses it to surface FFmpeg,
+  Steinberg ASIO, cwASIO, and MCP server availability; `SettingsView` populates
+  the badges in `UpdateSubsystemStatusBadges()` / `UpdateMcpStatusBadge()`. Each
+  HyperFidel Server and Plex server row also carries a live connection badge
+  probed asynchronously (`CheckServerStatusAsync` +
+  `ProbeHyperFidelServerAsync`/`ProbePlexServerAsync`), so opening Settings
+  never blocks on network calls; pending probes are cancelled per-list on
+  rebuild and in `Deactivate()`. When a probe succeeds the timestamp is
+  persisted through `ServerConnectionStore`; when it fails the row badge shows
+  "Unreachable" and a muted detail line reports the last successful connection
+  (or "Never connected").
 - `HyperFidel/ServerConnectionStore.cs`: standalone JSON store
-  (`%LOCALAPPDATA%\HyperFidel\server-status.json`) mapping a server ID to the Unix
-  timestamp of its last successful connection. Kept separate from
+  (`%LOCALAPPDATA%\HyperFidel\server-status.json`) mapping a server ID to the
+  Unix timestamp of its last successful connection. Kept separate from
   `settings.json` so recording a connection never contends with the
   settings-save flow.
-- `HyperFidel/RemoteServerCache.cs`: single source of truth for the remote-server
-  caches (`remote-artworks`, `remote-track-cache`, `remote-folder-cache`).
-  Exposes the per-server track-list/folder-track cache file paths (used by
-  `MainWindow`), `GetTotalSizeBytes()`, `ClearAll()`, and `ClearServer(server)`
-  (clears the server's hashed track/folder caches plus its `track-art-<id>-*` /
-  `artist-info-<id>-*` artwork). Settings shows the total size and offers a
-  per-server "Clear cache" button and a clear-all button.
-- Remote server compatibility: `HyperFidelServerClient.GetCapabilitiesAsync` probes
-  whether the newer endpoints exist (`/api/tracks/facets`, `/api/albums/recent`,
-  `/api/tracks/{id}/waveform`) by sending an unsupported method and reading
-  `405` (route exists) vs `404` (missing) — every server reports the same
-  `ApiVersion`, so routes are probed directly. `SettingsView`
+- `HyperFidel/RemoteServerCache.cs`: single source of truth for the
+  remote-server caches (`remote-artworks`, `remote-track-cache`,
+  `remote-folder-cache`). Exposes the per-server track-list/folder-track cache
+  file paths (used by `MainWindow`), `GetTotalSizeBytes()`, `ClearAll()`, and
+  `ClearServer(server)` (clears the server's hashed track/folder caches plus its
+  `track-art-<id>-*` / `artist-info-<id>-*` artwork). Settings shows the total
+  size and offers a per-server "Clear cache" button and a clear-all button.
+- Remote server compatibility: `HyperFidelServerClient.GetCapabilitiesAsync`
+  probes whether the newer endpoints exist (`/api/tracks/facets`,
+  `/api/albums/recent`, `/api/tracks/{id}/waveform`) by sending an unsupported
+  method and reading `405` (route exists) vs `404` (missing) — every server
+  reports the same `ApiVersion`, so routes are probed directly. `SettingsView`
   (`CheckServerCapabilitiesAsync`) shows a per-row "Server does not support: …"
   line for missing features.
 - Remote scan progress: `MainWindow` polls each configured server's `/api/scan`
@@ -975,19 +983,19 @@ WavPack metadata, PCM/DSD caps and an empty eligible candidate set.
   via `WebBrowsingValue` Remote HyperFidel Server connection management belongs
   under its own **HyperFidel Server** navigation item in the **BIBLIOTHEK**
   settings group, not under local directories or Streaming.
-- `HyperFidel/Mcp/McpPlayerBridge.cs`: thread-safe bridge between the MCP layer and
-  Avalonia's UI thread; `MainWindow` populates all delegate properties at
+- `HyperFidel/Mcp/McpPlayerBridge.cs`: thread-safe bridge between the MCP layer
+  and Avalonia's UI thread; `MainWindow` populates all delegate properties at
   startup; `OnUiAsync` dispatches to `Dispatcher.UIThread` at
   `DispatcherPriority.Normal`; records `PlayerState` and `QueueEntry` are
   returned by the state and queue delegates; `DisabledTools`
   (`HashSet<string>?`) and `IsToolEnabled(name)` control per-tool gating;
   `RefreshPlaylistsFunc` triggers `LoadNavPlaylists` after MCP creates a
   playlist; `WebBrowsing` (`HyperFidel.Web.WebBrowsingService`) backs the web
-  tools; `GetHyperFidelServersFunc` returns the configured remote HyperFidel Servers
-  and `ResolveRemoteTrackFunc` turns an `hyperfidel://serverId/track/trackId`
-  reference into the real playable stream URL (registering the track's metadata
-  in `_hyperfidelTracksByUrl`), so MCP and AI-chat playback of remote tracks work
-  without exposing the server API key
+  tools; `GetHyperFidelServersFunc` returns the configured remote HyperFidel
+  Servers and `ResolveRemoteTrackFunc` turns an
+  `hyperfidel://serverId/track/trackId` reference into the real playable stream
+  URL (registering the track's metadata in `_hyperfidelTracksByUrl`), so MCP and
+  AI-chat playback of remote tracks work without exposing the server API key
 - `HyperFidel.Core/Web/WebBrowsingService.cs` (+ `WebBrowsingOptions`,
   `HtmlContentExtractor`): the controlled internet layer used by both MCP and
   the AI chat. `SearchAsync` queries the configured SearXNG JSON API (trusted
@@ -1002,8 +1010,8 @@ WavPack metadata, PCM/DSD caps and an empty eligible candidate set.
   `%LOCALAPPDATA%\HyperFidel\logs\web-browsing.log`. Configured through
   `AppSettings.WebBrowsing` (`WebBrowsingOptions`); `MainWindow` creates the
   service, wires the logger, and updates `Options` on settings save.
-- `HyperFidel/Mcp/McpTools.cs`: 37 MCP tools annotated with `[McpServerToolType]`
-  and `[McpServerTool]`; read-only tools are marked
+- `HyperFidel/Mcp/McpTools.cs`: 37 MCP tools annotated with
+  `[McpServerToolType]` and `[McpServerTool]`; read-only tools are marked
   `ReadOnly = true, Idempotent = true`; every tool guards with
   `bridge.IsToolEnabled(name)` and returns `"Tool is disabled."` when off;
   `get_current_time` returns the current local/UTC date, time, day of week, and
@@ -1014,8 +1022,8 @@ WavPack metadata, PCM/DSD caps and an empty eligible candidate set.
   resolution, and additionally queries every configured remote HyperFidel Server
   through `HyperFidelServerClient.SearchFullAsync`
   (`AppendRemoteSearchResultsAsync`), emitting remote tracks as opaque
-  `hyperfidel://serverId/track/trackId` references (`BuildHyperFidelTrackReference`)
-  rather than credential-bearing stream URLs;
+  `hyperfidel://serverId/track/trackId` references
+  (`BuildHyperFidelTrackReference`) rather than credential-bearing stream URLs;
   `play`/`queue_append`/`queue_play_next`/`replace_queue` first pass each path
   through `ResolvePlayablePathAsync` (→ `bridge.ResolveRemoteTrackFunc`) so a
   remote reference resolves to a real registered stream URL while local paths
@@ -1030,13 +1038,14 @@ WavPack metadata, PCM/DSD caps and an empty eligible candidate set.
   `SmartPlaylistCriteria` JSON; `clear_queue` empties the queue without stopping
   the current track; `replace_queue` atomically replaces the queue and starts
   playback of the first new track
-- `HyperFidel/Mcp/McpServerService.cs`: starts/stops an embedded Kestrel HTTP/SSE
-  server using `WebApplication`; binds to `http://localhost:{port}` by default
-  or `http://0.0.0.0:{port}` only when `McpNetworkAccessEnabled` is explicitly
-  enabled; network mode requires `Authorization: Bearer <McpAccessToken>` and
-  compares the generated 256-bit token in constant time; maps MCP at `/mcp`;
-  logging is cleared so Kestrel output does not appear in the player console;
-  `IAsyncDisposable` — `DisposeAsync` delegates to `StopAsync`
+- `HyperFidel/Mcp/McpServerService.cs`: starts/stops an embedded Kestrel
+  HTTP/SSE server using `WebApplication`; binds to `http://localhost:{port}` by
+  default or `http://0.0.0.0:{port}` only when `McpNetworkAccessEnabled` is
+  explicitly enabled; network mode requires
+  `Authorization: Bearer <McpAccessToken>` and compares the generated 256-bit
+  token in constant time; maps MCP at `/mcp`; logging is cleared so Kestrel
+  output does not appear in the player console; `IAsyncDisposable` —
+  `DisposeAsync` delegates to `StopAsync`
 - Mobile radio and podcast browsing uses
   `HyperFidel/MainWindow.MobileRemote.Media.cs` and dispatcher-bound bridge
   adapters. Authenticated `GET /remote/api/media/radio` and
@@ -1048,11 +1057,11 @@ WavPack metadata, PCM/DSD caps and an empty eligible candidate set.
   episodes with optional publication dates/durations. Unknown podcasts return
   404; provider errors return a sanitized 502 rather than an empty success.
   Browsing responses are not cached.
-- `HyperFidel/Remote/MobileRemoteMediaCatalog.cs` retains at most 2,048 opaque GUID
-  identities in memory on the dispatcher. Sources remain desktop-owned: DTOs
-  contain no feed/audio URLs, paths or credentials. FIFO eviction never rebinds
-  an old ID. Episode records retain the original podcast, and podcast search
-  matches pinned feed URLs to preserve progress and downloaded copies.
+- `HyperFidel/Remote/MobileRemoteMediaCatalog.cs` retains at most 2,048 opaque
+  GUID identities in memory on the dispatcher. Sources remain desktop-owned:
+  DTOs contain no feed/audio URLs, paths or credentials. FIFO eviction never
+  rebinds an old ID. Episode records retain the original podcast, and podcast
+  search matches pinned feed URLs to preserve progress and downloaded copies.
   `POST /remote/api/media/{kind}/play` accepts only radio/podcasts and a known
   opaque ID; it reuses `StartReadyPlaybackAsync`, reports failure for abandoned
   or unsuccessful preparation, and confirms only the current player. It never
@@ -1174,8 +1183,8 @@ WavPack metadata, PCM/DSD caps and an empty eligible candidate set.
 - `HyperFidel/AI/AiChatSettings.cs`: persisted configuration for the embedded AI
   chat (endpoint URL, optional API key, model name, max tokens); stored as
   `AppSettings.AiChat`
-- `HyperFidel/AI/AiEndpointService.cs`: validates credential-free absolute HTTP/S
-  base URLs and queries the OpenAI-compatible `/models` endpoint with the
+- `HyperFidel/AI/AiEndpointService.cs`: validates credential-free absolute
+  HTTP/S base URLs and queries the OpenAI-compatible `/models` endpoint with the
   optional bearer token. It accepts standard `data[].id` and Ollama-compatible
   `models[].name`/`model` response shapes and never exposes response bodies,
   endpoint URLs, or credentials through Settings errors.
@@ -1191,11 +1200,11 @@ WavPack metadata, PCM/DSD caps and an empty eligible candidate set.
   refresh and connection-test actions. The persisted free-form model name stays
   independent of the transient list so compatibility endpoints without a model
   catalog remain usable.
-- `HyperFidel/AI/AiToolDefinitions.cs`: builds the OpenAI function-calling schema
-  (`JsonObject` list) for all 37 HyperFidel tools; definitions match the method
-  signatures in `McpTools.cs`
-- `HyperFidel/AI/AiToolExecutor.cs`: dispatches tool calls received from the LLM to
-  `McpTools` methods by name; parses JSON arguments from the model; no MCP
+- `HyperFidel/AI/AiToolDefinitions.cs`: builds the OpenAI function-calling
+  schema (`JsonObject` list) for all 37 HyperFidel tools; definitions match the
+  method signatures in `McpTools.cs`
+- `HyperFidel/AI/AiToolExecutor.cs`: dispatches tool calls received from the LLM
+  to `McpTools` methods by name; parses JSON arguments from the model; no MCP
   transport involved — tools are invoked directly against the bridge and
   database
 - The shared `search_library` tool accepts an empty free-text query when a
@@ -1222,51 +1231,51 @@ WavPack metadata, PCM/DSD caps and an empty eligible candidate set.
   (`PointerWheelChanged` tunnel handler), never from `ScrollChanged`/offset
   changes, so the constant re-layout of the streamed Markdown cannot be misread
   as a manual scroll-up and disable auto-scroll. The view is hosted in the
-  bounded content row (`Grid.Row="2"`), never spanning the Auto filter row,
-  so its `ScrollViewer` is measured with a bounded height.
-- `HyperFidel/AI/MarkdownTextBlock.cs`: lightweight Markdown renderer for assistant
-  messages. Block level: headings, bullet/numbered lists, block quotes,
-  dividers, and fenced code blocks (rendered verbatim). Inline level
+  bounded content row (`Grid.Row="2"`), never spanning the Auto filter row, so
+  its `ScrollViewer` is measured with a bounded height.
+- `HyperFidel/AI/MarkdownTextBlock.cs`: lightweight Markdown renderer for
+  assistant messages. Block level: headings, bullet/numbered lists, block
+  quotes, dividers, and fenced code blocks (rendered verbatim). Inline level
   (`AppendInlines`): `**bold**`/`__bold__`, `*italic*`/`_italic_`, `` `code` ``,
   and `[label](url)` become styled `Run`s — applied to paragraphs, list items,
   and quotes alike, so no raw `**markers**` leak through. Code blocks use
   `CreateLiteralText` so inline Markdown is not interpreted inside them.
-- `HyperFidel/ThemeManager.cs`: sets global Avalonia resources for light and dark
-  themes
+- `HyperFidel/ThemeManager.cs`: sets global Avalonia resources for light and
+  dark themes
 - `HyperFidel/Controls/DataGridColumnWidthStore.cs`: validates, captures, and
   restores per-table pixel widths
 - `HyperFidel/Controls/DataGridColumnOrderStore.cs`: captures and restores
   identified data-column display order while retaining fixed-column slots
-- `HyperFidel/Controls/DataGridColumnChooser.cs`: opens the themed `MenuFlyout` for
-  column visibility at the clicked header; entries remain open while toggling
-  multiple columns
+- `HyperFidel/Controls/DataGridColumnChooser.cs`: opens the themed `MenuFlyout`
+  for column visibility at the clicked header; entries remain open while
+  toggling multiple columns
 - `HyperFidel/Localization/*`: language model and localized German, English,
   French, Spanish, Russian, Simplified Chinese, and Hindi strings
 - `HyperFidel/StartupWindow.*`: lightweight splash screen shown during initial
   database preparation and migration
 - `HyperFidel/Assets/HyperFidel_Logo.png`: embedded full logo used by the splash
   screen and About dialog in the dark theme
-- `HyperFidel/Assets/hyperfidel_about_light.png`: embedded full logo used by the splash
-  screen and About dialog in the light theme
-- `HyperFidel/Assets/DashboardLogo.png`: embedded program wordmark used at the top of
-  the main sidebar in the dark theme
-- `HyperFidel/Assets/DashboardLogo.png`: embedded program wordmark used at the top of
-  the main sidebar in both themes
-- `HyperFidel/Assets/HyperFidel.ico`: multi-resolution application and window icon
-  generated from `Logo/icon.png`
+- `HyperFidel/Assets/hyperfidel_about_light.png`: embedded full logo used by the
+  splash screen and About dialog in the light theme
+- `HyperFidel/Assets/DashboardLogo.png`: embedded program wordmark used at the
+  top of the main sidebar in the dark theme
+- `HyperFidel/Assets/DashboardLogo.png`: embedded program wordmark used at the
+  top of the main sidebar in both themes
+- `HyperFidel/Assets/HyperFidel.ico`: multi-resolution application and window
+  icon generated from `Logo/icon.png`
 - The process uses the explicit Windows AppUserModelID `HyperFidel.AudioPlayer`;
   the startup window is excluded from the taskbar so the main window owns the
   taskbar identity
-- `HyperFidel/CrashLogger.cs`: writes unhandled UI, AppDomain, and task exception
-  reports to `%LOCALAPPDATA%\HyperFidel\logs\`
+- `HyperFidel/CrashLogger.cs`: writes unhandled UI, AppDomain, and task
+  exception reports to `%LOCALAPPDATA%\HyperFidel\logs\`
 - `HyperFidel/DailyHistoryDialog.*`: themed modal dashboard dialog that lists
   playback-history entries for a selected calendar day and returns track, album,
   or artist navigation actions to the main window. A source-filter chip row
   (`HistorySource`: Track/Radio/Podcast/Remote/Plex, classified via
   `ClassifySource`) toggles which categories are shown; only categories present
   that day get a chip. Album/artist links are available for local, remote
-  HyperFidel Server, and Plex entries; Plex clickability requires the stored Plex
-  context (album/artist rating keys) and a still-configured Plex server
+  HyperFidel Server, and Plex entries; Plex clickability requires the stored
+  Plex context (album/artist rating keys) and a still-configured Plex server
 - Plex page, child and folder requests retain their own cancellation identity,
   copied connection, token, library section, sidebar identity and enclosing
   root/Back ownership. Guard rows, status, lazy expansion and metadata after
@@ -1299,33 +1308,34 @@ WavPack metadata, PCM/DSD caps and an empty eligible candidate set.
   `ApplicationCredentialStore`, and migrates legacy plaintext JSON credentials
 - `HyperFidel/ApplicationCredentialStore.cs`: the single encrypted current-user
   credential container for Last.fm (artist info, API secret, and scrobbling
-  session key), Fanart.tv, AI Chat, HyperFidel Server, Plex, and generic streaming
-  credentials. Windows uses current-user DPAPI; Linux and macOS use AES-GCM with
-  a separate random key restricted to user read/write. Last.fm scrobbling lives
-  in `HyperFidel/Scrobbling/` (`LastFmScrobblingService`, `PendingScrobbleStore`);
-  it must never block or fail playback, and its settings are configured under
-  **Artist information**.
+  session key), Fanart.tv, AI Chat, HyperFidel Server, Plex, and generic
+  streaming credentials. Windows uses current-user DPAPI; Linux and macOS use
+  AES-GCM with a separate random key restricted to user read/write. Last.fm
+  scrobbling lives in `HyperFidel/Scrobbling/` (`LastFmScrobblingService`,
+  `PendingScrobbleStore`); it must never block or fail playback, and its
+  settings are configured under **Artist information**.
 - `HyperFidel.Core/Streaming/IStreamingCatalog.cs` and
   `IStreamingPlaybackProvider.cs`: provider-neutral contracts for future
   streaming catalog and playback integrations
-- `HyperFidel/Streaming/QobuzStreamingProvider.cs`: inactive Qobuz scaffold; do not
-  add unofficial endpoints, enable it only with approved partner API
+- `HyperFidel/Streaming/QobuzStreamingProvider.cs`: inactive Qobuz scaffold; do
+  not add unofficial endpoints, enable it only with approved partner API
   documentation
-- `HyperFidel/Streaming/WindowsStreamingCredentialStore.cs`: compatibility facade
-  that stores future provider secrets through `ApplicationCredentialStore`
+- `HyperFidel/Streaming/WindowsStreamingCredentialStore.cs`: compatibility
+  facade that stores future provider secrets through
+  `ApplicationCredentialStore`
 - `HyperFidel/PlaylistProviders.cs`: provider-neutral playlist persistence for
   local SQLite mixed playlists plus retained legacy remote-server operations.
   Current track, album, and folder context menus always target the local mixed
-  playlist list; remote selections persist stable `hyperfidel://` references while
-  their queue paths remain immediately playable authenticated URLs.
+  playlist list; remote selections persist stable `hyperfidel://` references
+  while their queue paths remain immediately playable authenticated URLs.
 - `HyperFidel.Core/Streaming/PlexServerClient.cs`: queries configured Plex Media
   Servers, exposes only music library sections (`type=artist`), pages
   artists/albums/tracks, resolves drill-down children, browses folders lazily,
   and builds authenticated direct-part URLs. `PlexMediaItem` also carries the
   optional `ParentRatingKey` (album) and `GrandparentRatingKey` (artist) so a
   played Plex track can record a stable album/artist context in playback history
-- `HyperFidel.Core/Streaming/HyperFidelServerClient.cs`: HTTP client for a remote
-  HyperFidel Server; methods load artists, a single artist profile
+- `HyperFidel.Core/Streaming/HyperFidelServerClient.cs`: HTTP client for a
+  remote HyperFidel Server; methods load artists, a single artist profile
   (`GetArtistAsync`), aggregate library totals (`GetLibrarySummaryAsync`),
   albums by artist, albums, tracks by album, all tracks, tracks by ID list
   (`GetTracksByIdsAsync`), track facet rows (`GetTrackFacetsAsync`), lightweight
@@ -1374,45 +1384,47 @@ WavPack metadata, PCM/DSD caps and an empty eligible candidate set.
   local directory nor any HyperFidel Server is configured, a hint row
   (`LibraryEmptyHintItem`, `L_LibraryEmptyHint`) is shown directly under the
   Library header telling the user to add local directories or one or more
-  HyperFidel Servers in Settings. The hint disappears immediately when a directory
-  or server is added because `ApplyLibrarySectionVisibility` re-runs on every
-  settings save, navigation rebuild, and the live directory-change callback.
-  Configured remote HyperFidel Server entries are rendered in that same Library
-  accordion, after the local media rows, as one collapsible server-name row
-  followed by Artists, Albums, Tracks, and Folder structure. Legacy server
-  playlists are not displayed in the current sidebar; all sources use the shared
-  mixed playlist list. The local Playlists group is a child of the Local node,
-  indented to align with the local Artists/Albums/Tracks/Folder rows, and its
-  entries are indented one level deeper. There is no separate HyperFidel Server
-  sidebar accordion or separate HyperFidel Server sidebar visibility setting;
-  `ShowLocalLibrarySection` and `IsLocalLibrarySectionExpanded` control the
-  complete Library accordion, including remote HyperFidel Server rows.
-  `IsLocalMediaLibraryGroupExpanded` persists the Local child group state,
-  `IsPlaylistsSectionExpanded` persists the local Playlists child group state,
-  `CollapsedHyperFidelServerLibraryGroups` persists collapsed server child groups;
-  `CollapsedHyperFidelServerPlaylistGroups` is retained only for persisted settings
-  compatibility. Remote Artists, Albums, and Tracks reuse the **same** local
-  table/artwork column masks (`ApplyColumns("Artists"/"Albums"/"Tracks")`),
-  per-entity Favorites-only toggle, and A-Z index as the local library. There are no separate `HyperFidel*` column masks.
-  Server artwork hydrates lazily as rows or artwork cards become visible;
-  downloaded remote artwork is cached client-side under
+  HyperFidel Servers in Settings. The hint disappears immediately when a
+  directory or server is added because `ApplyLibrarySectionVisibility` re-runs
+  on every settings save, navigation rebuild, and the live directory-change
+  callback. Configured remote HyperFidel Server entries are rendered in that
+  same Library accordion, after the local media rows, as one collapsible
+  server-name row followed by Artists, Albums, Tracks, and Folder structure.
+  Legacy server playlists are not displayed in the current sidebar; all sources
+  use the shared mixed playlist list. The local Playlists group is a child of
+  the Local node, indented to align with the local Artists/Albums/Tracks/Folder
+  rows, and its entries are indented one level deeper. There is no separate
+  HyperFidel Server sidebar accordion or separate HyperFidel Server sidebar
+  visibility setting; `ShowLocalLibrarySection` and
+  `IsLocalLibrarySectionExpanded` control the complete Library accordion,
+  including remote HyperFidel Server rows. `IsLocalMediaLibraryGroupExpanded`
+  persists the Local child group state, `IsPlaylistsSectionExpanded` persists
+  the local Playlists child group state,
+  `CollapsedHyperFidelServerLibraryGroups` persists collapsed server child
+  groups; `CollapsedHyperFidelServerPlaylistGroups` is retained only for
+  persisted settings compatibility. Remote Artists, Albums, and Tracks reuse the
+  **same** local table/artwork column masks
+  (`ApplyColumns("Artists"/"Albums"/"Tracks")`), per-entity Favorites-only
+  toggle, and A-Z index as the local library. There are no separate
+  `HyperFidel*` column masks. Server artwork hydrates lazily as rows or artwork
+  cards become visible; downloaded remote artwork is cached client-side under
   `%LOCALAPPDATA%\HyperFidel\remote-artworks\`. In the shared Artists view and
   global search, local and HyperFidel Server artists with the same
   `ArtistNameNormalizer.CreateComparisonKey` are represented by one
-  `UnifiedArtist` row with an `Local+OS` source badge. Opening that row loads and
-  combines the matching artist's albums from the local library and every
-  configured HyperFidel Server; each album row must retain its own source IDs and
-  `HyperFidelServer` context so album navigation, artwork, and favorites continue
-  to route correctly. The unified row uses the best available cached biography
-  and image from any matching identity. New profile downloads and manual artist
-  image selections are synchronized to every matching local and reachable
-  HyperFidel Server identity; automatic image synchronization must preserve manual
-  images. Manual artist-image uploads and deletions use the same synchronized
-  identity set. Opening a unified artist or logical album performs a bounded,
-  best-effort artwork reconciliation: copy an existing local or remote image
-  only into equivalent identities without artwork, preserve manual artist
-  images, invalidate unified/provider caches after writes, and never let an
-  unreachable server block navigation. Album and artist detail headers expose
+  `UnifiedArtist` row with an `Local+OS` source badge. Opening that row loads
+  and combines the matching artist's albums from the local library and every
+  configured HyperFidel Server; each album row must retain its own source IDs
+  and `HyperFidelServer` context so album navigation, artwork, and favorites
+  continue to route correctly. The unified row uses the best available cached
+  biography and image from any matching identity. New profile downloads and
+  manual artist image selections are synchronized to every matching local and
+  reachable HyperFidel Server identity; automatic image synchronization must
+  preserve manual images. Manual artist-image uploads and deletions use the same
+  synchronized identity set. Opening a unified artist or logical album performs
+  a bounded, best-effort artwork reconciliation: copy an existing local or
+  remote image only into equivalent identities without artwork, preserve manual
+  artist images, invalidate unified/provider caches after writes, and never let
+  an unreachable server block navigation. Album and artist detail headers expose
   localized upload actions plus contrast-safe vector trash buttons with explicit
   delete tooltips; local and remote mutations use their owning artwork
   cache/API. Dashboard artist analytics use the same unified drill-down, Back
@@ -1428,10 +1440,10 @@ WavPack metadata, PCM/DSD caps and an empty eligible candidate set.
   binding strategy: diagnostics showed that replacing an already-visible large
   mixed table's `ItemsSource` can stall Avalonia's UI thread during scrolling.
   Artist/album entity links and double-click navigate **within** the remote
-  library via `OpenHyperFidelArtistAlbumsAsync`/`OpenHyperFidelAlbumTracksAsync` (the
-  link handlers `ArtistLinkButton_OnClick`/`AlbumLinkButton_OnClick` dispatch by
-  `EntityType` prefix `"HyperFidel"`). This requires remote rows to carry IDs:
-  remote track rows have `ArtistId`/`AlbumId`, remote album rows have
+  library via `OpenHyperFidelArtistAlbumsAsync`/`OpenHyperFidelAlbumTracksAsync`
+  (the link handlers `ArtistLinkButton_OnClick`/`AlbumLinkButton_OnClick`
+  dispatch by `EntityType` prefix `"HyperFidel"`). This requires remote rows to
+  carry IDs: remote track rows have `ArtistId`/`AlbumId`, remote album rows have
   `ArtistId`. Remote album drill-downs use the shared provider-backed
   album-track detail surface with the same album header/card, cover actions,
   favorite toggle, and grouped track tables as local albums; do not route server
@@ -1439,69 +1451,70 @@ WavPack metadata, PCM/DSD caps and an empty eligible candidate set.
   a remote artist's album list, the detail view must initially scope tracks to
   that artist and expose the same **Show all album tracks** checkbox used by
   local album details. Persisting remote album tracks in mixed local playlists
-  uses stable `hyperfidel://serverId/track/trackId` references and must never store
-  the credential-bearing playback URL. Smart playlists work identically for
-  local and remote libraries: the remote Tracks **Save smart playlist** action
-  and the sidebar **Edit smart playlist** context entry persist criteria on the
-  server through `CreateSmartPlaylistAsync`/`UpdateSmartPlaylistAsync`, while
-  the server resolves them live through `SmartPlaylistCriteria.Resolve`. Because
-  remote favourites are client-side, the client opens a remote smart playlist
-  through `ResolveSmartPlaylistTracksAsync`
+  uses stable `hyperfidel://serverId/track/trackId` references and must never
+  store the credential-bearing playback URL. Smart playlists work identically
+  for local and remote libraries: the remote Tracks **Save smart playlist**
+  action and the sidebar **Edit smart playlist** context entry persist criteria
+  on the server through `CreateSmartPlaylistAsync`/`UpdateSmartPlaylistAsync`,
+  while the server resolves them live through `SmartPlaylistCriteria.Resolve`.
+  Because remote favourites are client-side, the client opens a remote smart
+  playlist through `ResolveSmartPlaylistTracksAsync`
   (`POST /api/playlists/{id}/resolve`), sending its favourite track IDs so a
   `FavoritesOnly` criterion matches the client's favourites; regular remote
   playlists still use `GetPlaylistTracksAsync`. Back navigation must capture
-  remote album details as remote states carrying the HyperFidel Server navigation
-  tag. `NavigationCaptureDecision` selects typed capture routes from a scalar
-  `NavigationCaptureContext`, preserving visible search/cloud precedence,
-  logical album parts and provider-bound album/artist routes. The decision owns
-  no rows, provider or history; the window adapts its target into the existing
-  Back state and retains selection, scroll and restore work. Window-free tests
-  cover source collisions and capture precedence. `NavigationRestoreDecision`
-  selects eligible source-specific restore adapters from scalar saved state.
-  Required detail identifiers, logical parts and unified artist names preserve
-  the existing top-level fallback for incomplete states. The window retains
-  payloads and loader execution; server adapters retain source validation. Tests
-  cover colliding IDs and incomplete states. `NavigationRestoreOwnership` reuses
-  request identity with an asynchronous call-chain context. Only current nested
-  restore work suppresses history capture; independent navigation abandons the
-  restore and resumes capture immediately. Obsolete contexts cannot admit
-  loaders or invalidate a newer restore. New Back ownership precedes
-  cancellation of prior loaders, with checks between cancellation adapters.
-  Completion clears only its own executing flag and retains publication identity
-  for deferred layout. Outer Back visibility and immediate/deferred selection
-  require ownership. Top-level restoration additionally captures the exact
-  admission token, catalog generation and tag. Remote artist restoration retains
-  both overview and filtered-list tokens. Configuration, Settings and close
-  abandon restore work. Window-free tests cover overlap and context isolation;
-  synthetic window fixtures cover source collisions, same-tag replacement,
-  independent capture, rejected new targets, nested search resets/text changes
-  and abandoned Loaded callbacks without rebinding. Existing stacks, payloads
-  and loader responsibilities remain. `ServerNavigationTarget` parses the
-  existing server tag grammar (including Root defaults) and binds album origins
-  to their owning server. Malformed or removed sources are rejected before
-  remote restore changes the view or requests data. Restore adapters capture the
-  configured server and check active identity, current tag and configuration
-  membership after awaits and before deferred scroll/selection work; ambient
-  server state cannot substitute for a rejected target.
-  `NavigationLoadOwnership` supplies dispatcher-owned remote view request
-  versions without another history or row model. New request/token state is
-  installed before cancelling old work; reentrant callbacks cannot reclaim it.
-  Top-level navigation, detail reset/push and configuration changes abandon
-  remote view loads. Rows, facets, playback registration, errors, status and
-  finally cleanup require current request, tag, server and catalog generation.
-  Each remote request releases its counted loading contribution exactly once,
-  immediately on UI cancellation or via a dispatcher post for worker callbacks.
-  Completion balances the same contribution without an obsolete fade/status.
-  Held fake HTTP tests cover navigation to local Tracks and same-tag overlap.
-  Outer top-level calls also reuse `NavigationLoadOwnership` for counted loading
-  and fade publication. Navigation/detail/configuration abandonment cancels the
-  outer scope immediately. `ContentLoadingLease` releases each acquired loading
-  contribution once on cancellation or completion; radio views that acquire no
-  contribution must not decrement another scope. Fade guards run before changing
-  opacity and in deferred render work. Overlay generations change at zero-depth
-  transitions, preserving pending rendering across nested scopes. Tests exercise
-  complete held top-level calls, same-tag overlap, deferred fade rejection and
-  nested overlay visibility. Provider-backed album track loads now capture their
+  remote album details as remote states carrying the HyperFidel Server
+  navigation tag. `NavigationCaptureDecision` selects typed capture routes from
+  a scalar `NavigationCaptureContext`, preserving visible search/cloud
+  precedence, logical album parts and provider-bound album/artist routes. The
+  decision owns no rows, provider or history; the window adapts its target into
+  the existing Back state and retains selection, scroll and restore work.
+  Window-free tests cover source collisions and capture precedence.
+  `NavigationRestoreDecision` selects eligible source-specific restore adapters
+  from scalar saved state. Required detail identifiers, logical parts and
+  unified artist names preserve the existing top-level fallback for incomplete
+  states. The window retains payloads and loader execution; server adapters
+  retain source validation. Tests cover colliding IDs and incomplete states.
+  `NavigationRestoreOwnership` reuses request identity with an asynchronous
+  call-chain context. Only current nested restore work suppresses history
+  capture; independent navigation abandons the restore and resumes capture
+  immediately. Obsolete contexts cannot admit loaders or invalidate a newer
+  restore. New Back ownership precedes cancellation of prior loaders, with
+  checks between cancellation adapters. Completion clears only its own executing
+  flag and retains publication identity for deferred layout. Outer Back
+  visibility and immediate/deferred selection require ownership. Top-level
+  restoration additionally captures the exact admission token, catalog
+  generation and tag. Remote artist restoration retains both overview and
+  filtered-list tokens. Configuration, Settings and close abandon restore work.
+  Window-free tests cover overlap and context isolation; synthetic window
+  fixtures cover source collisions, same-tag replacement, independent capture,
+  rejected new targets, nested search resets/text changes and abandoned Loaded
+  callbacks without rebinding. Existing stacks, payloads and loader
+  responsibilities remain. `ServerNavigationTarget` parses the existing server
+  tag grammar (including Root defaults) and binds album origins to their owning
+  server. Malformed or removed sources are rejected before remote restore
+  changes the view or requests data. Restore adapters capture the configured
+  server and check active identity, current tag and configuration membership
+  after awaits and before deferred scroll/selection work; ambient server state
+  cannot substitute for a rejected target. `NavigationLoadOwnership` supplies
+  dispatcher-owned remote view request versions without another history or row
+  model. New request/token state is installed before cancelling old work;
+  reentrant callbacks cannot reclaim it. Top-level navigation, detail reset/push
+  and configuration changes abandon remote view loads. Rows, facets, playback
+  registration, errors, status and finally cleanup require current request, tag,
+  server and catalog generation. Each remote request releases its counted
+  loading contribution exactly once, immediately on UI cancellation or via a
+  dispatcher post for worker callbacks. Completion balances the same
+  contribution without an obsolete fade/status. Held fake HTTP tests cover
+  navigation to local Tracks and same-tag overlap. Outer top-level calls also
+  reuse `NavigationLoadOwnership` for counted loading and fade publication.
+  Navigation/detail/configuration abandonment cancels the outer scope
+  immediately. `ContentLoadingLease` releases each acquired loading contribution
+  once on cancellation or completion; radio views that acquire no contribution
+  must not decrement another scope. Fade guards run before changing opacity and
+  in deferred render work. Overlay generations change at zero-depth transitions,
+  preserving pending rendering across nested scopes. Tests exercise complete
+  held top-level calls, same-tag overlap, deferred fade rejection and nested
+  overlay visibility. Provider-backed album track loads now capture their
   server, copied album IDs and artist scope before awaiting. The same ownership
   helper guards request, catalog generation, active provider/album, tag and
   server. Cancellation reaches each provider call; results are checked before
@@ -1552,24 +1565,26 @@ WavPack metadata, PCM/DSD caps and an empty eligible candidate set.
   favorites); filtered results load via `/api/tracks/by-ids`
   (`ResolveHyperFidelTrackRowsAsync`). Typing in the header search box while a
   remote Tracks view is active shows the shared three-section search result
-  (Tracks, Albums, Artists) via `ShowHyperFidelSearchResultsAsync`, backed by the
-  server `/api/search/full` endpoint (`HyperFidelServerClient.SearchFullAsync` /
+  (Tracks, Albums, Artists) via `ShowHyperFidelSearchResultsAsync`, backed by
+  the server `/api/search/full` endpoint
+  (`HyperFidelServerClient.SearchFullAsync` /
   `HyperFidelServerLibraryCatalogProvider.SearchFullAsync`), mirroring the local
   `ShowSearchResultsAsync`. Result rows carry `HyperFidel*` entity types so the
   shared link columns and the `SearchAlbumsDataGrid`/`SearchArtistsDataGrid`
   double-click handlers navigate within the remote library, and remote tracks
   play directly from the result list. Clearing the search box restores the
   remote Tracks list. The three search-result sections use the shared
-  accent-bordered card style for local and remote results. The facet rows live in `_hyperfidelTrackFacets` while a remote
-  Tracks view is active and are cleared otherwise. Remote folder tree file nodes
-  must register the same `ContentRow` metadata as remote Tracks rows before
-  queuing playback. This is required so the transport shows title/artist/artwork
-  instead of authenticated stream URLs and enables lyrics, artist-info,
-  favorite, and mixed-playlist actions. Remote folder playlist persistence must
-  convert registered server track IDs to stable `hyperfidel://` references in local
-  SQLite, never credential-bearing stream URLs. When `/api/folders/tracks` lacks
-  the newer playback metadata because an older server is connected, the client
-  may batch-hydrate folder track metadata through `/api/tracks/by-ids` before
+  accent-bordered card style for local and remote results. The facet rows live
+  in `_hyperfidelTrackFacets` while a remote Tracks view is active and are
+  cleared otherwise. Remote folder tree file nodes must register the same
+  `ContentRow` metadata as remote Tracks rows before queuing playback. This is
+  required so the transport shows title/artist/artwork instead of authenticated
+  stream URLs and enables lyrics, artist-info, favorite, and mixed-playlist
+  actions. Remote folder playlist persistence must convert registered server
+  track IDs to stable `hyperfidel://` references in local SQLite, never
+  credential-bearing stream URLs. When `/api/folders/tracks` lacks the newer
+  playback metadata because an older server is connected, the client may
+  batch-hydrate folder track metadata through `/api/tracks/by-ids` before
   registering the folder rows. Before loading remote folder data, clear any
   existing local folder nodes and show the localized server-loading placeholder;
   do not display stale local tree data while the remote request is in flight.
@@ -1578,13 +1593,13 @@ WavPack metadata, PCM/DSD caps and an empty eligible candidate set.
   server's `LibraryChangedAt` scan status timestamp matches the cached value.
   The top-level **Folder structure** view (`ShowUnifiedFolderTreeAsync`) merges
   sources into one tree: a top-level **Local** group (only when a local library
-  directory is configured and has tracks) plus one group per configured HyperFidel
-  Server (only when it reports folder tracks), each built through
+  directory is configured and has tracks) plus one group per configured
+  HyperFidel Server (only when it reports folder tracks), each built through
   `AddFolderRootsInto`/`BuildUnifiedFolderTree`. The sidebar item remains
   visible whenever either local media or at least one HyperFidel Server is
   configured; server-only setups must not require a local library path to open
-  this view. `FolderTag` carries an optional `HyperFidelServerSettings? Server` so
-  remote directory nodes are resolved through the in-memory `FolderTree`
+  this view. `FolderTag` carries an optional `HyperFidelServerSettings? Server`
+  so remote directory nodes are resolved through the in-memory `FolderTree`
   (`_folderTreesBySource[sourceKey].AllFilePathsUnder`) instead of the local
   database — this is required because folder child nodes are built lazily and
   may not be materialized. `_folderViewCts` cancels an in-flight load when the
@@ -1604,8 +1619,8 @@ WavPack metadata, PCM/DSD caps and an empty eligible candidate set.
   loaded in pages of at most 5,000 rows, matching the server cap and is likewise
   cached under `%LOCALAPPDATA%\HyperFidel\remote-track-cache\`, reused while the
   server's `LibraryChangedAt` matches the cached value. That cache stores mapped
-  `LibraryCatalogTrack` rows with stable `hyperfidel://` playback references. Its
-  filename hashes only the server ID and base URL, never the API key.
+  `LibraryCatalogTrack` rows with stable `hyperfidel://` playback references.
+  Its filename hashes only the server ID and base URL, never the API key.
   Authenticated playback URLs are rebuilt in memory after loading; client-side
   favourites are re-applied instead of trusting cached flags. Legacy
   credential-bearing track caches are cleared during migration. While a remote
@@ -1614,8 +1629,8 @@ WavPack metadata, PCM/DSD caps and an empty eligible candidate set.
   `HyperFidel/NowPlayingMetadataProviders.cs`): lyrics and the artist
   biography/image are fetched on the client and cached on that track's server.
   The remote track's server and primary artist ID are carried on its
-  `ContentRow` (`HyperFidelServer`, `ArtistId`); the now-playing artist button is
-  enabled for a remote track and navigates within that track's server library
+  `ContentRow` (`HyperFidelServer`, `ArtistId`); the now-playing artist button
+  is enabled for a remote track and navigates within that track's server library
   (`OpenHyperFidelArtistAlbumsAsync`) rather than the local album view. Remote
   transport waveform loading first asks the server for cached peaks and falls
   back to client-side FFmpeg analysis of the authenticated stream URL when the
@@ -1623,27 +1638,28 @@ WavPack metadata, PCM/DSD caps and an empty eligible candidate set.
   requiring the server's FFmpeg build to support every source format. The
   transport favourite (heart) button is enabled for a playing remote track and
   toggles the client-side favourite (`HyperFidelServerFavorites`) for that track
-  via `CurrentHyperFidelFavoriteTarget`; the change is written to `settings.json`
-  and reflected in any visible remote track rows. For local tracks it still
-  writes `tracks.is_favorite`.
-- `HyperFidel/HyperFidelServerDialog.axaml/.cs`: themed dialog for adding or editing a
-  remote HyperFidel Server (name, URL, API key, per-server streaming quality, Test
-  Connection); it can load, add, remove, and save the remote server's music
-  directories through the server API, start a remote scan, and show live scan
-  progress; returned server record is stored in `AppSettings.HyperFidelServers`
+  via `CurrentHyperFidelFavoriteTarget`; the change is written to
+  `settings.json` and reflected in any visible remote track rows. For local
+  tracks it still writes `tracks.is_favorite`.
+- `HyperFidel/HyperFidelServerDialog.axaml/.cs`: themed dialog for adding or
+  editing a remote HyperFidel Server (name, URL, API key, per-server streaming
+  quality, Test Connection); it can load, add, remove, and save the remote
+  server's music directories through the server API, start a remote scan, and
+  show live scan progress; returned server record is stored in
+  `AppSettings.HyperFidelServers`
 - `HyperFidel/RemoteDirectoryBrowserDialog.axaml/.cs`: browses the remote server
   filesystem through `/api/files/directories?path=` and returns a server-side
   directory path for `HyperFidelServerDialog`
-- `AppSettings.HyperFidelServers` stores configured remote server connections; API
-  keys are overlaid from `ApplicationCredentialStore` and excluded from
+- `AppSettings.HyperFidelServers` stores configured remote server connections;
+  API keys are overlaid from `ApplicationCredentialStore` and excluded from
   `settings.json`; `AppSettings.HyperFidelServerFavorites` stores client-side
   favorite keys for remote artists, albums, and tracks. Legacy
-  `ShowHyperFidelServerSection` and `IsHyperFidelServerSectionExpanded` settings may
-  still exist in persisted JSON for compatibility, but the current sidebar
+  `ShowHyperFidelServerSection` and `IsHyperFidelServerSectionExpanded` settings
+  may still exist in persisted JSON for compatibility, but the current sidebar
   renders remote servers under the main Library accordion controlled by
   `ShowLocalLibrarySection` and `IsLocalLibrarySectionExpanded`.
-- `HyperFidel/Streaming/WindowsPlexCredentialStore.cs`: compatibility facade that
-  stores per-server Plex access tokens through `ApplicationCredentialStore`
+- `HyperFidel/Streaming/WindowsPlexCredentialStore.cs`: compatibility facade
+  that stores per-server Plex access tokens through `ApplicationCredentialStore`
 - `AppSettings.PlexServers` stores Plex server IDs, display names, and base
   URLs; Plex tokens must not be added to `settings.json`
 - `AppSettings.QobuzApplicationId` stores only the non-secret Qobuz application
@@ -1661,8 +1677,8 @@ WavPack metadata, PCM/DSD caps and an empty eligible candidate set.
   (`playback_queue` table), not in `settings.json`. Legacy
   `AppSettings.PlaybackQueuePaths` and `PlaybackQueueIndex` values are imported
   once and then cleared. Local paths and non-credential HTTP/HTTPS URLs may be
-  stored; Plex-token, HyperFidel Server `?key=`, and user-info URLs must never be
-  persisted.
+  stored; Plex-token, HyperFidel Server `?key=`, and user-info URLs must never
+  be persisted.
 - `AppSettings.OutputProfiles` persists all named output profiles;
   `SelectedOutputProfileName` identifies the active one.
   `SettingsStore.NormalizeOutputProfiles` migrates a previously configured
@@ -1762,17 +1778,17 @@ WavPack metadata, PCM/DSD caps and an empty eligible candidate set.
   validation UI so the preview can reuse it.
 - `HyperFidel.Core/Library/PlaylistTrackRecord.cs`: playlist entry model with
   position, optional TrackId reference, and required path
-- `HyperFidel.Core/Library/M3u8PlaylistService.cs`: UTF-8 M3U8 import/export with
-  relative local-path resolution, relative export paths, missing-file
+- `HyperFidel.Core/Library/M3u8PlaylistService.cs`: UTF-8 M3U8 import/export
+  with relative local-path resolution, relative export paths, missing-file
   preservation, HTTP/HTTPS entries, and rejection of credential-bearing URLs
 - `HyperFidel.Core/Library/AudioDatabase.cs`: SQLite database layer through
   `Microsoft.Data.Sqlite`; database at `%LOCALAPPDATA%\HyperFidel\library.db`
-- `HyperFidel.Core/Library/LibraryScanner.cs`: directory scanner using TagLibSharp;
-  writes through `AudioDatabase.Upsert()`, reports progress, and supports
-  cancellation
-- `HyperFidel.Core/Library/CueSheetParser.cs`: parses UTF-8 or legacy-encoded CUE
-  sheets and creates stable virtual track paths with physical source paths and
-  segment boundaries
+- `HyperFidel.Core/Library/LibraryScanner.cs`: directory scanner using
+  TagLibSharp; writes through `AudioDatabase.Upsert()`, reports progress, and
+  supports cancellation
+- `HyperFidel.Core/Library/CueSheetParser.cs`: parses UTF-8 or legacy-encoded
+  CUE sheets and creates stable virtual track paths with physical source paths
+  and segment boundaries
 - `HyperFidel.Core/Library/LibraryWatcherService.cs`: owns one recursive
   `FileSystemWatcher` per available configured library root, debounces paths for
   900 ms, applies incremental create/change/rename/delete updates, and runs a
@@ -1786,34 +1802,36 @@ WavPack metadata, PCM/DSD caps and an empty eligible candidate set.
   mirror discovery, station search, and click registration
 - `HyperFidel.Core/Library/RadioStationRecord.cs`: persisted personal
   internet-radio station model
-- `HyperFidel.Core/Library/RadioStreamMetadataService.cs`: probes live ICY metadata
-  through `ffprobe`; radio playback refreshes title/artist every 15 seconds
-- `HyperFidel.Core/Library/PodcastService.cs`: searches the public Apple Podcasts
-  catalog and resolves all playable episodes from podcast RSS/Atom feeds, newest
-  first
-- `HyperFidel.Core/Library/CatalogFilterCache.cs`: persists radio-genre and podcast
-  category/language catalogs in
-  `%LOCALAPPDATA%\HyperFidel\catalog-filter-cache.json`; catalog data is refreshed
-  after seven days while stale data remains usable
+- `HyperFidel.Core/Library/RadioStreamMetadataService.cs`: probes live ICY
+  metadata through `ffprobe`; radio playback refreshes title/artist every 15
+  seconds
+- `HyperFidel.Core/Library/PodcastService.cs`: searches the public Apple
+  Podcasts catalog and resolves all playable episodes from podcast RSS/Atom
+  feeds, newest first
+- `HyperFidel.Core/Library/CatalogFilterCache.cs`: persists radio-genre and
+  podcast category/language catalogs in
+  `%LOCALAPPDATA%\HyperFidel\catalog-filter-cache.json`; catalog data is
+  refreshed after seven days while stale data remains usable
 - `HyperFidel.Core/Library/PodcastRecord.cs`: podcast catalog, persisted
   subscription, and episode models
-- `HyperFidel/LyricsSearchWindow.*`: manual LRCLIB search with editable track and
-  artist fields, candidate preview, and explicit replacement of the current
+- `HyperFidel/LyricsSearchWindow.*`: manual LRCLIB search with editable track
+  and artist fields, candidate preview, and explicit replacement of the current
   track's downloaded lyrics cache
-- `HyperFidel.Core/Library/ArtistProfileService.cs`: configurable artist biography
-  and image lookup (Wikipedia or Last.fm) with preferred curated Fanart.tv
-  `artistthumb` artwork when an encrypted stored key or `FANART_TV_API_KEY` is
-  available; static source/key properties are applied by the desktop, and images
-  are cached under `%LOCALAPPDATA%\HyperFidel\artist-images\`. Fanart.tv resolution
-  uses embedded MusicBrainz IDs or an unambiguous exact MusicBrainz match. The
-  Fanart.tv key may only be persisted in `ApplicationCredentialStore`; it must
-  never be written to JSON or caches, logged, sent to an HyperFidel Server, or
-  exposed to a model. Wikipedia/Last.fm image content is saved through shared
-  serialized stream staging rather than opening the final cache file directly.
-  Transfer failure, cancellation and empty content preserve the previous file;
-  supported MIME and URL-extension fallback behavior remains unchanged. This
-  protects file publication, not the semantic order of older automatic requests
-  against later manual selections or SQLite metadata.
+- `HyperFidel.Core/Library/ArtistProfileService.cs`: configurable artist
+  biography and image lookup (Wikipedia or Last.fm) with preferred curated
+  Fanart.tv `artistthumb` artwork when an encrypted stored key or
+  `FANART_TV_API_KEY` is available; static source/key properties are applied by
+  the desktop, and images are cached under
+  `%LOCALAPPDATA%\HyperFidel\artist-images\`. Fanart.tv resolution uses embedded
+  MusicBrainz IDs or an unambiguous exact MusicBrainz match. The Fanart.tv key
+  may only be persisted in `ApplicationCredentialStore`; it must never be
+  written to JSON or caches, logged, sent to an HyperFidel Server, or exposed to
+  a model. Wikipedia/Last.fm image content is saved through shared serialized
+  stream staging rather than opening the final cache file directly. Transfer
+  failure, cancellation and empty content preserve the previous file; supported
+  MIME and URL-extension fallback behavior remains unchanged. This protects file
+  publication, not the semantic order of older automatic requests against later
+  manual selections or SQLite metadata.
 - `HyperFidel.Core/Library/ArtistImageSearchService.cs` and
   `HyperFidel/ArtistImageSearchWindow.*`: manual artist-image search with an
   editable query; it tries Fanart.tv first when a key is configured and falls
@@ -1870,12 +1888,12 @@ WavPack metadata, PCM/DSD caps and an empty eligible candidate set.
   with at least two positive votes as separate JSON arrays. `GetTrackFacets`
   combines them with embedded genre text for classification; embedded tags are
   never overwritten. After playback first starts, one client-side low-priority
-  worker continues stale MusicBrainz enrichment for local and configured HyperFidel
-  Server tracks only while playback is active. Album-detail and explicit
-  requests take priority between API calls. Known MBIDs refresh after 30 days;
-  conservative text matching that resolves no unique recording stores only its
-  attempt timestamp and waits 90 days before retrying. This timestamp is not a
-  cached search-response rating and scans must preserve it.
+  worker continues stale MusicBrainz enrichment for local and configured
+  HyperFidel Server tracks only while playback is active. Album-detail and
+  explicit requests take priority between API calls. Known MBIDs refresh after
+  30 days; conservative text matching that resolves no unique recording stores
+  only its attempt timestamp and waits 90 days before retrying. This timestamp
+  is not a cached search-response rating and scans must preserve it.
 - `albums` contains stable album IDs (`id`, `title`, `artist_id`, `year`,
   `artwork_id`, `is_favorite`)
 - `artworks` deduplicates artwork by SHA-256 hash; originals and thumbnails live
@@ -2200,21 +2218,21 @@ WavPack metadata, PCM/DSD caps and an empty eligible candidate set.
   after navigation; only clean the source cache while its identity is valid.
   Separate library context-menu artwork adapters and automatic-profile/manual
   data-write overlap still need their audits.
-- `HyperFidel/ArtistImageWriteQueue.cs` orders complete manual artist-detail image
-  search/upload/deletion batches per normalized name within one window. Reserve
-  before waiting, recheck original publication/source ownership before the first
-  write, and retain ordering through local file/SQLite work and server fan-out.
-  Owning-server search uploads share the queue. Capture destination connections
-  before waiting; new servers are excluded. Idle entries are removed and failed
-  or obsolete batches release successors. The caller synchronization context
-  remains intact for ownership checks. Unified automatic profile synchronization
-  shares this queue through its local file/SQLite and remote batch, rechecking
-  enclosing profile/image ownership after waiting and between operations. A
-  later manual batch writes last. Primary server artist-detail uploads also join
-  via UpdateArtistProfileInWriteOrderAsync. Recheck view/source/cancellation
-  after waiting and form image payloads only after image ownership validation;
-  current biography-only uploads remain admitted after manual image
-  supersession. Local foreground profiles use
+- `HyperFidel/ArtistImageWriteQueue.cs` orders complete manual artist-detail
+  image search/upload/deletion batches per normalized name within one window.
+  Reserve before waiting, recheck original publication/source ownership before
+  the first write, and retain ordering through local file/SQLite work and server
+  fan-out. Owning-server search uploads share the queue. Capture destination
+  connections before waiting; new servers are excluded. Idle entries are removed
+  and failed or obsolete batches release successors. The caller synchronization
+  context remains intact for ownership checks. Unified automatic profile
+  synchronization shares this queue through its local file/SQLite and remote
+  batch, rechecking enclosing profile/image ownership after waiting and between
+  operations. A later manual batch writes last. Primary server artist-detail
+  uploads also join via UpdateArtistProfileInWriteOrderAsync. Recheck
+  view/source/cancellation after waiting and form image payloads only after
+  image ownership validation; current biography-only uploads remain admitted
+  after manual image supersession. Local foreground profiles use
   DownloadLocalArtistProfileInWriteOrderAsync for ordered download, SQLite
   persistence and image-byte capture. Determine download policy after waiting,
   preserve current biography after image supersession, and capture image bytes
@@ -2332,9 +2350,9 @@ WavPack metadata, PCM/DSD caps and an empty eligible candidate set.
   authenticated URLs cannot be written to playlist or settings storage.
 - Local and remote HyperFidel Server playlist context actions use
   `LocalLibraryPlaylistProvider` and `PlaylistSelection` against the shared
-  mixed playlist list. Remote selections store stable `hyperfidel://` references;
-  legacy server playlist providers/endpoints are not exposed in current context
-  menus.
+  mixed playlist list. Remote selections store stable `hyperfidel://`
+  references; legacy server playlist providers/endpoints are not exposed in
+  current context menus.
 - Selecting a playlist immediately adds the track or all album tracks and
   updates the status bar
 - Track-row playlist `ContextFlyout` instances are rebuilt directly before they
@@ -2352,11 +2370,11 @@ WavPack metadata, PCM/DSD caps and an empty eligible candidate set.
 - Album artwork cards extend their existing cover menu through
   `ContextMenu.Opened`
 - `GetPathsForRow()` returns one track path or all album tracks through
-  `GetTrackListByAlbum`. For a remote HyperFidel Server album row it resolves the
-  album's track list through a server request, so it must never be called
+  `GetTrackListByAlbum`. For a remote HyperFidel Server album row it resolves
+  the album's track list through a server request, so it must never be called
   synchronously while a row is being realized (during `LoadingRow` /
-  `DataGrid.MeasureOverride`): `BuildHyperFidelArtworkContextFlyout` populates the
-  remote album's playlist targets off the UI thread only when the flyout is
+  `DataGrid.MeasureOverride`): `BuildHyperFidelArtworkContextFlyout` populates
+  the remote album's playlist targets off the UI thread only when the flyout is
   opened. Resolving remote rows synchronously on the UI thread froze the whole
   Albums table once a server was merged into the unified library.
 - `PlaylistMenuTag(long PlaylistId, IReadOnlyList<string> Paths)` stores paths
@@ -2436,10 +2454,10 @@ WavPack metadata, PCM/DSD caps and an empty eligible candidate set.
 - **Drag & drop into the queue**: `SetupQueueDragAndDrop` makes the
   `ContentDataGrid`, `AlbumArtworkListBox`, and `FolderTreeView` drag sources
   (tunnel pointer handlers start a `DragDrop` operation carrying
-  `hyperfidel/queue-paths`) and the always-visible `QueueNavItem` the drop target.
-  Dropping on **Up Next** appends the resolved paths to the queue end and must
-  not restart the active playback session. Track rows (local, remote, Plex) use
-  their `FilePath`; local album rows and album cards resolve via
+  `hyperfidel/queue-paths`) and the always-visible `QueueNavItem` the drop
+  target. Dropping on **Up Next** appends the resolved paths to the queue end
+  and must not restart the active playback session. Track rows (local, remote,
+  Plex) use their `FilePath`; local album rows and album cards resolve via
   `GetTrackListByAlbum`; local folders via `GetTrackPathsUnderDirectory`; remote
   folders via the in-memory `FolderTree` (`_folderTreesBySource`). Remote album
   rows/cards carry an `hyperfidel-album:server:id` reference that
@@ -2586,8 +2604,8 @@ WavPack metadata, PCM/DSD caps and an empty eligible candidate set.
 - Target platform: `net10.0-windows10.0.19041.0`, x64
 - Windows SMTC integration is created opportunistically at main-window startup.
   API or metadata failures must remain silent and must never prevent playback.
-  Global commands dispatch onto Avalonia's UI thread and reuse HyperFidel's normal
-  play, pause, previous, next, stop, and seek paths.
+  Global commands dispatch onto Avalonia's UI thread and reuse HyperFidel's
+  normal play, pause, previous, next, stop, and seek paths.
 - SMTC metadata follows local tracks, gapless transitions, podcasts, Plex
   tracks, remote HyperFidel Server tracks, and changing internet-radio ICY
   metadata. Local artwork uses the managed artwork cache; podcast/radio artwork
@@ -2596,15 +2614,16 @@ WavPack metadata, PCM/DSD caps and an empty eligible candidate set.
 - The SMTC timeline is refreshed at most every five seconds during playback and
   immediately after track changes or seeks.
 - Linux exposes the MPRIS 2 media player interface through
-  `HyperFidel/Compatibility/Linux/MprisMediaTransport.cs`, compiled only under the
-  `HYPERFIDEL_LINUX` define because `Tmds.DBus.Protocol` is referenced on Linux
-  only. It dispatches onto the same shared transport methods as the desktop
-  controls, must never throw into playback when the session bus is unavailable,
-  and must not publish credential-bearing artwork URLs through `mpris:artUrl`
-  (gate them through `QueuePathPolicy.CanPersist`). Remote HyperFidel Server covers
-  use the locally cached `remote-artworks/track-art-<server>-<track>.img` file
-  instead, and the media metadata is refreshed after the asynchronous artwork
-  download so the cover appears without exposing the `?key=` URL.
+  `HyperFidel/Compatibility/Linux/MprisMediaTransport.cs`, compiled only under
+  the `HYPERFIDEL_LINUX` define because `Tmds.DBus.Protocol` is referenced on
+  Linux only. It dispatches onto the same shared transport methods as the
+  desktop controls, must never throw into playback when the session bus is
+  unavailable, and must not publish credential-bearing artwork URLs through
+  `mpris:artUrl` (gate them through `QueuePathPolicy.CanPersist`). Remote
+  HyperFidel Server covers use the locally cached
+  `remote-artworks/track-art-<server>-<track>.img` file instead, and the media
+  metadata is refreshed after the asynchronous artwork download so the cover
+  appears without exposing the `?key=` URL.
 - `SteinbergAsioStream.IsBackendAvailable()` validates each native bridge and
   loads its shared export API dynamically. Settings shows **Steinberg ASIO**
   only when `AsioBridge.dll` exists and **cwASIO** only when `CwAsioBridge.dll`
@@ -2766,8 +2785,8 @@ WavPack metadata, PCM/DSD caps and an empty eligible candidate set.
   sizes. Immersive detail titles (album, artist, podcast headers) use
   `FontSizeDisplay`; tables use `FontSizeCaption`/`FontSizeBody`; small meta
   text uses `FontSizeMeta` with a muted foreground.
-- Segmented RadioButton switchers (Table/Cover, Plex, HyperFidel Server, and Genre
-  Cloud recommendations) share `AttachSegmentedThumb`, which places a gold
+- Segmented RadioButton switchers (Table/Cover, Plex, HyperFidel Server, and
+  Genre Cloud recommendations) share `AttachSegmentedThumb`, which places a gold
   selection pill behind the buttons and animates its width and horizontal
   offset. The checked button background stays transparent so the pill remains
   visible; the motion respects `AppSettings.ReduceMotion`.
@@ -2780,8 +2799,8 @@ WavPack metadata, PCM/DSD caps and an empty eligible candidate set.
   font is no longer shipped.
 - The main window uses a modern sidebar, content area, and full-width transport
   bar
-- The full HyperFidel logo appears directly, without a surrounding logo surface, in
-  the startup window and About dialog. The main sidebar uses the linked
+- The full HyperFidel logo appears directly, without a surrounding logo surface,
+  in the startup window and About dialog. The main sidebar uses the linked
   `Logo/hyperfidel.png` asset (`Assets/DashboardLogo.png` at runtime) as its
   wordmark.
 - The 260 px sidebar contains Dashboard, library navigation with local and
@@ -2925,7 +2944,15 @@ WavPack metadata, PCM/DSD caps and an empty eligible candidate set.
   keep the OS default
 - Light and dark themes switch global dynamic resources for tables, artwork,
   surfaces, text, transport controls, navigation, separators, and scrollbars;
-  transport buttons must not use fixed dark-only colors
+  transport buttons must not use fixed dark-only colors. `ThemeManager` supplies
+  `AppWindowBackdropBrush`, `AppFrameBorderBrush` and `AppBackdropGlowOpacity`;
+  the dark theme uses translucent warm surface fills over a lit backdrop and the
+  light theme keeps opaque fills with the glow hidden. The sidebar and the
+  content panel float as inset frames (10,12,10,12 margin, 18-pixel radius,
+  one-pixel hairline, `0 14 36 0 #66000000` shadow) and the transport is a
+  docked capsule with an upward shadow. `FrameChrome.For(bool)` owns these
+  values so immersive lyrics can zero the margin, radius, border and shadow
+  while spanning both columns and restore them on exit.
 - All Avalonia windows receive `AppPrimaryTextBrush` as a global fallback
   foreground. Do not add empty `ListBoxItem` styles or rely on Fluent's
   selected-item foreground in themed dialogs; it can become black on dark
@@ -3097,9 +3124,9 @@ responsiveness, not a measured portable first-frame deadline.
 - During radio playback, the Internet Radio page shows a large station logo and
   live ICY title/artist metadata when supplied by the stream; the transport
   summary and Windows media overlay are updated at the same time. Downloaded
-  station logos are cached under `%LOCALAPPDATA%\HyperFidel\radio-logos\` and the
-  cached local file is passed to SMTC so Windows does not have to refetch the
-  remote favicon URL itself.
+  station logos are cached under `%LOCALAPPDATA%\HyperFidel\radio-logos\` and
+  the cached local file is passed to SMTC so Windows does not have to refetch
+  the remote favicon URL itself.
 - Radio search results expose a multi-select genre popup derived from normalized
   Radio Browser tags. Selected genres use OR semantics, technical tags are
   excluded, and unavailable selections are removed after a new search.
@@ -3109,12 +3136,11 @@ responsiveness, not a measured portable first-frame deadline.
   The page contains, top to bottom: 0. **Greeting hero**
   (`DashboardBuildGreeting`): a hero with a 160-px minimum height and a 3-px
   rounded rim that uses a lightened version of the same background artwork using
-  the linked
-  `Logo/bg.png` asset (`Assets/DashboardHeroBackground.png` at runtime). It
-  contains the localized time-of-day greeting, welcome overline and descriptive
-  text (all explicitly left-aligned within the hero content column); working
-  random-play and Up Next buttons; and four live album, track, artist, and
-  favorite counters. Local aggregates come from
+  the linked `Logo/bg.png` asset (`Assets/DashboardHeroBackground.png` at
+  runtime). It contains the localized time-of-day greeting, welcome overline and
+  descriptive text (all explicitly left-aligned within the hero content column);
+  working random-play and Up Next buttons; and four live album, track, artist,
+  and favorite counters. Local aggregates come from
   `AudioDatabase.GetDashboardLibrarySummary()`; remote track and album totals
   come from `/api/library/summary` (with lightweight fallbacks for older
   servers), while artist names are normalized and unified exactly like the
@@ -3130,8 +3156,7 @@ responsiveness, not a measured portable first-frame deadline.
   icon badges remain left-aligned above the value and label.
   1. **Recently played** (`DashboardBuildRecentlyPlayed`, when history exists):
      a horizontal carousel of up to 20 cards from `GetRecentHistory` (deduped by
-     path) placed beside Recently Added in the same transparent section.
-     History
+     path) placed beside Recently Added in the same transparent section. History
      cards use compact 156 × 230 proportions with a 140-px cover; the Recently
      Added carousel uses the compact `DashboardAlbumCardTemplate` (148 × 230,
      140-px cover), while the Albums view keeps the larger shared
@@ -3139,11 +3164,11 @@ responsiveness, not a measured portable first-frame deadline.
      embedded cover (`GetTrackOriginalArtworkByTrackPaths`, strict: no album
      fallback) or `InitialsAvatar`; Recently Added cards still use the album
      cover. They also show a hover play overlay, favorite heart, and a source
-     badge. Local and remote HyperFidel hearts are toggleable; Plex
-     hearts are display-only because Plex favorites are not persisted. A card is
-     playable (`IsPlayableHistoryEntry`) when the entry is a music track (media
-     type `track`, not radio/podcast) that is either a locally available file or
-     a playable stream URL (remote server / Plex), independent of the history
+     badge. Local and remote HyperFidel hearts are toggleable; Plex hearts are
+     display-only because Plex favorites are not persisted. A card is playable
+     (`IsPlayableHistoryEntry`) when the entry is a music track (media type
+     `track`, not radio/podcast) that is either a locally available file or a
+     playable stream URL (remote server / Plex), independent of the history
      track id or artist tag. Clicking the card outside its link/favorite buttons
      plays it **in place** through `PlayHistoryEntryInPlaceAsync` (replaces the
      queue with just that track and starts playback) without leaving the
@@ -3153,13 +3178,13 @@ responsiveness, not a measured portable first-frame deadline.
      (`LoadRecentAlbumsAsync`, sorted by each album's last-added timestamp).
      Cards are the **same** artwork cards as the Albums view: each
      `DashboardAlbum` is mapped to a `ContentRow` (`BuildRecentAlbumRow`, local
-     `Album` / remote `HyperFidelAlbum` carrying `HyperFidelServer`) rendered from the
-     shared `AlbumArtworkCardTemplate` resource (`BuildRecentAlbumCard`), so
-     covers can be changed and favorites toggled directly, and album/artist
-     links navigate in library. Because those shared handlers are
-     location-independent via `ActivateRowHyperFidelServer` (activates
-     `row.HyperFidelServer`), they work for the dashboard's mixed local/remote
-     list. Double-clicking a card opens the album
+     `Album` / remote `HyperFidelAlbum` carrying `HyperFidelServer`) rendered
+     from the shared `AlbumArtworkCardTemplate` resource
+     (`BuildRecentAlbumCard`), so covers can be changed and favorites toggled
+     directly, and album/artist links navigate in library. Because those shared
+     handlers are location-independent via `ActivateRowHyperFidelServer`
+     (activates `row.HyperFidelServer`), they work for the dashboard's mixed
+     local/remote list. Double-clicking a card opens the album
      (`RecentAlbumCard_OnDoubleTapped`). Local artwork uses the album's 320-px
      path (`RecentAlbumInfo.ArtworkPath`); remote uses the authenticated server
      URL. Backed by the server endpoint `GET /api/albums/recent`
@@ -3187,14 +3212,13 @@ responsiveness, not a measured portable first-frame deadline.
      `DashboardBuildRecommendationStageDeck`) keeps the five-column cover-flow
      mechanism — progressive scale/skew/fade, crossfaded translated/rotated
      frames, circular previous/next buttons and `MotionPreferences` ReduceMotion
-     handling — but renders song cards
-     (`DashboardBuildRecommendationTrackCard`) showing the track's own cover in
-     a `motionCard`/`coverFrame` soft-shadowed frame, its title and artist. A
-     center card click plays that track with the full recommendation list as its
-     queue through `PlayTrackFromRowsAsync`; a side-card click moves that card
-     to the center. Only the center card shows the play affordance, and
-     `RecommendationStageLayout` always renders a centered card so one- and
-     two-track results stay playable. The List view
+     handling — but renders song cards (`DashboardBuildRecommendationTrackCard`)
+     showing the track's own cover in a `motionCard`/`coverFrame` soft-shadowed
+     frame, its title and artist. A center card click plays that track with the
+     full recommendation list as its queue through `PlayTrackFromRowsAsync`; a
+     side-card click moves that card to the center. Only the center card shows
+     the play affordance, and `RecommendationStageLayout` always renders a
+     centered card so one- and two-track results stay playable. The List view
      (`DashboardCreateRecommendationTrackList`) renders compact playable strips
      with cover, title, artist and duration; each also calls
      `PlayTrackFromRowsAsync`. The stage index and ownership guards are
@@ -3232,8 +3256,8 @@ responsiveness, not a measured portable first-frame deadline.
      `Stretch.Fill`, its geometry must retain the zero-length `M 0,0 L 0,0`
      origin anchor before the curve. Without that anchor, Avalonia normalizes
      the curve's own peak to the top and falsifies the Y scale. Recently Played
-     covers must not assign shadows or rims from pointer handlers; their
-     resting shadow and gold hover rim come exclusively from `motionCard` and
+     covers must not assign shadows or rims from pointer handlers; their resting
+     shadow and gold hover rim come exclusively from `motionCard` and
      `coverFrame` styles.
      - **Calendar** (`DashboardBuildCalendarCard`): compact Monday-first month
        grid with day numbers, today highlight, activity dots, month navigation,
@@ -3484,8 +3508,8 @@ responsiveness, not a measured portable first-frame deadline.
   playlist**, which opens the shared `SmartPlaylistDialog` with the stored name
   and full criteria. Local smart playlists update `filter_criteria` through
   `AudioDatabase.UpdateSmartPlaylist`; remote HyperFidel Server smart playlists
-  update through `HyperFidelServerClient.UpdateSmartPlaylistAsync` on the track's
-  own server. Saving never replaces playlist rows.
+  update through `HyperFidelServerClient.UpdateSmartPlaylistAsync` on the
+  track's own server. Saving never replaces playlist rows.
 - Right-clicking the Playlists accordion header exposes **Import M3U8
   playlist**. Imports are UTF-8, resolve relative local paths against the M3U8
   directory, preserve missing local paths, and retain HTTP/HTTPS entries. URLs
@@ -3521,7 +3545,8 @@ responsiveness, not a measured portable first-frame deadline.
   Steinberg ASIO, cwASIO in the Output section; MCP in the MCP section). Each
   configured HyperFidel Server / Plex server row additionally shows a live
   connection badge probed asynchronously so opening Settings stays instant.
-  Reachable HyperFidel Server rows also show the version returned by `/api/info`.
+  Reachable HyperFidel Server rows also show the version returned by
+  `/api/info`.
 
 ### Background artist profile write ownership
 

@@ -650,13 +650,18 @@ public partial class MainWindow : Window
         if (_lyricsImmersive == immersive)
             return;
         _lyricsImmersive = immersive;
+        var chrome = FrameChrome.For(immersive);
+        ContentFrame.Margin = chrome.Margin;
+        ContentFrame.CornerRadius = chrome.CornerRadius;
+        ContentFrame.BorderThickness = chrome.BorderThickness;
+        ContentFrame.BoxShadow = chrome.Shadow;
         if (immersive)
         {
             _windowStateBeforeImmersive = WindowState;
             SidebarPanel.IsVisible = false;
             TransportBar.IsVisible = false;
-            Grid.SetColumn(ContentPanel, 0);
-            Grid.SetColumnSpan(ContentPanel, 2);
+            Grid.SetColumn(ContentFrame, 0);
+            Grid.SetColumnSpan(ContentFrame, 2);
             WindowState = WindowState.FullScreen;
             LyricsImmersiveButton.Content = LocalizationManager.Current.ExitImmersivePlayback;
             ToolTip.SetTip(LyricsImmersiveButton, LocalizationManager.Current.ExitImmersivePlayback);
@@ -665,8 +670,8 @@ public partial class MainWindow : Window
         {
             SidebarPanel.IsVisible = true;
             TransportBar.IsVisible = true;
-            Grid.SetColumn(ContentPanel, 1);
-            Grid.SetColumnSpan(ContentPanel, 1);
+            Grid.SetColumn(ContentFrame, 1);
+            Grid.SetColumnSpan(ContentFrame, 1);
             WindowState = _windowStateBeforeImmersive;
             LyricsImmersiveButton.Content = LocalizationManager.Current.ImmersivePlayback;
             ToolTip.SetTip(LyricsImmersiveButton, LocalizationManager.Current.ImmersivePlayback);
