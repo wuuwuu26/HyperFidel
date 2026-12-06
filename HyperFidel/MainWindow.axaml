@@ -2630,8 +2630,8 @@
                 <Border>
                     <Border.Background>
                         <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
-                            <GradientStop Color="#3D0C1725" Offset="0"/>
-                            <GradientStop Color="#9E0C1725" Offset="0.55"/>
+                            <GradientStop Color="#780C1725" Offset="0"/>
+                            <GradientStop Color="#B80C1725" Offset="0.55"/>
                             <GradientStop Color="#F208111E" Offset="1"/>
                         </LinearGradientBrush>
                     </Border.Background>
@@ -2701,18 +2701,18 @@
                                    Margin="0,6,0,0"
                                    FontSize="15"
                                    TextTrimming="CharacterEllipsis"
-                                   Foreground="{DynamicResource AppSecondaryTextBrush}"/>
+                                   Foreground="{DynamicResource AppPrimaryTextBrush}"/>
                         <TextBlock Text="{Binding Text, ElementName=NowPlayingAlbumBlock}"
                                    Margin="0,3,0,0"
                                    FontSize="13"
                                    TextTrimming="CharacterEllipsis"
-                                   Foreground="{DynamicResource AppMutedTextBrush}"/>
+                                   Foreground="{DynamicResource AppSecondaryTextBrush}"/>
                         <StackPanel Margin="0,20,0,0">
                             <TextBlock Text="{DynamicResource L_OutputQuality}"
                                        FontSize="10"
                                        FontWeight="SemiBold"
                                        LetterSpacing="1.2"
-                                       Foreground="{DynamicResource AppMutedTextBrush}"/>
+                                       Foreground="{DynamicResource AppSecondaryTextBrush}"/>
                             <TextBlock x:Name="LyricsFormatTextBlock"
                                        Text="{Binding Text, ElementName=FileInfoTextBlock}"
                                        Margin="0,4,0,0"
