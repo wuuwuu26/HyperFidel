@@ -3,7 +3,8 @@
 > This is the complete feature and technical reference for HyperFidel, moved out
 > of [`README.md`](../README.md) to keep the introduction concise. The product
 > introduction, downloads, and quick start live in the README; end-user
-> documentation lives in the [GitHub Wiki](https://github.com/wuuwuu26/HyperFidel/wiki).
+> documentation lives in the
+> [GitHub Wiki](https://github.com/wuuwuu26/HyperFidel/wiki).
 
 <!-- markdownlint-disable MD033 MD041 -->
 <p align="center">
@@ -15,18 +16,19 @@
 An Avalonia desktop music library for Windows, Linux, and macOS, plus a
 cross-platform music server for local Hi-Fi libraries.
 
-**Official website:** [github.com/wuuwuu26/HyperFidel](https://github.com/wuuwuu26/HyperFidel/) · **Documentation:**
-[GitHub Wiki](https://github.com/wuuwuu26/HyperFidel/wiki) · **Downloads:**
+**Official website:**
+[github.com/wuuwuu26/HyperFidel](https://github.com/wuuwuu26/HyperFidel/) ·
+**Documentation:** [GitHub Wiki](https://github.com/wuuwuu26/HyperFidel/wiki) ·
+**Downloads:**
 [Latest release](https://github.com/wuuwuu26/HyperFidel/releases/latest)
 
 cwASIO/Steinberg ASIO/WASAPI · DSD/DSF/DFF · Gapless Playback · ReplayGain ·
 Parametric EQ Plex · Radio · Podcasts · AI Chat · MCP Server · Network Streaming
 
-
 ## Why HyperFidel?
 
-HyperFidel is for people who still own and manage a local music library and want a
-modern Windows, Linux, or macOS player with serious audio output support — and
+HyperFidel is for people who still own and manage a local music library and want
+a modern Windows, Linux, or macOS player with serious audio output support — and
 the ability to reach that library from any device on the local network.
 
 - Bit-perfect/native DSD playback through direct ALSA on Linux without a native
@@ -42,8 +44,8 @@ the ability to reach that library from any device on the local network.
   track at once, plus a genre field that stores a library-only override for the
   selected local or HyperFidel Server tracks (media files are never modified)
 - Local library, playlists, smart playlists and full-text search
-- Empty-library guidance opens Directories, HyperFidel servers or Output device in
-  Settings, with localized, wrapped and keyboard-focusable setup actions. Tab
+- Empty-library guidance opens Directories, HyperFidel servers or Output device
+  in Settings, with localized, wrapped and keyboard-focusable setup actions. Tab
   and Shift+Tab reach each sidebar setup action; Enter activates it. Keyboard
   focus highlights setup and output-profile actions in both themes. Setup hints
   use readable secondary text and avoid duplicate focus outlines.
@@ -108,17 +110,17 @@ the ability to reach that library from any device on the local network.
   be cancelled from the review dialog. Manual image searches from artist
   information use an editable query and the same Fanart.tv-first, Wikimedia-
   fallback order. The batch displays progress and an estimated remaining time
-- Unified local and HyperFidel Server artist browsing: matching artists appear once
-  in Artists and search, and every artist link opens one combined album view
-  across those libraries regardless of which source the clicked item came from.
-  Renaming a unified artist applies the new name to its matching local identity
-  and to its matching artists on every reachable configured HyperFidel Server;
-  local merge-priority choices are applied to equivalent server collisions.
-  Cached biographies and images are shared across matching identities, and new
-  profile downloads or manual image selections are synchronized to each source.
-  Opening a unified artist or album also fills missing artwork in either the
-  local library or matching reachable HyperFidel Servers from an existing
-  counterpart.
+- Unified local and HyperFidel Server artist browsing: matching artists appear
+  once in Artists and search, and every artist link opens one combined album
+  view across those libraries regardless of which source the clicked item came
+  from. Renaming a unified artist applies the new name to its matching local
+  identity and to its matching artists on every reachable configured HyperFidel
+  Server; local merge-priority choices are applied to equivalent server
+  collisions. Cached biographies and images are shared across matching
+  identities, and new profile downloads or manual image selections are
+  synchronized to each source. Opening a unified artist or album also fills
+  missing artwork in either the local library or matching reachable HyperFidel
+  Servers from an existing counterpart.
 - AI control via local LLMs, LM Studio/Ollama/OpenAI-compatible endpoints
 - MCP server for external AI assistants
 - **HyperFidel Server** — headless cross-platform music server (Linux, macOS,
@@ -129,7 +131,8 @@ the ability to reach that library from any device on the local network.
 
 ## Product website
 
-The official website is available at [github.com/wuuwuu26/HyperFidel](https://github.com/wuuwuu26/HyperFidel/). Its
+The official website is available at
+[github.com/wuuwuu26/HyperFidel](https://github.com/wuuwuu26/HyperFidel/). Its
 self-contained responsive source lives in [`html/`](../html/). It defaults to
 English, can switch to German, French, Spanish, Russian, Simplified Chinese or
 Hindi, and includes current application screenshots, feature and installation
@@ -166,11 +169,11 @@ channel. Resuming after a receiver-side pause rebuilds the stream at its current
 position for Sonos compatibility. Receiver-originated timeline seeking is not
 currently supported; it requires a separate DACP control endpoint rather than
 the reverse event channel used by those buttons. If the bridge is unavailable,
-HyperFidel falls back to a compatible `raop_play` executable beside HyperFidel or on
-`PATH`. The helper is deliberately not bundled because available RAOP
-implementations use licenses independent of HyperFidel's Apache-2.0 distribution.
-Gapless transitions and HyperFidel's parametric equalizer are not yet supported for
-either network path.
+HyperFidel falls back to a compatible `raop_play` executable beside HyperFidel
+or on `PATH`. The helper is deliberately not bundled because available RAOP
+implementations use licenses independent of HyperFidel's Apache-2.0
+distribution. Gapless transitions and HyperFidel's parametric equalizer are not
+yet supported for either network path.
 
 > **Experimental:** Native AirPlay 2 support is an interoperability
 > implementation based on observed protocol behavior rather than a public Apple
@@ -189,22 +192,22 @@ commit; its Qt sender is not linked. The native bridge fetches Apple's official
 Apache-2.0 ALAC encoder separately.
 
 Development of that component has started in
-[`Native/AirPlay2Bridge`](../Native/AirPlay2Bridge/README.md). It is deliberately a
-standalone CMake project with a versioned C ABI and no dependency on Avalonia,
-HyperFidel, or Qt, so it can later be published and consumed independently. The
-current milestone provides portable sockets, fail-closed transient pairing,
-authenticated encrypted control, unicast gPTP timing, timing-peer registration,
-session/audio-stream SETUP, official Apple ALAC support, partial-PCM buffering,
-and encrypted realtime type-96 media over receiver-selected UDP ports. Its PTP
-clock behavior follows a complete working iPhone-to-Sonos capture; 352-frame
-ALAC packets use a PTP/RTP synchronization anchor and bounded retransmission.
-Captured type-103 TCP framing remains isolated for later AAC use. Initial
-receiver volume, RTP-anchored DMAP metadata, encrypted teardown, and
-PTP/buffered-packet diagnostics are included. These paths are backed by native
-tests. Session negotiation, encrypted media, PTP timing, retransmission,
-teardown, and clean audible playback are verified against a Sonos stereo-pair
-receiver. The Windows build copies the bridge beside HyperFidel and loads it
-through its stable C ABI.
+[`Native/AirPlay2Bridge`](../Native/AirPlay2Bridge/README.md). It is
+deliberately a standalone CMake project with a versioned C ABI and no dependency
+on Avalonia, HyperFidel, or Qt, so it can later be published and consumed
+independently. The current milestone provides portable sockets, fail-closed
+transient pairing, authenticated encrypted control, unicast gPTP timing,
+timing-peer registration, session/audio-stream SETUP, official Apple ALAC
+support, partial-PCM buffering, and encrypted realtime type-96 media over
+receiver-selected UDP ports. Its PTP clock behavior follows a complete working
+iPhone-to-Sonos capture; 352-frame ALAC packets use a PTP/RTP synchronization
+anchor and bounded retransmission. Captured type-103 TCP framing remains
+isolated for later AAC use. Initial receiver volume, RTP-anchored DMAP metadata,
+encrypted teardown, and PTP/buffered-packet diagnostics are included. These
+paths are backed by native tests. Session negotiation, encrypted media, PTP
+timing, retransmission, teardown, and clean audible playback are verified
+against a Sonos stereo-pair receiver. The Windows build copies the bridge beside
+HyperFidel and loads it through its stable C ABI.
 
 Settings > Playback offers mutually exclusive DSD routing preferences for lossy
 DSD-to-PCM conversion and bit-perfect DSD over PCM (DoP). DoP requires a
@@ -212,9 +215,10 @@ DoP-capable DAC and an exact-rate output path; PCM volume, ReplayGain, boost,
 and equalizer processing do not apply to the encapsulated DSD payload. The Linux
 path supports local and HyperFidel-Server-streamed stereo DSF and uncompressed
 stereo DFF/DSDIFF through direct ALSA. When ALSA exposes the native `DSD_U32_BE`
-hardware format, HyperFidel sends bit-perfect DSD directly to the DAC; otherwise it
-uses DoP as a fallback (for example a 176.4-kHz carrier for DSD64). Neither
-Linux DSD path requires cwASIO, the Steinberg SDK, or an HyperFidel native bridge.
+hardware format, HyperFidel sends bit-perfect DSD directly to the DAC; otherwise
+it uses DoP as a fallback (for example a 176.4-kHz carrier for DSD64). Neither
+Linux DSD path requires cwASIO, the Steinberg SDK, or an HyperFidel native
+bridge.
 
 API keys and access tokens for Last.fm, Fanart.tv, AI Chat, HyperFidel Server,
 Plex, and streaming providers are kept out of `settings.json`. HyperFidel stores
@@ -274,9 +278,9 @@ dotnet publish HyperFidel/HyperFidel.csproj --configuration Release \
 Version tags publish self-contained desktop releases for `linux-x64` and
 `linux-arm64`. Each architecture receives a portable `.tar.gz`, a DEB package,
 and an RPM package; Arch Linux additionally receives an `x86_64 .pkg.tar.zst`.
-Installed packages place HyperFidel under `/usr/lib/hyperfidel`, add the `hyperfidel`
-command, and register a desktop launcher. All Linux player artifacts are covered
-by the signed release manifest.
+Installed packages place HyperFidel under `/usr/lib/hyperfidel`, add the
+`hyperfidel` command, and register a desktop launcher. All Linux player
+artifacts are covered by the signed release manifest.
 
 Build and publish the macOS desktop for either supported architecture:
 
@@ -288,8 +292,8 @@ dotnet publish HyperFidel/HyperFidel.csproj --configuration Release \
 ```
 
 Use `osx-x64` instead on an Intel Mac. Tagged releases package both runtime
-identifiers as self-contained installable PKGs, portable `HyperFidel.app` ZIPs, and
-tar archives. HyperFidel detects FFmpeg and FFprobe in the normal Homebrew,
+identifiers as self-contained installable PKGs, portable `HyperFidel.app` ZIPs,
+and tar archives. HyperFidel detects FFmpeg and FFprobe in the normal Homebrew,
 MacPorts, pkgsrc, Fink, and per-user binary locations even when it is launched
 from Finder. If neither tool is installed, it downloads architecture-matching
 builds into the HyperFidel per-user cache. OpenAL is provided by macOS.
@@ -342,7 +346,7 @@ saved AI Chat configuration.
 | Favorites, ratings, and discovery | `set_current_favorite`, `set_tracks_favorite`, `set_tracks_rating`, `control_infinite_mix`                     |
 | Audio configuration               | `list_output_profiles`, `select_output_profile`, `list_equalizer_profiles`, `configure_equalizer`              |
 | Lyrics                            | `get_current_lyrics`                                                                                           |
-| HyperFidel Server                    | `list_hyperfidel_servers`, `scan_hyperfidel_server`                                                                  |
+| HyperFidel Server                 | `list_hyperfidel_servers`, `scan_hyperfidel_server`                                                            |
 | Playlists                         | `list_playlists`, `get_playlist_tracks`, `create_playlist`, `create_smart_playlist`, `create_similar_playlist` |
 | History                           | `get_play_history`, `get_year_in_review`                                                                       |
 | Web                               | `search_web`, `fetch_page`, `fetch_page_as_markdown`                                                           |
@@ -352,19 +356,19 @@ saved AI Chat configuration.
 years, inclusive ISO-8601 `addedFrom`/`addedTo` library dates, and relevance,
 title, release-year, or library-addition ordering. This supports requests such
 as “show newly added tracks”, “albums added since 2026-08-01”, and “albums from
-1998”. The year is the release year stored in the media metadata; HyperFidel does
-not currently store a separate composition year. Filtered remote queries need an
-HyperFidel Server version that provides the authenticated structured-search
-endpoint.
+1998”. The year is the release year stored in the media metadata; HyperFidel
+does not currently store a separate composition year. Filtered remote queries
+need an HyperFidel Server version that provides the authenticated
+structured-search endpoint.
 
 The model picks the right queue tool automatically: `replace_queue` clears the
 old list and starts playing immediately when the user asks for new content;
 `queue_append` adds to the existing queue when the user wants to add more;
 `clear_queue` empties the queue without interrupting the current track. Library
 search includes configured HyperFidel Server libraries as opaque
-`hyperfidel://serverId/track/trackId` references. Playback and queue tools resolve
-those references inside the app, so API keys and authenticated stream URLs are
-not exposed to the model.
+`hyperfidel://serverId/track/trackId` references. Playback and queue tools
+resolve those references inside the app, so API keys and authenticated stream
+URLs are not exposed to the model.
 
 ### Mobile web remote
 
@@ -374,12 +378,12 @@ and uses a dedicated generated bearer token; MCP permissions and its token are
 not reused. Open `http://<address-of-the-hyperfidel-computer>:49201/remote` on a
 phone, enter the remote token, and keep the page open for reconnecting live
 player updates. The bare address
-`http://<address-of-the-hyperfidel-computer>:49201` redirects to that page as well.
-Missing or rejected tokens are reported directly on the sign-in card. Tokens are
-held only in the open page's memory, not in browser storage; reloading or
-opening the plain URL requires entering the token again. The desktop stores this
-token in its encrypted credential container and migrates tokens from older
-plaintext settings automatically.
+`http://<address-of-the-hyperfidel-computer>:49201` redirects to that page as
+well. Missing or rejected tokens are reported directly on the sign-in card.
+Tokens are held only in the open page's memory, not in browser storage;
+reloading or opening the plain URL requires entering the token again. The
+desktop stores this token in its encrypted credential container and migrates
+tokens from older plaintext settings automatically.
 
 Settings lists the computer's active IPv4 addresses. Choose the address
 reachable from your phone and **save the settings first**, then scan the locally
@@ -398,8 +402,8 @@ without disclosing file paths or authenticated stream URLs. Previous,
 play/pause, next, stop, seek, volume, and direct queue-entry controls are
 available. Current artwork is transferred as a bounded thumbnail and retained
 through private browser cache headers. The search field queries tracks in the
-local library and every configured HyperFidel Server concurrently. Results can be
-played immediately, inserted next, or appended; the browser receives only an
+local library and every configured HyperFidel Server concurrently. Results can
+be played immediately, inserted next, or appended; the browser receives only an
 opaque identity and display metadata, never a physical path, server address, or
 API key. LAN access is disabled by default. The current track can be marked as a
 favourite, configured output profiles can be selected, and queue entries can be
@@ -625,12 +629,12 @@ archive so no extra state is stored, and the section holds no credentials. Audio
 files are never included.
 
 `AllowRemoteUpdates` is disabled by default. When enabled on a packaged Linux
-server, an authenticated HyperFidel desktop client can download the matching signed
-DEB/RPM release, relay it to a server without internet access, and request its
-installation. The server verifies the signed manifest and package hash again;
-the unprivileged server process only stages the files. A narrowly scoped root
-systemd updater performs the package-manager operation and restarts the service.
-Automated DEB upgrades retain the existing administrator-edited
+server, an authenticated HyperFidel desktop client can download the matching
+signed DEB/RPM release, relay it to a server without internet access, and
+request its installation. The server verifies the signed manifest and package
+hash again; the unprivileged server process only stages the files. A narrowly
+scoped root systemd updater performs the package-manager operation and restarts
+the service. Automated DEB upgrades retain the existing administrator-edited
 `/etc/hyperfidel-server/appsettings.json` without prompting. Release builds
 normalize and validate the packaged Bash maintainer scripts so DEB installation
 cannot fail because of Windows CRLF shebang line endings. Portable, development,
@@ -663,16 +667,16 @@ Audio files and API keys are never included. Restore validates the ZIP before
 replacing data, rebuilds the search index, and leaves the original library in
 place if installation fails. The shared Folder structure view is also available
 with server-only configurations; a local library directory is not required to
-browse folders reported by an HyperFidel Server. The Windows client probes server
-compatibility in Settings, reports missing newer endpoints explicitly, shows the
-last successful connection time when a server is unreachable, and can clear
-cached remote artwork, track lists, and folder trees per server or globally.
-Each HyperFidel Server connection stores its own streaming quality: **Original**,
-or a lossy transcode at a chosen bitrate (`Opus` or `AAC`, 64–320 kbps). Lossy
-requests are validated server-side and rejected with HTTP 400 when the format or
-bitrate is unsupported, so the setting is safe to leave on a server that cannot
-transcode. Seeking uses the server-side seek parameter and works for both
-original and transcoded streams.
+browse folders reported by an HyperFidel Server. The Windows client probes
+server compatibility in Settings, reports missing newer endpoints explicitly,
+shows the last successful connection time when a server is unreachable, and can
+clear cached remote artwork, track lists, and folder trees per server or
+globally. Each HyperFidel Server connection stores its own streaming quality:
+**Original**, or a lossy transcode at a chosen bitrate (`Opus` or `AAC`, 64–320
+kbps). Lossy requests are validated server-side and rejected with HTTP 400 when
+the format or bitrate is unsupported, so the setting is safe to leave on a
+server that cannot transcode. Seeking uses the server-side seek parameter and
+works for both original and transcoded streams.
 
 ### Running the server
 
@@ -729,16 +733,16 @@ byte-range streaming without FFmpeg.
   when no output has been configured yet.
 - A lock button beside the transport Equalizer and Output quick-pickers can
   close the active exclusive player and release its audio device for another
-  application. HyperFidel preserves the source and playback position; selecting the
-  open lock reacquires the device and resumes playback without restarting the
-  application. Explicit release waits for both the active player and any earlier
-  player cleanup still running after a track transition's wait limit. It also
-  cancels and drains pending playback preparation, including players returned
-  late by a factory and outstanding system, slider or remote seeks. Normal
-  window close keeps the UI dispatcher alive until pending preparation and
-  output cleanup finish; Update installation and library import await the same
-  drain before application shutdown. Transport stop registers cleanup in the
-  background.
+  application. HyperFidel preserves the source and playback position; selecting
+  the open lock reacquires the device and resumes playback without restarting
+  the application. Explicit release waits for both the active player and any
+  earlier player cleanup still running after a track transition's wait limit. It
+  also cancels and drains pending playback preparation, including players
+  returned late by a factory and outstanding system, slider or remote seeks.
+  Normal window close keeps the UI dispatcher alive until pending preparation
+  and output cleanup finish; Update installation and library import await the
+  same drain before application shutdown. Transport stop registers cleanup in
+  the background.
 - Output switching and output-lock reacquisition restore the saved position and
   paused state when preparation finishes, without waiting for the track to end.
   Superseded output selections and fade ramps cannot modify newer playback.
@@ -767,19 +771,19 @@ byte-range streaming without FFmpeg.
   duration in transport metadata, play history, and **Up next**. Authenticated
   `?key=` stream URLs are not shown as titles and are not persisted in the
   playback queue.
-- Configured HyperFidel Server libraries are included in the same Artists, Albums,
-  Tracks, and search-result infrastructure as the local library. Server rows
-  reuse the local table/artwork masks and show an optional `OS` source badge
-  with the server name as tooltip. To avoid Avalonia DataGrid stalls, mixed
-  local/server rows are loaded into the combined row set before the first table
-  bind instead of replacing an already-visible table while the user scrolls.
-  Remote artwork is loaded lazily from authenticated server artwork endpoints
-  and cached in the Windows client's local data directory.
+- Configured HyperFidel Server libraries are included in the same Artists,
+  Albums, Tracks, and search-result infrastructure as the local library. Server
+  rows reuse the local table/artwork masks and show an optional `OS` source
+  badge with the server name as tooltip. To avoid Avalonia DataGrid stalls,
+  mixed local/server rows are loaded into the combined row set before the first
+  table bind instead of replacing an already-visible table while the user
+  scrolls. Remote artwork is loaded lazily from authenticated server artwork
+  endpoints and cached in the Windows client's local data directory.
 - The Tracks filter includes a **Source** section with Local and every
   configured HyperFidel Server. Saved smart playlists can store the same source
   restriction through stable source keys (`local`, `server:<id>`).
-- Remote HyperFidel Server artist-info pages support renaming/merging artists and
-  assigning Wikimedia artist images. The Windows client performs the image
+- Remote HyperFidel Server artist-info pages support renaming/merging artists
+  and assigning Wikimedia artist images. The Windows client performs the image
   search and uploads the selected image to the server. For a unified artist,
   biographies and images are synchronized with the matching local and other
   reachable HyperFidel Server identities while manual images remain protected.
@@ -795,39 +799,41 @@ byte-range streaming without FFmpeg.
   album's source-specific artist identity, initially scopes the track list to
   the selected artist, and offers the checkbox to show all album tracks.
 - Album views, Dashboard recommendations, and Recently Added displays combine
-  local and HyperFidel Server records with the same artist and album title into one
-  source-aware logical album (`Local+OS` when both contribute). When matching tags
-  occur in several physical folders (for example an original release, a sampler,
-  and a hi-res collection), the detail view retains every track and presents
-  each folder as a separate edition group; similarly named tracks are never
-  silently deduplicated. Untitled or explicitly unknown albums are omitted from
-  album-card/catalog surfaces because they cannot be identified usefully; their
-  tracks remain available through Tracks, folders, playlists, and track search.
-  Album database records without any remaining indexed tracks are also omitted
-  from local and HyperFidel Server catalogs, detail views, recent lists, and
-  aggregate counts. Artwork cards show the complete album title in a tooltip
-  when the visible card label is shortened to fit.
+  local and HyperFidel Server records with the same artist and album title into
+  one source-aware logical album (`Local+OS` when both contribute). When
+  matching tags occur in several physical folders (for example an original
+  release, a sampler, and a hi-res collection), the detail view retains every
+  track and presents each folder as a separate edition group; similarly named
+  tracks are never silently deduplicated. Untitled or explicitly unknown albums
+  are omitted from album-card/catalog surfaces because they cannot be identified
+  usefully; their tracks remain available through Tracks, folders, playlists,
+  and track search. Album database records without any remaining indexed tracks
+  are also omitted from local and HyperFidel Server catalogs, detail views,
+  recent lists, and aggregate counts. Artwork cards show the complete album
+  title in a tooltip when the visible card label is shortened to fit.
 - File and directory context menus in an HyperFidel Server Folder structure view
   can append tracks to an existing mixed playlist or create a new shared local
   playlist. Folder descendants are stored as stable `hyperfidel://` references;
   authenticated playback URLs are never written as playlist entries.
 - Playlists live under the Library sidebar and can contain mixed local and
-  HyperFidel Server tracks. Server tracks are stored in local playlists as stable
-  `hyperfidel://` references and resolved to authenticated stream URLs only when
-  they are opened or queued, so `?key=` stream URLs are not persisted. Playlist
-  tables show the favorite heart first and the source column next to it. Regular
-  mixed playlists batch local metadata and remote ID lookups, preserve order and
-  duplicate entries, and cancel abandoned loads. Unavailable entries stay
-  visible as non-playable placeholders that can be removed. Failed sources offer
-  **Try again**, retaining usable rows and the selected entry/position. Smart
-  playlists resolve against the combined local and configured HyperFidel Server
-  track set. Server catalogs are loaded across all pages; outdated incomplete
-  track caches are rebuilt automatically without changing favorites.
-- Remote HyperFidel Server artists, albums, and tracks can be marked as favorites;
-  those favorite flags are stored only in the Windows client's settings.
-- Remote HyperFidel Server album covers and artist images can be searched from the
-  Windows client; the client uploads the selected image bytes to the server, and
-  the server stores them in its own artwork cache.
+  HyperFidel Server tracks. Server tracks are stored in local playlists as
+  stable `hyperfidel://` references and resolved to authenticated stream URLs
+  only when they are opened or queued, so `?key=` stream URLs are not persisted.
+  Playlist tables show the favorite heart first and the source column next to
+  it. Regular mixed playlists batch local metadata and remote ID lookups,
+  preserve order and duplicate entries, and cancel abandoned loads. Unavailable
+  entries stay visible as non-playable placeholders that can be removed. Failed
+  sources offer **Try again**, retaining usable rows and the selected
+  entry/position. Smart playlists resolve against the combined local and
+  configured HyperFidel Server track set. Server catalogs are loaded across all
+  pages; outdated incomplete track caches are rebuilt automatically without
+  changing favorites.
+- Remote HyperFidel Server artists, albums, and tracks can be marked as
+  favorites; those favorite flags are stored only in the Windows client's
+  settings.
+- Remote HyperFidel Server album covers and artist images can be searched from
+  the Windows client; the client uploads the selected image bytes to the server,
+  and the server stores them in its own artwork cache.
 - Album cover searches display small previews as they arrive (up to three
   concurrent downloads). Only the selected original is downloaded for saving;
   failed downloads can be retried without losing the displayed previews.
@@ -850,8 +856,8 @@ byte-range streaming without FFmpeg.
 - Windows System Media Transport Controls integration with global media keys,
   play/pause/previous/next/stop and seek requests, system-overlay and
   lock-screen metadata, album art, playback state, and timeline synchronization
-- Linux MPRIS 2 media player integration (`org.mpris.MediaPlayer2.hyperfidel`) for
-  desktop media keys, panels, and applets, with the same transport commands,
+- Linux MPRIS 2 media player integration (`org.mpris.MediaPlayer2.hyperfidel`)
+  for desktop media keys, panels, and applets, with the same transport commands,
   metadata, position, playback status, and volume; credential-bearing remote
   artwork URLs are never published to the session bus
 - Optional ReplayGain volume adjustment for PCM playback, using track or album
@@ -919,8 +925,8 @@ byte-range streaming without FFmpeg.
   fade/collapse, sidebar and Settings selection colours cross-fade, the content
   header and incoming view surface fade and lift briefly, Dashboard and library
   view changes fade in, artwork cards expose a lightweight hover overlay, and
-  longer content loads use a compact skeleton/progress state instead of a
-  static blank/loading view.
+  longer content loads use a compact skeleton/progress state instead of a static
+  blank/loading view.
 - Linked artist and album names for direct navigation to artist albums and album
   tracks
 - Session-wide Back navigation across sidebar views, search results, dashboard
@@ -964,41 +970,42 @@ byte-range streaming without FFmpeg.
   repetitive results. Remote vectors are retrieved in bounded authenticated
   pages and are assigned the configured server's stable identity without
   embedding its URL or API key. A track's context menu exposes **Play more like
-  this** for local and HyperFidel Server library tracks. HyperFidel loads and ranks
-  the compact vectors away from the UI thread, creates a diverse cross-library
-  queue, and begins with the selected track. Its transient ranked profile then
-  uses the existing Infinite Mix threshold refill, so playback continues beyond
-  the initial recommendation batch. Starting another mix or stopping Infinite
-  Mix discards that profile. Servers that have not yet added the endpoint are
-  skipped. The adjacent **Mood mix** submenu offers calm, balanced, and
-  energetic quick starts. These use explicit mood tags when available and fall
-  back to tempo plus preference/familiarity signals; they also start with the
-  selected track and continue through Infinite Mix. A **Play activity mix**
-  submenu next to it offers the curated **Focus**, **Workout**, and **Wind
-  down** presets, which rank tracks against cached acoustic descriptors (energy,
-  brightness, dynamics) and tempo and continue through the same Infinite Mix
-  queue. Repeated similarity and mood actions reuse a five-minute memory-only
-  vector cache. Catalog, favourite, rating, and server-configuration
-  invalidations clear it; no vectors or provider credentials are written to
-  disk. Similarity use also warms optional acoustic descriptors progressively.
-  Each provider analyzes only its own physical files and stores normalized
-  energy, brightness/transient activity, and dynamics in its SQLite library. A
-  cold similarity load schedules at most four tracks per provider; analysis is
-  sequential, limited to 90 seconds of 8-kHz mono audio, runs FFmpeg with one
-  thread at reduced priority, and never delays playback or the current action.
-  Failed sources are retried no sooner than seven days later.
+  this** for local and HyperFidel Server library tracks. HyperFidel loads and
+  ranks the compact vectors away from the UI thread, creates a diverse
+  cross-library queue, and begins with the selected track. Its transient ranked
+  profile then uses the existing Infinite Mix threshold refill, so playback
+  continues beyond the initial recommendation batch. Starting another mix or
+  stopping Infinite Mix discards that profile. Servers that have not yet added
+  the endpoint are skipped. The adjacent **Mood mix** submenu offers calm,
+  balanced, and energetic quick starts. These use explicit mood tags when
+  available and fall back to tempo plus preference/familiarity signals; they
+  also start with the selected track and continue through Infinite Mix. A **Play
+  activity mix** submenu next to it offers the curated **Focus**, **Workout**,
+  and **Wind down** presets, which rank tracks against cached acoustic
+  descriptors (energy, brightness, dynamics) and tempo and continue through the
+  same Infinite Mix queue. Repeated similarity and mood actions reuse a
+  five-minute memory-only vector cache. Catalog, favourite, rating, and
+  server-configuration invalidations clear it; no vectors or provider
+  credentials are written to disk. Similarity use also warms optional acoustic
+  descriptors progressively. Each provider analyzes only its own physical files
+  and stores normalized energy, brightness/transient activity, and dynamics in
+  its SQLite library. A cold similarity load schedules at most four tracks per
+  provider; analysis is sequential, limited to 90 seconds of 8-kHz mono audio,
+  runs FFmpeg with one thread at reduced priority, and never delays playback or
+  the current action. Failed sources are retried no sooner than seven days
+  later.
 - Live A-Z/# quick navigation beside alphabetically sorted artist, album, and
   track lists
 - Artist and album views with table and virtualized artwork modes, including
   Favorites-only filtering in both modes
 - Interactive count-scaled genre cloud with hierarchical drill-down and
   listening-history-based track suggestions, aggregated across the local library
-  and every configured HyperFidel Server; recommendations can be viewed as playable
-  tracks or as album artwork cards. Its curated graph supports genres with
-  multiple parents, while unknown tags remain discoverable by their real names
-  under **More genres**. Opening a suggested album uses the full album detail
-  view; Back returns to the previous cloud level and mode. Cloud counts and
-  label sizes represent tracks in Tracks mode and distinct albums in Albums
+  and every configured HyperFidel Server; recommendations can be viewed as
+  playable tracks or as album artwork cards. Its curated graph supports genres
+  with multiple parents, while unknown tags remain discoverable by their real
+  names under **More genres**. Opening a suggested album uses the full album
+  detail view; Back returns to the previous cloud level and mode. Cloud counts
+  and label sizes represent tracks in Tracks mode and distinct albums in Albums
   mode.
 - Infinite Mix builds a continuously replenished Up Next queue from recent
   listening habits, favorites, the local library, and all reachable HyperFidel
@@ -1078,11 +1085,11 @@ byte-range streaming without FFmpeg.
 - Smart playlists are created directly from active track filters and can be
   refined later through their sidebar context menu. The editor previews the live
   match count while criteria are changed, including unified local/server counts
-  and server-side counts when the connected HyperFidel Server supports them, and it
-  shows every stored criterion — including the reference track of a similarity
-  smart playlist, whose minimum similarity score stays editable. The reference
-  can be replaced with **Choose reference track**, which searches the local
-  library and every configured HyperFidel Server, or removed entirely.
+  and server-side counts when the connected HyperFidel Server supports them, and
+  it shows every stored criterion — including the reference track of a
+  similarity smart playlist, whose minimum similarity score stays editable. The
+  reference can be replaced with **Choose reference track**, which searches the
+  local library and every configured HyperFidel Server, or removed entirely.
 - UTF-8 M3U8 import and export for regular playlists, including relative local
   paths, retained missing-file entries, and HTTP/HTTPS streams; credentialed
   Plex URLs are excluded
@@ -1193,7 +1200,11 @@ byte-range streaming without FFmpeg.
   stations, pinned podcasts, history, artwork, and configured library
   directories
 - Modern light and dark themes with neutral surfaces, a shared accent resource,
-  cover-derived transport accents, and refined sidebar/table/transport styling
+  cover-derived transport accents, and refined sidebar/table/transport styling.
+  The dark theme layers a lit warm backdrop, translucent floating sidebar and
+  content frames with rounded corners and soft shadows, raised cards, and a
+  docked capsule transport; the light theme keeps the same geometry with opaque
+  cream panels, and immersive lyrics removes the frame chrome temporarily
 - Shared vector icons for compact symbol buttons, clearer empty states for
   missing local libraries, servers, radios, and podcasts, plus a mini context
   menu on the now-playing cover for opening the album/artist, searching cover
@@ -1334,27 +1345,27 @@ loading.
 
 The current level uses available images from its recommended local and remote
 artists as a muted grayscale tile background. Images are proportionally fitted
-inside their tiles so portraits and landscape artwork remain complete. HyperFidel
-caches only the rendered mosaic for 24 hours; authenticated server artwork URLs
-are never stored in that Genre Cloud cache. The generated backgrounds can be
-cleared independently under **Settings > Appearance** without removing
-downloaded artist images or other artwork. In the same section, the background
-can be disabled entirely or switched between album covers and artist images. If
-only a few matching images are available, HyperFidel centers that set instead of
-repeating it across the complete surface. The number of requested tiles follows
-the current cloud width (up to 32), while a perceptual image fingerprint removes
-duplicate pictures even when local and server copies use different files or
-encodings. Sparse sets automatically use larger tiles: one row receives the
-complete background height and divides the available width only among its actual
-images, without cropping or distortion. The same Appearance block stores a
-0–100% image-visibility slider, defaults it to 50%, and provides the independent
-background-cache clear action.
+inside their tiles so portraits and landscape artwork remain complete.
+HyperFidel caches only the rendered mosaic for 24 hours; authenticated server
+artwork URLs are never stored in that Genre Cloud cache. The generated
+backgrounds can be cleared independently under **Settings > Appearance** without
+removing downloaded artist images or other artwork. In the same section, the
+background can be disabled entirely or switched between album covers and artist
+images. If only a few matching images are available, HyperFidel centers that set
+instead of repeating it across the complete surface. The number of requested
+tiles follows the current cloud width (up to 32), while a perceptual image
+fingerprint removes duplicate pictures even when local and server copies use
+different files or encodings. Sparse sets automatically use larger tiles: one
+row receives the complete background height and divides the available width only
+among its actual images, without cropping or distortion. The same Appearance
+block stores a 0–100% image-visibility slider, defaults it to 50%, and provides
+the independent background-cache clear action.
 
 **Infinite Mix** can be started from the Dashboard, **Up next**, or the current
 Genre Cloud level. Before starting, its compact profile editor selects a calm,
 balanced, or energetic mood; familiar-to-adventurous discovery level; 3, 7, 30,
-or 90-day history period; local and individual HyperFidel Server sources; favorite
-and rarely-played weighting; and optional included or excluded genres.
+or 90-day history period; local and individual HyperFidel Server sources;
+favorite and rarely-played weighting; and optional included or excluded genres.
 **Focus**, **Workout**, and **Wind down** presets pre-fill those fields as a
 starting point and can be adjusted afterwards. Initial creation shows a blocking
 progress overlay so the start action cannot be mistaken for an unresponsive
@@ -1400,14 +1411,14 @@ within the referenced source file; no temporary split files are created. When
 WASAPI is selected, DSD audio in DSF or DFF containers is converted to PCM in
 real time without creating a temporary file. When cwASIO or the optional
 Steinberg ASIO backend is selected, DSF and uncompressed stereo DFF can be sent
-as native DSD when the driver reports compatible DSD support; otherwise HyperFidel
-can fall back to the same FFmpeg-backed DSD-to-PCM path. On Linux, DSF and
-uncompressed stereo DFF are sent directly through ALSA as native `DSD_U32_BE`,
-with DoP as the fallback when the DAC supports it; no ASIO bridge is involved.
-PCM and converted DSD are output at the highest supported endpoint sample rate
-that does not exceed the source rate; if the endpoint exposes only higher rates,
-its lowest supported rate is used. Unsupported sample rates and bit depths are
-converted by `ffmpeg`.
+as native DSD when the driver reports compatible DSD support; otherwise
+HyperFidel can fall back to the same FFmpeg-backed DSD-to-PCM path. On Linux,
+DSF and uncompressed stereo DFF are sent directly through ALSA as native
+`DSD_U32_BE`, with DoP as the fallback when the DAC supports it; no ASIO bridge
+is involved. PCM and converted DSD are output at the highest supported endpoint
+sample rate that does not exceed the source rate; if the endpoint exposes only
+higher rates, its lowest supported rate is used. Unsupported sample rates and
+bit depths are converted by `ffmpeg`.
 
 ## Requirements
 
@@ -1448,8 +1459,8 @@ the Steinberg ASIO SDK nor a platform-specific HyperFidel bridge is required.
 ### macOS player
 
 - macOS 10.15 or newer on Apple Silicon (`arm64`) or Intel (`x64`)
-- FFmpeg and FFprobe from `PATH`, common package-manager locations, or HyperFidel's
-  automatic per-user download
+- FFmpeg and FFprobe from `PATH`, common package-manager locations, or
+  HyperFidel's automatic per-user download
 - The system OpenAL framework used for PCM output
 - Avalonia OpenGL rendering with a software fallback for Macs whose Metal shader
   compiler exceeds Skia's compilation timeout
@@ -1478,22 +1489,22 @@ Download the latest builds from
 
 ### Windows player
 
-| Package                                  | Description                                       |
-| ---------------------------------------- | ------------------------------------------------- |
-| `HyperFidel-{version}-win-x64-Setup.exe`    | Installer — Start Menu entry and uninstaller      |
+| Package                                     | Description                                          |
+| ------------------------------------------- | ---------------------------------------------------- |
+| `HyperFidel-{version}-win-x64-Setup.exe`    | Installer — Start Menu entry and uninstaller         |
 | `HyperFidel-{version}-win-x64-Portable.zip` | Portable — extract anywhere and run `HyperFidel.exe` |
 
 Both packages are self-contained (.NET 10 bundled, no prerequisites).
 
 ### Linux player
 
-| Package                                                              | Description             |
-| -------------------------------------------------------------------- | ----------------------- |
-| `HyperFidel-{version}-linux-x64.tar.gz`                                 | Portable x86-64 archive |
-| `HyperFidel-{version}-linux-arm64.tar.gz`                               | Portable ARM64 archive  |
+| Package                                                                    | Description             |
+| -------------------------------------------------------------------------- | ----------------------- |
+| `HyperFidel-{version}-linux-x64.tar.gz`                                    | Portable x86-64 archive |
+| `HyperFidel-{version}-linux-arm64.tar.gz`                                  | Portable ARM64 archive  |
 | `hyperfidel_{version}_amd64.deb` / `hyperfidel_{version}_arm64.deb`        | Debian / Ubuntu         |
 | `hyperfidel-{version}-1.x86_64.rpm` / `hyperfidel-{version}-1.aarch64.rpm` | Fedora / Rocky / RHEL   |
-| `hyperfidel-{version}-1-x86_64.pkg.tar.zst`                             | Arch Linux x86-64       |
+| `hyperfidel-{version}-1-x86_64.pkg.tar.zst`                                | Arch Linux x86-64       |
 
 The Linux packages are self-contained with respect to .NET. FFmpeg, ALSA, and
 OpenAL remain system runtime dependencies as described above. Tagged release
@@ -1505,14 +1516,14 @@ distributions. After verifying the selected package digest it requests
 administrator authorization through PolicyKit and installs it with the native
 package manager. CachyOS is treated as Arch Linux and receives the signed
 `.pkg.tar.zst` package; the package file itself is never launched as an
-executable. HyperFidel remains open until the privileged package manager exits and
-closes only after a successful installation. Authentication cancellation or a
-package-manager error leaves the update window open with a failure status.
+executable. HyperFidel remains open until the privileged package manager exits
+and closes only after a successful installation. Authentication cancellation or
+a package-manager error leaves the update window open with a failure status.
 
 ### macOS player
 
-| Package                                    | Description                               |
-| ------------------------------------------ | ----------------------------------------- |
+| Package                                       | Description                               |
+| --------------------------------------------- | ----------------------------------------- |
 | `HyperFidel-{version}-osx-arm64.pkg`          | Installer for Apple Silicon Macs          |
 | `HyperFidel-{version}-osx-x64.pkg`            | Installer for Intel Macs                  |
 | `HyperFidel-{version}-osx-arm64-Portable.zip` | Portable app for Apple Silicon Macs       |
@@ -1528,16 +1539,16 @@ locations or downloaded automatically when absent. The current packages are not
 code-signed or notarized, so macOS Gatekeeper may require explicitly opening the
 app or installer from Finder's context menu.
 
-HyperFidel's startup and About-window update checks support both Mac architectures.
-They select the matching PKG from the signed release manifest, verify its
-SHA-256 digest, and open it in the macOS Installer. Installation still requires
-the normal explicit macOS confirmation; HyperFidel never invokes a privileged
-installation command itself.
+HyperFidel's startup and About-window update checks support both Mac
+architectures. They select the matching PKG from the signed release manifest,
+verify its SHA-256 digest, and open it in the macOS Installer. Installation
+still requires the normal explicit macOS confirmation; HyperFidel never invokes
+a privileged installation command itself.
 
 ### Linux server
 
-| Package                                  | Architecture                           |
-| ---------------------------------------- | -------------------------------------- |
+| Package                                     | Architecture                           |
+| ------------------------------------------- | -------------------------------------- |
 | `hyperfidel-server_{version}_amd64.deb`     | Debian / Ubuntu (x86-64)               |
 | `hyperfidel-server_{version}_arm64.deb`     | Debian / Ubuntu (ARM64 / Raspberry Pi) |
 | `hyperfidel-server-{version}-1.x86_64.rpm`  | Fedora / Rocky / RHEL (x86-64)         |
@@ -1599,10 +1610,10 @@ dotnet test HyperFidel.Server.Tests/HyperFidel.Server.Tests.csproj
 `HyperFidel.Core.Tests` covers the cross-platform core library, including the
 credential-free `QueuePathPolicy` and ReplayGain conversion. `HyperFidel.Tests`
 covers pure desktop helpers such as the transport accent colour maths; it never
-starts the Avalonia UI. `HyperFidel.Server.Tests` covers the server's API key and
-profile-context middleware without starting the web host. Every database test
-creates its own temporary library, so the suite is safe to run in parallel and
-never touches your real library data.
+starts the Avalonia UI. `HyperFidel.Server.Tests` covers the server's API key
+and profile-context middleware without starting the web host. Every database
+test creates its own temporary library, so the suite is safe to run in parallel
+and never touches your real library data.
 
 `scripts/verify-all.ps1` runs the same checks as CI in one command: the managed
 builds with `--warnaserror`, all three test projects, the Windows headless UI
@@ -1711,11 +1722,11 @@ git tag v0.14.0
 git push origin v0.14.0
 ```
 
-| Workflow                   | Runner  | Output                                                              |
-| -------------------------- | ------- | ------------------------------------------------------------------- |
+| Workflow                   | Runner  | Output                                                                    |
+| -------------------------- | ------- | ------------------------------------------------------------------------- |
 | `release.yml`              | Windows | `HyperFidel-{v}-win-x64-Setup.exe`, `HyperFidel-{v}-win-x64-Portable.zip` |
-| `player-macos-release.yml` | macOS   | Intel/Apple-Silicon PKGs, portable ZIPs, and tar archives           |
-| `server-release.yml`       | Ubuntu  | `amd64`/`arm64` `.deb` and `x86_64`/`aarch64` `.rpm` packages       |
+| `player-macos-release.yml` | macOS   | Intel/Apple-Silicon PKGs, portable ZIPs, and tar archives                 |
+| `server-release.yml`       | Ubuntu  | `amd64`/`arm64` `.deb` and `x86_64`/`aarch64` `.rpm` packages             |
 
 All release workflows upload to the same draft GitHub Release. Release workflows
 accept only semantic `vMAJOR.MINOR.PATCH` tags whose commit is contained in
@@ -1733,8 +1744,9 @@ unsigned release when those values are not configured.
 
 The manifest workflow waits for the Windows installer and portable archive,
 every Linux and macOS desktop artifact, and all four supported server DEB/RPM
-packages. It fails instead of signing a partial asset list. To repair an already published release,
-run **Publish signed update manifest** manually and enter its existing tag.
+packages. It fails instead of signing a partial asset list. To repair an already
+published release, run **Publish signed update manifest** manually and enter its
+existing tag.
 
 Configure signing once from a trusted administrator machine (never commit the
 private PEM):
@@ -1778,20 +1790,20 @@ the background at startup and reports a newer matching desktop version. The
 notification offers a localized **Download and install** action that starts the
 same verified update flow as the About window; no download begins without that
 explicit choice. Settings > Appearance also controls whether the main window
-starts maximized. When maximized startup is disabled, HyperFidel remembers the last
-normal window size and position and restores it only when that placement still
-intersects an attached screen. The embedded Settings view adapts to smaller
-window heights by scrolling the active section while keeping its Save and Cancel
-actions available. Server package uploads use a route-specific one-GiB safety
-limit so self-contained DEB/RPM packages are not rejected by Kestrel's smaller
-default request limit. The server also reapplies
+starts maximized. When maximized startup is disabled, HyperFidel remembers the
+last normal window size and position and restores it only when that placement
+still intersects an attached screen. The embedded Settings view adapts to
+smaller window heights by scrolling the active section while keeping its Save
+and Cancel actions available. Server package uploads use a route-specific
+one-GiB safety limit so self-contained DEB/RPM packages are not rejected by
+Kestrel's smaller default request limit. The server also reapplies
 `Kestrel:Limits:MaxRequestBodySize` after loading the editable
 `/etc/hyperfidel-server/appsettings.json`, so that global override is effective
 despite the configuration file being layered after builder creation. When a
-desktop update is explicitly installed from About, HyperFidel first relays the same
-signed release to every reachable update-enabled configured server. If a server
-update fails, its name is shown before the user chooses whether the platform
-installer should continue.
+desktop update is explicitly installed from About, HyperFidel first relays the
+same signed release to every reachable update-enabled configured server. If a
+server update fails, its name is shown before the user chooses whether the
+platform installer should continue.
 
 Local development builds derive their base version from the newest semantic `v*`
 tag contained in `origin/main` and append `-dev+<commit>`; tags reachable only
@@ -1820,9 +1832,9 @@ that option. The dedicated calculation button fills missing values later in the
 local library and on every configured HyperFidel Server, reporting each server's
 progress in turn. Values already present are preserved. The desktop checkbox
 controls local scans only. Each remote server exposes its own equivalent
-checkbox in **Settings → Library → HyperFidel Server**; opening the server dialog
-loads the current value from that server, and saving applies and persists it
-there without requiring a service restart. Configured server rows provide
+checkbox in **Settings → Library → HyperFidel Server**; opening the server
+dialog loads the current value from that server, and saving applies and persists
+it there without requiring a service restart. Configured server rows provide
 separate **Scan library** and **Calculate ReplayGain** buttons. Each action
 targets only that server and reports discovery or analysis progress, completion,
 and failure directly beneath the server entry. The server editor uses the same
@@ -1927,8 +1939,8 @@ HyperFidel/
 
 ## Local Data
 
-HyperFidel stores player data under `%LOCALAPPDATA%\HyperFidel\` on Windows and the
-operating system's local application-data directory (normally
+HyperFidel stores player data under `%LOCALAPPDATA%\HyperFidel\` on Windows and
+the operating system's local application-data directory (normally
 `$HOME/.local/share/HyperFidel/`) on Linux and macOS. `HYPERFIDEL_DATA_DIR` can
 override that root; packaged Linux servers use `/var/lib/hyperfidel-server`.
 
@@ -1946,8 +1958,8 @@ override that root; packaged Linux servers use `/var/lib/hyperfidel-server`.
 - `remote-artworks\`: artwork downloaded from connected HyperFidel Servers
 - `remote-track-cache\` and `remote-folder-cache\`: bounded remote-library
   metadata caches, invalidated when the server reports a newer library scan
-- `server-status.json`: last successful connection time for configured HyperFidel
-  Servers
+- `server-status.json`: last successful connection time for configured
+  HyperFidel Servers
 - `search-index\`: Lucene.NET search index
 - `waveforms\`: compact cached peak data for the transport waveform
 - `catalog-filter-cache.json`: cached radio genres and podcast
@@ -1965,14 +1977,13 @@ cached synchronized lyrics, then downloaded or embedded plain lyrics as a
 fallback. Missing lyrics can be requested from the public LRCLIB API and are
 stored in `library.db`; synchronized LRC lines are highlighted and kept in view
 using the current playback position. The refresh button performs a new lookup,
-and a missing result is shown directly in the lyrics view. The
-**Immersive playback** action shows the same lyrics page in a fullscreen window
-state, hides the sidebar, transport bar and content header, and restores the
-previous window state when it is used again. Enhanced LRC files that carry word
-timestamps additionally highlight the active word and keep already-sung words in
-the accent colour. For WASAPI, buffered but not yet audible frames are excluded
-from the playback position so synchronized lyrics follow the actual output
-timing.
+and a missing result is shown directly in the lyrics view. The **Immersive
+playback** action shows the same lyrics page in a fullscreen window state, hides
+the sidebar, transport bar and content header, and restores the previous window
+state when it is used again. Enhanced LRC files that carry word timestamps
+additionally highlight the active word and keep already-sung words in the accent
+colour. For WASAPI, buffered but not yet audible frames are excluded from the
+playback position so synchronized lyrics follow the actual output timing.
 
 The Artists page supports the same table/artwork modes as Albums. Profiles for
 visible artists are loaded lazily in the selected UI language and cached in the
@@ -1994,8 +2005,8 @@ artwork, rebasing paths, and rebuilding the search index.
 **Scheduled backups** can create that archive automatically. Choose an enable
 toggle, an interval in days, how many backups to keep, and a backup folder
 (default: a `backups` folder beneath the per-user data directory), or run one
-immediately with **Back up now**. HyperFidel writes the archive, removes older ones
-beyond the retention count, and shows the last successful run.
+immediately with **Back up now**. HyperFidel writes the archive, removes older
+ones beyond the retention count, and shows the last successful run.
 
 **Cloud backup target** additionally uploads every completed archive to a WebDAV
 collection. Only plain `http`/`https` URLs without embedded credentials are
@@ -2025,8 +2036,8 @@ or API key.
 ## Accessibility
 
 - **Reduce motion** under Appearance disables the optional Genre Cloud,
-  Dashboard cover-stage, immersive lyrics, sidebar/Settings selection, content-header
-  and view-surface animations.
+  Dashboard cover-stage, immersive lyrics, sidebar/Settings selection,
+  content-header and view-surface animations.
 - The album and artist artwork grids open the selected card with Enter or Space,
   and the transport controls (previous, play/pause, next, volume, artist info,
   lyrics, favorite, shuffle, equalizer, and output) expose accessible names.
@@ -2047,10 +2058,10 @@ required checks for each held-back line are recorded in
   route may still be mixed or resampled by PipeWire, PulseAudio, or OpenAL.
 - Linux supports stereo DSF and uncompressed stereo DFF/DSDIFF as native,
   bit-perfect `DSD_U32_BE` through a compatible direct ALSA endpoint, including
-  authenticated HyperFidel Server streams, with DoP as the fallback. DST-compressed
-  DFF remains unsupported for direct DSD output. DSD is not sent through OpenAL
-  because its mixing, gain, or format conversion could corrupt the payload or
-  DoP markers.
+  authenticated HyperFidel Server streams, with DoP as the fallback.
+  DST-compressed DFF remains unsupported for direct DSD output. DSD is not sent
+  through OpenAL because its mixing, gain, or format conversion could corrupt
+  the payload or DoP markers.
 - Native, bit-perfect DSD playback is available through compatible direct ALSA
   hardware on Linux and through cwASIO or the optional Steinberg ASIO bridge on
   Windows. WASAPI can play DSF/DFF by converting the audio to PCM in real time.
@@ -2068,8 +2079,8 @@ required checks for each held-back line are recorded in
 - Plex browsing is paginated to keep very large libraries responsive. Playback
   availability depends on every selected Plex media part being directly
   accessible and decodable by the installed FFmpeg build. Unexpected HTTP stream
-  termination is retried from the last decoded position before HyperFidel advances
-  to the next queue item.
+  termination is retried from the last decoded position before HyperFidel
+  advances to the next queue item.
 - Renaming or merging artists updates HyperFidel's internal library, album
   assignments, and search index. It does not modify tags in the audio files.
 - ASIO devices may be unavailable for inspection or playback while another
@@ -2085,8 +2096,8 @@ required checks for each held-back line are recorded in
 ## Contributing
 
 Bug reports and reproducible improvement proposals can be submitted through
-[GitHub Issues](https://github.com/wuuwuu26/HyperFidel/issues). For audio issues,
-include the output backend, device, file format, and sample rate.
+[GitHub Issues](https://github.com/wuuwuu26/HyperFidel/issues). For audio
+issues, include the output backend, device, file format, and sample rate.
 
 Contributor architecture and maintenance guidance is indexed in
 [AGENTS.md](../AGENTS.md). The [project reference](../docs/PROJECT-REFERENCE.md)
@@ -2106,11 +2117,11 @@ provided in [`licenses/`](licenses/) and are copied into build and publish
 outputs.
 
 FFmpeg is run as a separate executable. If it is not installed, HyperFidel
-downloads the BtbN LGPL essentials build into `%LOCALAPPDATA%\HyperFidel\ffmpeg` on
-Windows by resolving the current release asset through the GitHub API. On macOS,
-the matching `eugeneware/ffmpeg-static` FFmpeg and FFprobe release assets are
-downloaded into HyperFidel's per-user cache. FFmpeg remains subject to its own
-license and is not covered by the HyperFidel license.
+downloads the BtbN LGPL essentials build into `%LOCALAPPDATA%\HyperFidel\ffmpeg`
+on Windows by resolving the current release asset through the GitHub API. On
+macOS, the matching `eugeneware/ffmpeg-static` FFmpeg and FFprobe release assets
+are downloaded into HyperFidel's per-user cache. FFmpeg remains subject to its
+own license and is not covered by the HyperFidel license.
 
 ASIO is a trademark and software of Steinberg Media Technologies GmbH. The
 optional Steinberg ASIO SDK is not included in this repository and must be
@@ -2119,8 +2130,8 @@ independent MIT-licensed implementation.
 
 ## License
 
-Copyright 2026 HyperFidel contributors.
-Original Orynivo code Copyright 2026 Björn Schlaack.
+Copyright 2026 HyperFidel contributors. Original Orynivo code Copyright 2026
+Björn Schlaack.
 
 HyperFidel's source code and documentation are licensed under the
 [Apache License 2.0](LICENSE). The license does not grant trademark rights in
@@ -2148,11 +2159,11 @@ unrestricted device selection.
 
 ## Fresh profiles and legacy data
 
-The default data directory is the HyperFidel folder under local application data.
-On its first start, HyperFidel copies missing files from the former Player folder
-and records completion in `.legacy-data-migrated`. Renaming HyperFidel alone
-removes that marker and can therefore import old settings and large artwork
-caches again. Existing destination files are never overwritten.
+The default data directory is the HyperFidel folder under local application
+data. On its first start, HyperFidel copies missing files from the former Player
+folder and records completion in `.legacy-data-migrated`. Renaming HyperFidel
+alone removes that marker and can therefore import old settings and large
+artwork caches again. Existing destination files are never overwritten.
 
 For a clean test, use an explicit `HYPERFIDEL_DATA_DIR` pointing to a separate
 folder. Explicit roots do not import legacy settings or caches. On Windows,

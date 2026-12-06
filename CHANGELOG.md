@@ -6,6 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed
+
+- The dark theme now reads as layered floating surfaces. A lit warm backdrop
+  with two soft glows sits behind an inset, rounded sidebar and content frame
+  and a capsule transport bar; cards sit one level above the frames. The light
+  theme keeps its opaque palette with the same geometry, and immersive lyrics
+  temporarily removes all frame chrome through the shared `FrameChrome` helper.
+
 ## [0.4.0] - 2026-12-06
 
 ### Changed
@@ -36,8 +44,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Fixed
 
 - The track details on **Immersive playback** are easier to read over light
-  cover artwork. The backdrop veil is deeper on the artwork side and the
-  artist, album and output-quality labels use higher-contrast text.
+  cover artwork. The backdrop veil is deeper on the artwork side and the artist,
+  album and output-quality labels use higher-contrast text.
 
 ## [0.2.9] - 2026-12-06
 
@@ -52,9 +60,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - The cover on **Immersive playback** now fills its frame with the original
   artwork at high resolution instead of showing a low-resolution, letterboxed
-  image. It decodes the cached original artwork at a bounded high resolution
-  and scales to the available space at its native aspect ratio, so no blank
-  margins remain.
+  image. It decodes the cached original artwork at a bounded high resolution and
+  scales to the available space at its native aspect ratio, so no blank margins
+  remain.
 
 ## [0.2.7] - 2026-12-06
 
@@ -107,14 +115,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   now use HyperFidel.
 - The independent HyperFidel project starts from the Orynivo codebase with a new
   name, a gold waveform letter-mark icon, HyperFidel window and About branding,
-  HyperFidel Server labels, and a separate `~/.local/share/HyperFidel` data root that
-  migrates the previous Orynivo library on first launch.
-- The complete project tree now uses HyperFidel names: solution and project files,
-  namespaces and assemblies, service/config/data paths, `hyperfidel://` and
-  `hyperfidel-album:` references, environment variables, packaging, website, docs,
-  tests, and build workflows. Existing Orynivo settings, credentials, playlists,
-  queue entries and data directories are migrated through explicit legacy
-  compatibility paths.
+  HyperFidel Server labels, and a separate `~/.local/share/HyperFidel` data root
+  that migrates the previous Orynivo library on first launch.
+- The complete project tree now uses HyperFidel names: solution and project
+  files, namespaces and assemblies, service/config/data paths, `hyperfidel://`
+  and `hyperfidel-album:` references, environment variables, packaging, website,
+  docs, tests, and build workflows. Existing Orynivo settings, credentials,
+  playlists, queue entries and data directories are migrated through explicit
+  legacy compatibility paths.
 - HyperFidel retains the Apache License 2.0 attribution, the original Orynivo
   NOTICE, and the original author copyright notices.
 - DSDIFF (DFF) files expose the ID3v2.3 tag and embedded cover art they carry,
@@ -122,9 +130,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The audio settings offer a **DSD → PCM output rate** choice, so the conversion
   target no longer has to be fixed at build time. Automatic keeps the
   conventional DSD rate divided by sixteen.
-- The lyrics view uses the album cover as a blurred full-bleed background,
-  shows the cover and track details beside left-aligned lyrics, and keeps the
-  active line vertically centred.
+- The lyrics view uses the album cover as a blurred full-bleed background, shows
+  the cover and track details beside left-aligned lyrics, and keeps the active
+  line vertically centred.
 - The lyrics view now scrolls smoothly between lines, grows and fades the active
   line with a short transition, and lights each word of an enhanced-LRC line in
   the accent colour as it becomes audible.
@@ -133,8 +141,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   dynamic highlight works for embedded and previously cached lyrics too.
 - Direct ALSA playback now mirrors the PipeWire/PulseAudio default sink volume
   through `pactl`, so desktop volume and mute keys keep working while HyperFidel
-  bypasses the system mixer. Changing HyperFidel's own volume writes the value back
-  to the default sink, and OpenAL profiles keep their normal system-mixed
+  bypasses the system mixer. Changing HyperFidel's own volume writes the value
+  back to the default sink, and OpenAL profiles keep their normal system-mixed
   volume.
 - Sidebar and Settings navigation now cross-fades their selection colour and
   lifts the incoming view header and surface into place instead of switching
@@ -153,11 +161,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   local playlist titles no longer open the database on the UI thread, and table
   thumbnails are decoded off the UI thread. Dashboard section builds are timed
   in the existing diagnostics log so slow sections can be identified.
-- The immersive playback page now uses one minimal visual style: the album
-  cover sits directly on the blurred artwork backdrop with a soft shadow
-  instead of a gold-rimmed card, the output-quality line is plain text, and
-  the top actions share one button theme. The active lyric line is gentler,
-  and the veil is deepened so lyrics stay readable.
+- The immersive playback page now uses one minimal visual style: the album cover
+  sits directly on the blurred artwork backdrop with a soft shadow instead of a
+  gold-rimmed card, the output-quality line is plain text, and the top actions
+  share one button theme. The active lyric line is gentler, and the veil is
+  deepened so lyrics stay readable.
 - Renaming to HyperFidel keeps existing installations working: the default data
   root moves from `%LOCALAPPDATA%\HyperFi` to `%LOCALAPPDATA%\HyperFidel` and
   copies the previous library on first launch, `HYPERFI_DATA_DIR` is replaced by
@@ -217,23 +225,23 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - The Settings window no longer offers any server, streaming or online-metadata
   configuration. The HyperFidel Server, Plex, Qobuz, Last.fm, Fanart.tv and
-  artist-image download sections, their dialogs, credentials and localized labels
-  are gone. Library, playback, queue, playlists, equalizer and local scheduled
-  backup settings remain. Dormant data contracts are retained so existing local
-  settings still load.
-- HyperFidel is now a local-only offline player. All network-facing features have
-  been removed: the HyperFidel Server client and backend, Plex, AI Chat, the
-  embedded MCP server, the mobile web remote, browser/remote audio streaming,
-  Internet Radio and Podcasts, AirPlay output, cross-device resume, MusicBrainz
-  community ratings and online cover/metadata lookup, SearXNG web browsing,
-  online lyrics lookup, Last.fm scrobbling, WebDAV backup upload, FFmpeg and
-  desktop/server auto updates. The HyperFidel Server and Plex clients remain only
-  as offline, network-free data stand-ins so legacy local settings still load;
-  no shipped code creates an `HttpClient`, socket or network request. Local
-  library, playback (including local DSD/DoP), queue, playlists, equalizer,
-  MPRIS media keys and scheduled local backup continue to work. PCM playback
-  never changes the system or hardware mixer volume. The obsolete server
-  release workflow and its packaging assets were removed, and the signed
+  artist-image download sections, their dialogs, credentials and localized
+  labels are gone. Library, playback, queue, playlists, equalizer and local
+  scheduled backup settings remain. Dormant data contracts are retained so
+  existing local settings still load.
+- HyperFidel is now a local-only offline player. All network-facing features
+  have been removed: the HyperFidel Server client and backend, Plex, AI Chat,
+  the embedded MCP server, the mobile web remote, browser/remote audio
+  streaming, Internet Radio and Podcasts, AirPlay output, cross-device resume,
+  MusicBrainz community ratings and online cover/metadata lookup, SearXNG web
+  browsing, online lyrics lookup, Last.fm scrobbling, WebDAV backup upload,
+  FFmpeg and desktop/server auto updates. The HyperFidel Server and Plex clients
+  remain only as offline, network-free data stand-ins so legacy local settings
+  still load; no shipped code creates an `HttpClient`, socket or network
+  request. Local library, playback (including local DSD/DoP), queue, playlists,
+  equalizer, MPRIS media keys and scheduled local backup continue to work. PCM
+  playback never changes the system or hardware mixer volume. The obsolete
+  server release workflow and its packaging assets were removed, and the signed
   update manifest no longer requires the retired server packages.
 - The Genre Cloud intro card with its title and explanatory hint is gone; the
   cloud surface now sits directly below the content header.
@@ -249,8 +257,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The sidebar output summary no longer repeats ALSA, for example
   `ALSA · USB Audio (Audio) · direct, exclusive` instead of showing ALSA twice.
 - The Dashboard carousels use compact covers and the Genre Cloud node stage is
-  shorter, so the hero, album metadata, and recommendation table stay visible
-  in a short window instead of being clipped.
+  shorter, so the hero, album metadata, and recommendation table stay visible in
+  a short window instead of being clipped.
 - Toggling **Shuffle** no longer stops and recreates the audio output, so the
   click no longer causes a playback stutter or a UI pause. The prepared gapless
   session now stops after the current track while shuffle is on, and gapless
@@ -264,9 +272,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   device name, and the icon and wordmark carry a slow gold glow that is disabled
   by **Reduce motion**.
 - View and Settings transitions no longer blink or leave a blank frame. The
-  loading overlay provides the view fade while the content and header only
-  lift, Settings sections start slightly dimmed instead of fully transparent
-  while they slide into place, and each section starts at the top instead of
+  loading overlay provides the view fade while the content and header only lift,
+  Settings sections start slightly dimmed instead of fully transparent while
+  they slide into place, and each section starts at the top instead of
   inheriting the previous section's scroll offset.
 - Sidebar selection no longer shifts its content by one pixel; every item now
   reserves the same left accent border and only the brush changes.
@@ -294,8 +302,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   returns to that view instead of leaving the user stuck in the settings.
 - Dashboard "recently played" cards used the 96 px list thumbnail and looked
   soft; they now decode the stored full-resolution cover at the rendered size.
-- The Linux device info dialog listed a hard-coded PCM rate set capped at
-  192 kHz; it now reports the rates the ALSA device actually advertises.
+- The Linux device info dialog listed a hard-coded PCM rate set capped at 192
+  kHz; it now reports the rates the ALSA device actually advertises.
 - Direct ALSA output now sets the card's playback mixer to unity before opening
   the device. A hardware control left low by PipeWire/PulseAudio previously
   capped the maximum volume even when HyperFidel's software volume was 100%.
@@ -304,12 +312,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   -40 dB. Bit-perfect DSF/DFF output applies the same slider through the card's
   ALSA playback mixer because DSD bypasses the software gain stage.
 - A new direct-ALSA player no longer starts at full software volume while the
-  volume slider shows a lower value; the prepared player now receives the
-  slider value for backends whose volume is applied in software.
+  volume slider shows a lower value; the prepared player now receives the slider
+  value for backends whose volume is applied in software.
 - The system-volume mirror now line-buffers `pactl subscribe`, so desktop volume
-  key changes reach HyperFidel immediately instead of waiting for the pipe buffer
-  to fill. MPRIS now also reports the mirrored value after a system volume or
-  mute change.
+  key changes reach HyperFidel immediately instead of waiting for the pipe
+  buffer to fill. MPRIS now also reports the mirrored value after a system
+  volume or mute change.
 - The About window no longer overlaps its license heading, build information and
   first license line. The heading and scrolling license list now share a docked
   layout instead of relying on grid margins.
@@ -467,9 +475,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   progress, cancellation and retry controls. Preserve active directory rows when
   other folders are added or removed; duplicate folders do not start new scans.
 
-- Keep explicit HYPERFIDEL_DATA_DIR profiles isolated from legacy Player settings
-  and caches. Preserve destination files created during legacy migration without
-  crashing startup; other copy failures remain retryable.
+- Keep explicit HYPERFIDEL_DATA_DIR profiles isolated from legacy Player
+  settings and caches. Preserve destination files created during legacy
+  migration without crashing startup; other copy failures remain retryable.
 
 - Improve setup hint contrast and use one themed keyboard-focus outline. Check
   simulated 100/200% scaling, reduced motion and opaque theme contrast.
@@ -508,10 +516,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   Settings. Verify that profiles without outputs can create one while
   selection-only actions remain disabled.
 
-- Add distinct Directories and HyperFidel servers actions to empty-library setup,
-  opening each existing Settings section with wrapped localized captions and
-  explicit accessible names. Remove hint clipping and track fresh-profile layout
-  and routing checks.
+- Add distinct Directories and HyperFidel servers actions to empty-library
+  setup, opening each existing Settings section with wrapped localized captions
+  and explicit accessible names. Remove hint clipping and track fresh-profile
+  layout and routing checks.
 
 - Add composed fake-player workflows for gapless queue edits and output
   switching at simulated playing positions, preserving current queue snapshots,
@@ -1094,12 +1102,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   still keeps 512 samples for the modes that peek `i + 32` ahead.
 - Bound the shader sampler-size uniforms. MilkDrop exposes each generated
   texture's size as `texsize_noise_lq`/`texsize_noise_mq`/`texsize_noise_hq` and
-  the volume pair, but HyperFidel declared the GLSL spellings as a single `float4`
-  the scalar-only GL uniform setter could never fill, and the interpreter and
-  compiled shader paths never seeded them at all, so a shader that reads
-  `texsize_noise_lq.zw` (Royal Mashup (188) uses it for a dither coordinate) saw
-  zero and collapsed the coordinate to a constant. All three paths now declare
-  and seed the same values.
+  the volume pair, but HyperFidel declared the GLSL spellings as a single
+  `float4` the scalar-only GL uniform setter could never fill, and the
+  interpreter and compiled shader paths never seeded them at all, so a shader
+  that reads `texsize_noise_lq.zw` (Royal Mashup (188) uses it for a dither
+  coordinate) saw zero and collapsed the coordinate to a constant. All three
+  paths now declare and seed the same values.
 - Fixed the CPU visualizer's warp shader reading a same-generation blur chain.
   MilkDrop's `BlurPasses` runs after the warp and blurs the feedback the warp
   just sampled, and the frame buffers then swap, so the next warp's
@@ -1121,9 +1129,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   correction twice. The shader `aspect` float4 keeps the reference layout
   `(aspectX, aspectY, 1/aspectX, 1/aspectY)`.
 - Corrected MilkDrop `bDarkenCenter`: Winamp draws only a small, faint centre
-  fan, while HyperFidel previously darkened almost the entire frame. Royal Mashup
-  (10)'s isolated wave brightness now closely matches the Winamp capture. Legacy
-  hue shading also respects `fShader`, so a zero value leaves colours untinted.
+  fan, while HyperFidel previously darkened almost the entire frame. Royal
+  Mashup (10)'s isolated wave brightness now closely matches the Winamp capture.
+  Legacy hue shading also respects `fShader`, so a zero value leaves colours
+  untinted.
 - Custom MilkDrop wave lines now interpolate colour and opacity between
   vertices, and thick custom-wave dots cover the reference's 2×2 pixels at
   normal texture sizes. The GL comparison harness can also save the raw overlay
@@ -1185,19 +1194,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   the previous feedback it already did on the SkSL path.
 - Corrected the vertical texture coordinate of MilkDrop's textured shapes. The
   reference (`milkdropfs.cpp`, marked "DON'T TOUCH!") uses
-  `0.5 + 0.5 * sin(angle + tex_ang + pi/4)`, while HyperFidel negated the sine and
-  therefore sampled the captured frame mirrored; the frames are top-down like
-  the reference's capture, so the OpenGL fragment stage's single bottom-up flip
-  is the only one needed.
+  `0.5 + 0.5 * sin(angle + tex_ang + pi/4)`, while HyperFidel negated the sine
+  and therefore sampled the captured frame mirrored; the frames are top-down
+  like the reference's capture, so the OpenGL fragment stage's single bottom-up
+  flip is the only one needed.
   `PresetShapeTests.RenderFrame_TexturedShapeUsesTheReferenceTextureCoordinate`
   pins the sign.
 - Corrected the CPU blur chain's pass count. Each level is one long horizontal
   and one short vertical pass from its downscaled source; the reference advances
-  the level only every second pass (`fscale_now = fscale[i/2]`), but HyperFidel's
-  interpreter ran N pairs for level N. Levels two and three were therefore
-  over-blurred on the CPU while the OpenGL chain built the correct one pair, so
-  a comp shader sampling `GetBlur2`/`GetBlur3` rendered differently on the two
-  paths.
+  the level only every second pass (`fscale_now = fscale[i/2]`), but
+  HyperFidel's interpreter ran N pairs for level N. Levels two and three were
+  therefore over-blurred on the CPU while the OpenGL chain built the correct one
+  pair, so a comp shader sampling `GetBlur2`/`GetBlur3` rendered differently on
+  the two paths.
 - A preset whose per-pixel block writes the sample position now runs its warp on
   the GPU without also costing the CPU the full warp and comp passes.
   `PrepareMeshForGpu` refused to build a mesh for such a block, so the
@@ -1272,11 +1281,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   path, so this regression cannot return unnoticed.
 - MilkDrop preset equations now receive bass, mid and treble from the
   reference's separate eight-bit, 576-sample custom-sound FFT instead of the
-  display spectrum. A matched 440 Hz capture showed HyperFidel's middle and treble
-  inputs staying near one while Winamp's rose substantially; the corrected
-  three-band response now closely matches Winamp's diagnostic preset. Royal
-  Mashup (10) and (121) render visible structures again, though their colour and
-  feedback still diverge from Winamp.
+  display spectrum. A matched 440 Hz capture showed HyperFidel's middle and
+  treble inputs staying near one while Winamp's rose substantially; the
+  corrected three-band response now closely matches Winamp's diagnostic preset.
+  Royal Mashup (10) and (121) render visible structures again, though their
+  colour and feedback still diverge from Winamp.
 - MilkDrop presets that write both `x`/`y` and mesh motion in their per-pixel
   block now use the vertex mesh on OpenGL. The fullscreen pixel-warp path
   discarded their `dx`/`dy` output, freezing motion in Royal Mashup (13).
@@ -2447,8 +2456,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Added a Windows-only Winamp MilkDrop capture harness that runs the supplied
   `vis_milk2.dll` inside an isolated copy of Winamp, plays the comparison tone,
   records Direct3D frames with playback timestamps, and produces a side-by-side
-  HyperFidel comparison. A 300-frame Royal Mashup run now provides a direct Winamp
-  reference instead of relying on projectM as a proxy.
+  HyperFidel comparison. A 300-frame Royal Mashup run now provides a direct
+  Winamp reference instead of relying on projectM as a proxy.
 - Added matched-music comparison for the visualizer: a reference oracle converts
   a track that FFmpeg can read into one raw 16-bit stereo PCM file both
   renderers consume, so a comparison runs on the same music instead of a
@@ -2467,10 +2476,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   and a control preset without the block stays 26 px away, so the probe fails if
   the block does not reach the GPU.
 - Added a reference-player comparison, which renders a preset — or every preset
-  below a folder — with HyperFidel and the reference implementation under identical
-  resolution, frame count, frame time, mesh and audio, writes the frames and a
-  settings manifest, and generates `compare-tone.wav`. That tone is a
-  deterministic 440 Hz stereo signal both renderers synthesize, so a capture
+  below a folder — with HyperFidel and the reference implementation under
+  identical resolution, frame count, frame time, mesh and audio, writes the
+  frames and a settings manifest, and generates `compare-tone.wav`. That tone is
+  a deterministic 440 Hz stereo signal both renderers synthesize, so a capture
   from a reference player such as MilkDrop in Winamp can be compared with the
   renders under the same audio state.
 - Added the GPU comp and warp shader pipeline for the visualizer (opt-in with
@@ -2523,17 +2532,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   by side and prints the pipeline's one-shot diagnostics.
 - Added the GPU frame pipeline for the visualizer, off by default. With
   `HYPERFIDEL_VISUALIZER_OPENGL=1` a preset **without** shaders renders entirely
-  through `HyperFidel.Controls.VisualizerGlPipeline`: the warp is a mesh draw whose
-  fragment shader is a translation of `WarpSampling.SamplePosition`, the blur is
-  the same nine-tap box filter, and decay, video echo, centre darkening, both
-  border bands, gamma, and the additive overlay composite share one pass. The
-  CPU supplies only the per-frame block, the per-vertex mesh, and the overlay,
-  which stays a vector drawing. `PresetRenderer.ExpressionsOnly` is the CPU half
-  of that split: it runs the expressions, builds the mesh, and draws the overlay
-  without any pixel pass. A preset with shaders keeps the CPU frame path,
-  because the GL shader dialect is a separate step, and the bitmap presentation
-  stays the fallback. A pipeline failure is logged once and hands the frame back
-  to the CPU.
+  through `HyperFidel.Controls.VisualizerGlPipeline`: the warp is a mesh draw
+  whose fragment shader is a translation of `WarpSampling.SamplePosition`, the
+  blur is the same nine-tap box filter, and decay, video echo, centre darkening,
+  both border bands, gamma, and the additive overlay composite share one pass.
+  The CPU supplies only the per-frame block, the per-vertex mesh, and the
+  overlay, which stays a vector drawing. `PresetRenderer.ExpressionsOnly` is the
+  CPU half of that split: it runs the expressions, builds the mesh, and draws
+  the overlay without any pixel pass. A preset with shaders keeps the CPU frame
+  path, because the GL shader dialect is a separate step, and the bitmap
+  presentation stays the fallback. A pipeline failure is logged once and hands
+  the frame back to the CPU.
 - The GPU pipeline's frame textures are sixteen-bit floats when the context
   exposes `GL_EXT_color_buffer_float` or `GL_EXT_color_buffer_half_float`, and
   eight-bit colour otherwise. An incomplete framebuffer falls back to eight-bit
@@ -2565,14 +2574,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   replaces it.
 - Added an OpenGL presentation path to the visualizer, off by default. With
   `HYPERFIDEL_VISUALIZER_OPENGL=1` the visualizer shows
-  `HyperFidel.Controls.VisualizerGlPresenter`, which uploads the finished frame as
-  a texture and draws it with a shader instead of writing a `WriteableBitmap`,
-  and logs the negotiated GL version once through the diagnostics log. The
-  preset pipeline still renders on the CPU; this is the first step of roadmap
-  40f and proves the context, the shader compilation, the vertex buffer, and the
-  texture upload. Avalonia 12 negotiates OpenGL ES 3.0 through ANGLE on Windows.
-  Nothing changes unless the variable is set, and the bitmap presentation stays
-  the fallback.
+  `HyperFidel.Controls.VisualizerGlPresenter`, which uploads the finished frame
+  as a texture and draws it with a shader instead of writing a
+  `WriteableBitmap`, and logs the negotiated GL version once through the
+  diagnostics log. The preset pipeline still renders on the CPU; this is the
+  first step of roadmap 40f and proves the context, the shader compilation, the
+  vertex buffer, and the texture upload. Avalonia 12 negotiates OpenGL ES 3.0
+  through ANGLE on Windows. Nothing changes unless the variable is set, and the
+  bitmap presentation stays the fallback.
 - Added the per-vertex mesh warp as an opt-in.
   `PresetRenderer.MeshPerPixelEnabled` makes the warp stage evaluate the
   preset's per-pixel program once per 64 x 48 mesh vertex and interpolate the
@@ -2760,9 +2769,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   `Microsoft.AspNetCore.TestHost`, and `Microsoft.NET.Test.Sdk` moved to the
   matching 10.0.12/10.0.12/18.10.1 lines. `net8.0` and .NET 9 both reach end of
   support on 10 November 2026, so this replaces a line that was about to stop
-  receiving fixes. `HyperFidel/HyperFidel.csproj` also copies the Lucene `NOTICE.txt`
-  from the `4.8.0-beta00018` directory it actually references; the path still
-  named `beta00017`, so the license file was silently skipped.
+  receiving fixes. `HyperFidel/HyperFidel.csproj` also copies the Lucene
+  `NOTICE.txt` from the `4.8.0-beta00018` directory it actually references; the
+  path still named `beta00017`, so the license file was silently skipped.
 
 ## [0.44.0] - 2026-09-20
 
@@ -2786,11 +2795,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - The year-in-review summary can now also be exported as a single-page A4 PDF.
   The on-screen card and the PDF share the new pure
-  `HyperFidel.Controls.YearInReviewLayout` content model, so the two cannot drift
-  apart; the PDF is drawn offline through SkiaSharp and the export stays bounded
-  to one page. The dialog gained **Save as PDF** next to **Save as image**.-
-  Last.fm scrobbling now also mirrors the transport favourite button: toggling a
-  track as favourite loves or unloves it on Last.fm through
+  `HyperFidel.Controls.YearInReviewLayout` content model, so the two cannot
+  drift apart; the PDF is drawn offline through SkiaSharp and the export stays
+  bounded to one page. The dialog gained **Save as PDF** next to **Save as
+  image**.- Last.fm scrobbling now also mirrors the transport favourite button:
+  toggling a track as favourite loves or unloves it on Last.fm through
   `LastFmClient.SetTrackLovedAsync`. The call is best effort, never blocks
   playback, and is skipped for items without an artist and title. The existing
   "now playing" notification now also skips untagged items instead of sending a
@@ -2851,8 +2860,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   is always kept.
 
 - Added an optional automatic server-side library backup schedule. The
-  `HyperFidel:BackupSchedule` configuration section (disabled by default) writes a
-  versioned library ZIP at most once per `IntervalDays` into its target folder
+  `HyperFidel:BackupSchedule` configuration section (disabled by default) writes
+  a versioned library ZIP at most once per `IntervalDays` into its target folder
   and removes archives beyond `RetentionCount`. It reuses the shared
   `HyperFidel.Library.BackupRetention` decisions, derives its last run from the
   newest archive so no extra state is stored, holds no credentials, and never
@@ -2870,20 +2879,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - Added a **Reduce motion** option under Appearance that disables the optional
   Genre Cloud, Dashboard cover-stage, and karaoke animations. The decision lives
-  in the pure `HyperFidel.Controls.MotionPreferences` helper. The album and artist
-  artwork grids can now be opened with Enter or Space in addition to a
+  in the pure `HyperFidel.Controls.MotionPreferences` helper. The album and
+  artist artwork grids can now be opened with Enter or Space in addition to a
   double-click, and the transport controls (previous, play/pause, next, volume,
   artist info, lyrics, favorite, shuffle, equalizer, and output) expose
   accessible names.
 
-- Added cross-device resume for remote HyperFidel Server tracks. The server stores
-  the last playback position per profile and track (`profile_track_position`)
-  through the new authenticated `GET`/`PUT /api/tracks/{id}/position` endpoints;
-  the client publishes its audible position at most every 20 seconds and offers
-  a **Resume** transport action when another device left off meaningfully later.
-  The decision lives in the pure `HyperFidel.Library.CrossDeviceResume` helper,
-  only profile-scoped positions are stored, and no credential-bearing URL is
-  ever persisted.
+- Added cross-device resume for remote HyperFidel Server tracks. The server
+  stores the last playback position per profile and track
+  (`profile_track_position`) through the new authenticated
+  `GET`/`PUT /api/tracks/{id}/position` endpoints; the client publishes its
+  audible position at most every 20 seconds and offers a **Resume** transport
+  action when another device left off meaningfully later. The decision lives in
+  the pure `HyperFidel.Library.CrossDeviceResume` helper, only profile-scoped
+  positions are stored, and no credential-bearing URL is ever persisted.
 
 ### Fixed
 
@@ -2894,10 +2903,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   instead, so only the CI Linux and macOS jobs saw the mismatch. That
   compatibility player now accepts and honours the same cap.
 - `scripts/verify-all.ps1` compiles the non-Windows desktop variant as well, by
-  building `HyperFidel/HyperFidel.csproj` with `-p:OS=Unix`. A Windows-only local
-  build cannot see a broken Linux or macOS call site, which is why this failure
-  reached CI in the first place; the new step caught the same mismatch when it
-  was reintroduced deliberately.
+  building `HyperFidel/HyperFidel.csproj` with `-p:OS=Unix`. A Windows-only
+  local build cannot see a broken Linux or macOS call site, which is why this
+  failure reached CI in the first place; the new step caught the same mismatch
+  when it was reintroduced deliberately.
 
 - Fixed DSD-to-PCM playback over exclusive WASAPI, which played nothing but very
   loud crackling on a Sound BlasterX AE-5. The WASAPI format chooser handed the
@@ -3040,13 +3049,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   year never includes later listening.
 - The estimated musical key is now visible: an optional **Key** column (Camelot
   wheel label) is available for the shared Tracks, Up Next, and playlist tables,
-  and **Show track information** lists it for local and HyperFidel Server tracks.
+  and **Show track information** lists it for local and HyperFidel Server
+  tracks.
 - Settings > Playback gained **Analyze audio features**, which runs the optional
   acoustic-descriptor and musical-key analysis for the complete local library
-  and requests bounded batches from every configured HyperFidel Server. The section
-  explains what the analysis produces and what it is used for, reports progress,
-  stays cancellable, never modifies source media, and leaves failed sources on
-  their normal seven-day retry cooldown.
+  and requests bounded batches from every configured HyperFidel Server. The
+  section explains what the analysis produces and what it is used for, reports
+  progress, stays cancellable, never modifies source media, and leaves failed
+  sources on their normal seven-day retry cooldown.
 - Added harmonic mixing. The new pure `HyperFidel.Library.CamelotKey` type maps
   conventional key names and Camelot labels onto the wheel and exposes wheel
   adjacency, and `AudioFeatureAnalysisService` estimates a musical key from a
@@ -3073,10 +3083,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   track id) and an optional inclusive minimum similarity score, and resolves to
   that track's nearest neighbours through `SimilarityFeatureService`, still
   applying every other criterion. The Tracks context menu offers **Save as smart
-  playlist: similar tracks** for local and HyperFidel Server tracks; the reference
-  is stored without any server URL or credential, and remote neighbours are
-  resolved through the client's cached similarity vectors. Criteria persisted
-  before this change remain valid.
+  playlist: similar tracks** for local and HyperFidel Server tracks; the
+  reference is stored without any server URL or credential, and remote
+  neighbours are resolved through the client's cached similarity vectors.
+  Criteria persisted before this change remain valid.
 - The smart-playlist editor now shows the similarity reference a playlist is
   based on — resolved to the track title and artist for local references, or the
   server name for remote ones — and lets its minimum similarity score be edited
@@ -3121,9 +3131,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   local, `cue://`, `hyperfidel://`, credential-free HTTP, and credential-bearing
   URL cases.
 - Added the `HyperFidel.Tests` unit-test project for pure desktop helpers with a
-  regression suite for the transport accent colour maths. `HyperFidel.Core.Tests`
-  additionally covers ReplayGain decibel-to-linear conversion and its
-  track/album fallback. The Windows build workflow now runs all test projects.
+  regression suite for the transport accent colour maths.
+  `HyperFidel.Core.Tests` additionally covers ReplayGain decibel-to-linear
+  conversion and its track/album fallback. The Windows build workflow now runs
+  all test projects.
 - Added the `HyperFidel.Server.Tests` unit-test project covering the API key
   middleware (health bypass, header/query key acceptance, missing/wrong/empty
   key rejection, case-sensitive comparison) and the profile-context middleware
@@ -3131,23 +3142,23 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Added a dedicated CI parity job that runs the MCP tool and localization
   verification scripts on every push and pull request, Dependabot configuration
   for NuGet and GitHub Actions updates, and a repository `.editorconfig`.
-- Expanded `HyperFidel.Core.Tests` with regression coverage for artist display-name
-  normalization and identity comparison keys, the shared smart-playlist
-  filtering/ordering/limiting logic, CUE sheet parsing and virtual-path
-  detection, and M3U8 import/export including relative-path resolution and
-  credential-URL rejection.
+- Expanded `HyperFidel.Core.Tests` with regression coverage for artist
+  display-name normalization and identity comparison keys, the shared
+  smart-playlist filtering/ordering/limiting logic, CUE sheet parsing and
+  virtual-path detection, and M3U8 import/export including relative-path
+  resolution and credential-URL rejection.
 
-- Extracted the credential-free HyperFidel Server track/album references into the
-  testable `HyperFidel.PlaylistReferences`, the genre-cloud recommendation scoring
-  into `HyperFidel.GenreRecommendationScore`, and the MusicBrainz rating-refresh
-  row partitioning into `HyperFidel.MusicBrainzRatingGrouping`. `HyperFidel.Tests` now
-  covers reference build/parse round-trips, malformed-value rejection, affinity
-  aggregation, favorite weighting, the tie-break variation, and case-insensitive
-  recording-MBID grouping.
+- Extracted the credential-free HyperFidel Server track/album references into
+  the testable `HyperFidel.PlaylistReferences`, the genre-cloud recommendation
+  scoring into `HyperFidel.GenreRecommendationScore`, and the MusicBrainz
+  rating-refresh row partitioning into `HyperFidel.MusicBrainzRatingGrouping`.
+  `HyperFidel.Tests` now covers reference build/parse round-trips,
+  malformed-value rejection, affinity aggregation, favorite weighting, the
+  tie-break variation, and case-insensitive recording-MBID grouping.
 - Extracted the web-browsing SSRF address classification into the testable
-  `HyperFidel.Web.PrivateNetworkPolicy`. `HyperFidel.Core.Tests` now covers the IPv4,
-  IPv6, and IPv4-mapped loopback, private, link-local, CGNAT, multicast, and
-  reserved ranges.
+  `HyperFidel.Web.PrivateNetworkPolicy`. `HyperFidel.Core.Tests` now covers the
+  IPv4, IPv6, and IPv4-mapped loopback, private, link-local, CGNAT, multicast,
+  and reserved ranges.
 - Extracted the server health and info endpoints into
   `HyperFidel.Server.Endpoints.CoreEndpoints` and added in-memory `TestServer`
   integration tests that exercise `/api/health` and `/api/info` through the real
@@ -3199,8 +3210,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   streaming quality (Original / Opus 128 / AAC 192) in the HyperFidel Server
   dialog; the parameters are optional so older clients are unaffected.
 - Added optional loudness normalization for radio and podcast streams: a slow,
-  bounded `StreamingLoudnessNormalizer` in `HyperFidel.Core` that evens out their
-  loudness relative to the ReplayGain-normalized library. It runs only for
+  bounded `StreamingLoudnessNormalizer` in `HyperFidel.Core` that evens out
+  their loudness relative to the ReplayGain-normalized library. It runs only for
   radio/podcast PCM (never library tracks or native DSD), is off by default, and
   is configured in Settings with localized labels in all seven languages.
 - Added optional headphone crossfeed for PCM playback: a `CrossfeedProcessor` in
@@ -3211,10 +3222,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
-- Split the monolithic `HyperFidel/MainWindow.xaml.cs` (17,774 lines) into cohesive
-  domain partials without changing behavior; the root file now holds only
-  fields, nested types/records, and the constructor (about 1,200 lines). New
-  domain partials: `MainWindow.Queue.cs` (queue persistence and Up Next),
+- Split the monolithic `HyperFidel/MainWindow.xaml.cs` (17,774 lines) into
+  cohesive domain partials without changing behavior; the root file now holds
+  only fields, nested types/records, and the constructor (about 1,200 lines).
+  New domain partials: `MainWindow.Queue.cs` (queue persistence and Up Next),
   `MainWindow.AlphabetIndex.cs` (A-Z index and scrolling),
   `MainWindow.Artwork.cs` (artwork loading/hydration), `MainWindow.Podcasts.cs`,
   `MainWindow.Search.cs` (local/remote search), `MainWindow.TrackFilters.cs`
@@ -3250,9 +3261,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   `MainWindow.Playlists.DragDrop.cs` and moved the Dashboard listening-trend
   chart geometry into the testable `HyperFidel.Controls.ListeningTrendGeometry`.
   The genre-cloud perceptual luminance fingerprint moved to
-  `HyperFidel.Controls.GenreCloudImageFingerprint`. `HyperFidel.Tests` now covers axis
-  rounding, invariant point formatting, the clamped-control-point smoothing
-  invariant, and the fingerprint's average-threshold bit selection.
+  `HyperFidel.Controls.GenreCloudImageFingerprint`. `HyperFidel.Tests` now
+  covers axis rounding, invariant point formatting, the clamped-control-point
+  smoothing invariant, and the fingerprint's average-threshold bit selection.
 
 ### Fixed
 
@@ -3268,10 +3279,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   deprecates the legacy drag-and-drop API and 12 requires Roslyn 4.14), and
   major upgrades of Microsoft.Data.Sqlite and Microsoft.NET.Test.Sdk are ignored
   because those lines target newer runtimes. Upgrades are migrated deliberately.
-- Stabilized `HyperFidel.Core.Tests` in CI: the isolated test data root is now set
-  from a module initializer before any type caches `AppPaths.DataRoot`, so the
-  artist-attribution tests no longer run against the real user data directory
-  (or share leftover rows) depending on test ordering.
+- Stabilized `HyperFidel.Core.Tests` in CI: the isolated test data root is now
+  set from a module initializer before any type caches `AppPaths.DataRoot`, so
+  the artist-attribution tests no longer run against the real user data
+  directory (or share leftover rows) depending on test ordering.
 
 ## [0.41.8] - 2026-09-16
 
@@ -3496,8 +3507,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   favorite endpoint while retaining the local profile cache.
 - Remote artist and album favorite changes are now mirrored through matching
   profile-scoped server endpoints as well.
-- The HyperFidel Server connection dialog now loads available server profiles and
-  lets the user select the profile used for this connection.
+- The HyperFidel Server connection dialog now loads available server profiles
+  and lets the user select the profile used for this connection.
 - Recent playback history is synchronized in the background with the selected
   server profile and merged back on other clients, keeping profile-based
   recommendations consistent across devices.
@@ -3669,12 +3680,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Similarity vectors are retained in a five-minute in-memory cache for fast
   repeated actions, coalesce concurrent loads, emit count/duration diagnostics,
   and are invalidated with catalog or preference cache mutations.
-- Added optional versioned acoustic descriptors for similarity ranking. HyperFidel
-  progressively caches energy, brightness/transient activity, and dynamics in
-  provider-local SQLite using a bounded 90-second, 8-kHz mono FFmpeg analysis.
-  Desktop and server warm only four missing tracks per cold similarity load,
-  sequentially with one FFmpeg thread, below-normal priority, and a cooperative
-  delay; failed sources wait seven days before another attempt.
+- Added optional versioned acoustic descriptors for similarity ranking.
+  HyperFidel progressively caches energy, brightness/transient activity, and
+  dynamics in provider-local SQLite using a bounded 90-second, 8-kHz mono FFmpeg
+  analysis. Desktop and server warm only four missing tracks per cold similarity
+  load, sequentially with one FFmpeg thread, below-normal priority, and a
+  cooperative delay; failed sources wait seven days before another attempt.
 - Added an authenticated server endpoint that accepts a bounded opportunistic
   acoustic-analysis batch without exposing source paths or blocking the
   similarity response.
@@ -3728,9 +3739,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
-- Fixed a Library Doctor database-column typo that closed HyperFidel when metadata
-  analysis was refreshed. Analysis failures are now logged and shown in the
-  Settings view instead of escaping from the asynchronous UI event handler.
+- Fixed a Library Doctor database-column typo that closed HyperFidel when
+  metadata analysis was refreshed. Analysis failures are now logged and shown in
+  the Settings view instead of escaping from the asynchronous UI event handler.
 
 ## [0.37.4] - 2026-09-04
 
@@ -3814,8 +3825,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Fixed combined artist-and-title library searches so terms can match across
   different indexed fields, including searches such as “A-Ha Take on Me” in both
   local and connected HyperFidel Server libraries.
-- AI chat now describes connected HyperFidel Server libraries accurately and remote
-  search failures are distinguished from genuine empty results.
+- AI chat now describes connected HyperFidel Server libraries accurately and
+  remote search failures are distinguished from genuine empty results.
 
 ## [0.37.1] - 2026-08-27
 
@@ -4027,9 +4038,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Changed
 
 - Repeated Artists, Albums, and Tracks navigation now reuses a bounded,
-  versioned three-view cache. Remote HyperFidel Server catalogs load concurrently,
-  local catalog work runs away from the UI thread, and artwork, favorite,
-  watcher, and server-version changes invalidate affected snapshots.
+  versioned three-view cache. Remote HyperFidel Server catalogs load
+  concurrently, local catalog work runs away from the UI thread, and artwork,
+  favorite, watcher, and server-version changes invalidate affected snapshots.
 - SQLite schema migration is now performed once per database file and process,
   while track pages use SQL `LIMIT`/`OFFSET` instead of materializing the full
   library. Remote album drill-down uses a dedicated single-album endpoint.
@@ -4053,9 +4064,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
-- Restarting HyperFidel now restores every selectable sidebar content view rather
-  than only a hard-coded subset. This includes Dashboard, Genre Cloud, AI Chat,
-  playlists, saved radio/podcast entries, HyperFidel Server views, and
+- Restarting HyperFidel now restores every selectable sidebar content view
+  rather than only a hard-coded subset. This includes Dashboard, Genre Cloud, AI
+  Chat, playlists, saved radio/podcast entries, HyperFidel Server views, and
   asynchronously loaded Plex libraries; removed entries still fall back safely
   to Tracks.
 - Starting a local title from the calendar's daily listening-history dialog no
@@ -4107,13 +4118,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
-- HyperFidel Server ReplayGain maintenance now runs FFmpeg with one worker thread,
-  below-normal process/CPU priority, low I/O priority, and a short cancellable
-  pause between tracks by default. The thread and pacing limits are configurable
-  so long analyses no longer starve SSH and normal server API traffic. The
-  maintenance pass now retains only album IDs instead of every full track record
-  and updates Lucene in bounded batches, preventing multi-gigabyte server memory
-  growth on large libraries.
+- HyperFidel Server ReplayGain maintenance now runs FFmpeg with one worker
+  thread, below-normal process/CPU priority, low I/O priority, and a short
+  cancellable pause between tracks by default. The thread and pacing limits are
+  configurable so long analyses no longer starve SSH and normal server API
+  traffic. The maintenance pass now retains only album IDs instead of every full
+  track record and updates Lucene in bounded batches, preventing multi-gigabyte
+  server memory growth on large libraries.
 - Unresolved MusicBrainz rating cells now show a localized **Load rating**
   action instead of a narrow dash. Album-detail enrichment retries temporary
   lookup failures up to three times, exposes **Try again** afterward, and keeps
@@ -4156,10 +4167,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   library and every configured HyperFidel Server. Servers expose a separate
   authenticated maintenance endpoint with progress reporting; existing track and
   album ReplayGain values remain untouched.
-- HyperFidel Server connections now load and persist their own **calculate missing
-  ReplayGain during server scans** preference in the server dialog. The desktop
-  scan checkbox is explicitly local, while updated servers apply remote changes
-  immediately and retain them in their editable configuration.
+- HyperFidel Server connections now load and persist their own **calculate
+  missing ReplayGain during server scans** preference in the server dialog. The
+  desktop scan checkbox is explicitly local, while updated servers apply remote
+  changes immediately and retain them in their editable configuration.
 - Each configured HyperFidel Server row now separates **Scan library** from
   **Calculate ReplayGain**. Both target only that server and provide
   server-specific progress and completion status without opening the editor; the
@@ -4224,8 +4235,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   Existing rated recordings receive one automatic enrichment refresh.
 
 - Added persistent personal zero-to-five-star track ratings for local and
-  HyperFidel Server libraries. Shared track tables expose interactive stars, while
-  cached MusicBrainz recording ratings and vote counts can be shown as a
+  HyperFidel Server libraries. Shared track tables expose interactive stars,
+  while cached MusicBrainz recording ratings and vote counts can be shown as a
   selectable column. MusicBrainz lookup prefers embedded recording MBIDs and
   only accepts an unambiguous artist/title/duration fallback; resolved MBIDs
   survive later scans. Personal ratings strongly influence Infinite Mix and
@@ -4272,10 +4283,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Added album names to Dashboard Recently Played cards, with direct album
   navigation for local, HyperFidel Server, and Plex history entries.
 - Extended the unified artist detail page with source-aware tracks from the
-  local library and matching HyperFidel Servers, ordered by album, disc, and track
-  number. Album cards on that page now also offer the existing direct cover
-  search action when artwork is missing, plus the same favorite control and
-  local/HyperFidel Server source badge as the main Albums artwork view.
+  local library and matching HyperFidel Servers, ordered by album, disc, and
+  track number. Album cards on that page now also offer the existing direct
+  cover search action when artwork is missing, plus the same favorite control
+  and local/HyperFidel Server source badge as the main Albums artwork view.
 
 ### Fixed
 
@@ -4352,8 +4363,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Added a unified artist detail page for every non-Plex artist navigation path.
   Its album-style hero shows the artist image, biography/source, rename and
   image-management actions, and an explicit profile refresh, followed by the
-  artist's de-duplicated albums from the local library and all matching HyperFidel
-  Server identities.
+  artist's de-duplicated albums from the local library and all matching
+  HyperFidel Server identities.
 
 - Added a muted grayscale artist-image mosaic behind each Genre Cloud level.
   Images follow the selected genre's recommendations across local and HyperFidel
@@ -4416,11 +4427,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   watchers, and invalidates connected-client caches.
 
 - Added an explicit full metadata refresh for local library directories and
-  HyperFidel Servers. Unlike a normal incremental scan, it re-reads unchanged files
-  with TagLib, reapplies persistent library-only overrides, rebuilds affected
-  album/artist assignments, and refreshes the search index. Remote refreshes use
-  the authenticated `POST /api/scan/metadata` endpoint so older servers reject
-  the unsupported operation instead of silently running a normal scan.
+  HyperFidel Servers. Unlike a normal incremental scan, it re-reads unchanged
+  files with TagLib, reapplies persistent library-only overrides, rebuilds
+  affected album/artist assignments, and refreshes the search index. Remote
+  refreshes use the authenticated `POST /api/scan/metadata` endpoint so older
+  servers reject the unsupported operation instead of silently running a normal
+  scan.
 
 ### Fixed
 
@@ -4515,12 +4527,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Enlarged the Infinite Mix profile dialog, made it resizable, and reserved a
   dedicated right-side gutter so its vertical scrollbar no longer covers labels
   or input content.
-- Fixed remote HyperFidel Server tracks appearing with the local `L` source badge
-  in **Up Next**. Queue rows now retain the registered server context used by
-  the source-aware list that created the queue.
-- Fixed newly assigned HyperFidel Server album covers disappearing after reopening
-  the Genre Cloud or another album list. Remote cover upload, reassignment, and
-  deletion now invalidate the scan-timestamp-based remote album-list cache.
+- Fixed remote HyperFidel Server tracks appearing with the local `L` source
+  badge in **Up Next**. Queue rows now retain the registered server context used
+  by the source-aware list that created the queue.
+- Fixed newly assigned HyperFidel Server album covers disappearing after
+  reopening the Genre Cloud or another album list. Remote cover upload,
+  reassignment, and deletion now invalidate the scan-timestamp-based remote
+  album-list cache.
 - Fixed intermittent 10–30 second UI stalls after assigning local album covers.
   Artwork hashing, file/thumbnail generation, and SQLite attachment now run off
   the UI thread, and the already-updated card no longer triggers a complete
@@ -4645,8 +4658,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   and logs authentication or package-manager failures.
 - Fixed unified artist renaming so renaming either its local or remote identity
   also renames matching identities in the local library and on configured
-  HyperFidel Servers. A local merge decision now selects the equivalent surviving
-  identity for matching server-side merge collisions.
+  HyperFidel Servers. A local merge decision now selects the equivalent
+  surviving identity for matching server-side merge collisions.
 
 ## [0.30.3] - 2026-07-30
 
@@ -4741,17 +4754,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   releases for confirmation. Album and artist search terms are editable before
   every lookup, allowing tag wording such as `Bravo Hits Vol. 42` to be
   simplified to `Bravo Hits 42` while track count and durations still validate
-  the result. HyperFidel stores the selected titles, artists, album, numbering, and
-  MusicBrainz IDs as library-only overrides that survive scans without modifying
-  audio-file tags.
+  the result. HyperFidel stores the selected titles, artists, album, numbering,
+  and MusicBrainz IDs as library-only overrides that survive scans without
+  modifying audio-file tags.
 
 ### Fixed
 
 - Fixed Linux desktop updates being unavailable or attempting to treat the
-  downloaded package as an executable file. HyperFidel now selects the signed DEB,
-  RPM, or Arch package for the current distribution and requests the required
-  package-manager privileges through PolicyKit; CachyOS uses the verified Arch
-  package with `pacman`.
+  downloaded package as an executable file. HyperFidel now selects the signed
+  DEB, RPM, or Arch package for the current distribution and requests the
+  required package-manager privileges through PolicyKit; CachyOS uses the
+  verified Arch package with `pacman`.
 - Fixed metadata correction returning no candidates whenever one local or
   MusicBrainz track duration was unavailable. Release lookup now combines exact
   and relaxed title searches, ranks candidates using title similarity plus all
@@ -4784,16 +4797,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   time; measured, that bought about ten percent, and the remaining work is
   recorded in the roadmap under phase 39e.
 
-- The Dashboard now suggests albums from local and HyperFidel Server libraries by
-  matching album genres against the selected listening-history period. Users can
-  choose the last week, last month, or all history and bias the ranking toward a
-  relaxed, energetic, happy, or melancholic mood. Recommendations default to a
-  tall animated cover stage with perspective-angled neighboring albums and
-  circular navigation; a persisted List/Stage switch restores the user's choice.
+- The Dashboard now suggests albums from local and HyperFidel Server libraries
+  by matching album genres against the selected listening-history period. Users
+  can choose the last week, last month, or all history and bias the ranking
+  toward a relaxed, energetic, happy, or melancholic mood. Recommendations
+  default to a tall animated cover stage with perspective-angled neighboring
+  albums and circular navigation; a persisted List/Stage switch restores the
+  user's choice.
 - Album and artist detail views can now upload local image files directly into
-  HyperFidel's artwork caches. Adjacent trash actions delete album covers or artist
-  images for local and HyperFidel Server libraries, with unified artist-image
-  changes synchronized across matching sources.
+  HyperFidel's artwork caches. Adjacent trash actions delete album covers or
+  artist images for local and HyperFidel Server libraries, with unified
+  artist-image changes synchronized across matching sources.
 
 ## [0.29.4] - 2026-07-28
 
@@ -4813,8 +4827,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Fixed
 
 - Managed DEB server updates now retain the administrator's existing
-  `/etc/hyperfidel-server/appsettings.json` non-interactively instead of failing at
-  a conffile prompt and leaving the updater service incomplete.
+  `/etc/hyperfidel-server/appsettings.json` non-interactively instead of failing
+  at a conffile prompt and leaving the updater service incomplete.
 
 ## [0.29.2] - 2026-07-27
 
@@ -4836,12 +4850,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   time; measured, that bought about ten percent, and the remaining work is
   recorded in the roadmap under phase 39e.
 
-- Added optional Fanart.tv artist thumbnails. HyperFidel uses embedded MusicBrainz
-  artist IDs when available, otherwise accepts only an unambiguous exact
-  MusicBrainz match, and selects the highest-rated HTTPS `artistthumb`. Manually
-  selected images remain protected. The personal API key is session-only in
-  Settings or can be supplied through `FANART_TV_API_KEY`; it is never written
-  to `settings.json`, logs, server requests, or model context.
+- Added optional Fanart.tv artist thumbnails. HyperFidel uses embedded
+  MusicBrainz artist IDs when available, otherwise accepts only an unambiguous
+  exact MusicBrainz match, and selects the highest-rated HTTPS `artistthumb`.
+  Manually selected images remain protected. The personal API key is
+  session-only in Settings or can be supplied through `FANART_TV_API_KEY`; it is
+  never written to `settings.json`, logs, server requests, or model context.
 
 ### Changed
 
@@ -4857,21 +4871,21 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
-- Opening a local or HyperFidel Server album from a unified artist view once again
-  initially filters the album to that artist and shows the option to display all
-  tracks on the album.
+- Opening a local or HyperFidel Server album from a unified artist view once
+  again initially filters the album to that artist and shows the option to
+  display all tracks on the album.
 
 ## [0.29.1] - 2026-07-26
 
 ### Fixed
 
 - macOS now finds FFmpeg and FFprobe installed in common Homebrew, MacPorts,
-  pkgsrc, Fink, and per-user locations even when Finder launches HyperFidel with a
-  minimal `PATH`. When neither tool is installed, HyperFidel downloads matching
-  Intel or Apple Silicon builds into its per-user cache.
-- macOS application bundles now include an `HyperFidel.icns` application icon and
-  declare it in `Info.plist`, so Finder, the Dock, and Launchpad can display the
-  HyperFidel icon.
+  pkgsrc, Fink, and per-user locations even when Finder launches HyperFidel with
+  a minimal `PATH`. When neither tool is installed, HyperFidel downloads
+  matching Intel or Apple Silicon builds into its per-user cache.
+- macOS application bundles now include an `HyperFidel.icns` application icon
+  and declare it in `Info.plist`, so Finder, the Dock, and Launchpad can display
+  the HyperFidel icon.
 - The shared Folder structure navigation item now remains available when no
   local library directory is configured but at least one HyperFidel Server is
   present, allowing server folders to be browsed as the only library source.
@@ -4958,13 +4972,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   time; measured, that bought about ten percent, and the remaining work is
   recorded in the roadmap under phase 39e.
 
-- Added bit-perfect DSF playback over DoP through direct ALSA on Linux. HyperFidel
-  bypasses FFmpeg and PCM processing, adds alternating standard DoP markers to
-  the unchanged DSD payload, and opens the device at the derived carrier rate
-  (for example 176.4 kHz for DSD64). The persisted, localized DoP preference and
-  forced DSD-to-PCM conversion are mutually exclusive. Local files and
-  authenticated HyperFidel Server streams both use this path; remote DSF data is
-  read incrementally through HTTP byte ranges.
+- Added bit-perfect DSF playback over DoP through direct ALSA on Linux.
+  HyperFidel bypasses FFmpeg and PCM processing, adds alternating standard DoP
+  markers to the unchanged DSD payload, and opens the device at the derived
+  carrier rate (for example 176.4 kHz for DSD64). The persisted, localized DoP
+  preference and forced DSD-to-PCM conversion are mutually exclusive. Local
+  files and authenticated HyperFidel Server streams both use this path; remote
+  DSF data is read incrementally through HTTP byte ranges.
 - Fixed Linux DoP seeking so an ALSA reset cannot race with an in-flight output
   write; buffered pre-seek DSD blocks are discarded and marker framing restarts
   cleanly at the selected position.
@@ -4978,9 +4992,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Fixed noise during Linux DSF playback by honoring the DSF format chunk's bit
   order. Common LSB-first DSF payload bytes are now bit-reversed before native
   ALSA DSD or DoP output, whose chronological DSD bits are MSB-first.
-- Added direct ALSA playback for local and HyperFidel-Server-streamed uncompressed
-  stereo DFF/DSDIFF on Linux. It prefers native `DSD_U32_BE`, falls back to DoP,
-  supports seeking, and preserves DFF's already MSB-first payload order.
+- Added direct ALSA playback for local and HyperFidel-Server-streamed
+  uncompressed stereo DFF/DSDIFF on Linux. It prefers native `DSD_U32_BE`, falls
+  back to DoP, supports seeking, and preserves DFF's already MSB-first payload
+  order.
 - Updated the project documentation to present Linux as a packaged desktop
   player with bridge-free native DSF/DFF output through ALSA, including its
   runtime requirements and portable, DEB, RPM, and Arch Linux downloads.
@@ -5045,10 +5060,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   recorded in the roadmap under phase 39e.
 
 - Added Matroska Audio (`.mka`) files to library scanning, desktop file
-  recognition, and HyperFidel Server streaming. Chaptered MKA albums are expanded
-  into individually searchable and playable tracks with embedded chapter tags
-  and boundaries. Library-only chapter-title corrections persist across scans
-  without modifying the MKA file.
+  recognition, and HyperFidel Server streaming. Chaptered MKA albums are
+  expanded into individually searchable and playable tracks with embedded
+  chapter tags and boundaries. Library-only chapter-title corrections persist
+  across scans without modifying the MKA file.
 
 ### Fixed
 
@@ -5085,8 +5100,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   configured HyperFidel Servers and to unify artist identities consistently with
   the shared Artists view, with lightweight fallbacks for older servers.
 - Unified artist rows now use available profile images and biographies from
-  either their local or HyperFidel Server identity; newly downloaded profile data
-  and manually selected images are synchronized to every matching source.
+  either their local or HyperFidel Server identity; newly downloaded profile
+  data and manually selected images are synchronized to every matching source.
 
 ## [0.26.5] - 2026-07-15
 
@@ -5110,8 +5125,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - Added an Appearance option for maximized startup; when disabled, HyperFidel
   restores the last normal main-window size and on-screen position.
-- Added the connected HyperFidel Server version to each server row and allowed the
-  startup update notification to launch the existing verified update flow
+- Added the connected HyperFidel Server version to each server row and allowed
+  the startup update notification to launch the existing verified update flow
   directly.
 
 ### Fixed
@@ -5171,8 +5186,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   recorded in the roadmap under phase 39e.
 
 - Desktop updates now relay the same signed release to every reachable,
-  update-enabled HyperFidel Server before launching the Windows installer; failed
-  servers are named and the user can explicitly continue the desktop update.
+  update-enabled HyperFidel Server before launching the Windows installer;
+  failed servers are named and the user can explicitly continue the desktop
+  update.
 
 ### Fixed
 
@@ -5226,8 +5242,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Enlarged the About window, placed its proportionally filled logo in a compact
   vertically cropped header, and reserved a readable minimum height for the
   scrollable license list after adding version and update controls.
-- Restored mixed-playlist actions for HyperFidel Server file and directory nodes in
-  the Folder structure view. Remote folder selections now resolve their
+- Restored mixed-playlist actions for HyperFidel Server file and directory nodes
+  in the Folder structure view. Remote folder selections now resolve their
   registered server track IDs to stable `hyperfidel://` references and use the
   shared local playlist list instead of obsolete hidden server playlists,
   without persisting authenticated stream URLs.
@@ -5254,8 +5270,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - Added build-time desktop/server version reporting and signed GitHub Release
   updates. The About window can check, verify, download, and launch a newer
-  Windows installer; HyperFidel can relay matching DEB/RPM packages to explicitly
-  update-enabled Linux servers without requiring server internet access.
+  Windows installer; HyperFidel can relay matching DEB/RPM packages to
+  explicitly update-enabled Linux servers without requiring server internet
+  access.
 - Added a privileged, fixed-command Linux server updater that independently
   verifies the signed release manifest and package digest before invoking the
   package manager and restarting the service. Remote server updates default to
@@ -5332,11 +5349,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Reorganized contributor instructions around a mandatory completion checklist
   and scoped `AGENTS.md` files for the Windows client, Core, Server, and native
   bridges, keeping subsystem invariants close to the code they govern.
-- Unified matching local and HyperFidel Server artists in the shared Artists view
-  and global search. A combined `L+OS` artist opens one mixed album view across
-  every matching library; every non-Plex artist link—including Recently Played,
-  Dashboard analytics, search, artist info, and now playing—uses the same
-  cross-library drill-down, and Back navigation preserves that combined view.
+- Unified matching local and HyperFidel Server artists in the shared Artists
+  view and global search. A combined `L+OS` artist opens one mixed album view
+  across every matching library; every non-Plex artist link—including Recently
+  Played, Dashboard analytics, search, artist info, and now playing—uses the
+  same cross-library drill-down, and Back navigation preserves that combined
+  view.
 - Toggling the favorite state of a combined artist now applies the change to
   every matching local and HyperFidel Server artist identity.
 - Rebuilt the Dashboard layout to match the new visual direction: Recently
@@ -5384,8 +5402,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The Dashboard favorite counter and Quick Access summary now combine local
   favorite tracks with client-side favorites from every configured HyperFidel
   Server instead of reporting only the local SQLite count.
-- Plex and HyperFidel Server "Test connection" buttons now size to their localized
-  text instead of clipping longer labels.
+- Plex and HyperFidel Server "Test connection" buttons now size to their
+  localized text instead of clipping longer labels.
 
 ## [0.24.0] - 2026-07-08
 
@@ -5429,9 +5447,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Radio playback now refreshes Windows media-overlay metadata after ICY title
   changes and after the station logo has been downloaded into a local SMTC-safe
   cache file.
-- Remote HyperFidel Server compatibility display: each server row in Settings now
-  probes the newer feature endpoints and concretely reports what an older server
-  is missing ("Server does not support: Track facets, Recent albums,
+- Remote HyperFidel Server compatibility display: each server row in Settings
+  now probes the newer feature endpoints and concretely reports what an older
+  server is missing ("Server does not support: Track facets, Recent albums,
   Waveforms").
 - Remote cache management in Settings: shows the combined remote-cache size and
   offers clearing per server or the entire cache (artwork, track, and
@@ -5439,20 +5457,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Server-side scan progress is shown in the sidebar activity line: configured
   servers are polled and an in-progress scan appears as an "Updating … N / M
   files" status without reloading or blocking the current view.
-- MCP tools and the built-in AI chat can now reach remote HyperFidel Server tracks:
-  `search_library` returns results from the local library **and** every
-  configured HyperFidel Server, and the `play`, `queue_append`, `queue_play_next`,
-  and `replace_queue` tools accept the `hyperfidel://serverId/track/trackId`
-  references those results provide. References resolve to the real stream and
-  register full track metadata, so remote playback shows correct
-  transport/history/lyrics. API keys are never exposed to the model (opaque
-  references; keys redacted in output).
+- MCP tools and the built-in AI chat can now reach remote HyperFidel Server
+  tracks: `search_library` returns results from the local library **and** every
+  configured HyperFidel Server, and the `play`, `queue_append`,
+  `queue_play_next`, and `replace_queue` tools accept the
+  `hyperfidel://serverId/track/trackId` references those results provide.
+  References resolve to the real stream and register full track metadata, so
+  remote playback shows correct transport/history/lyrics. API keys are never
+  exposed to the model (opaque references; keys redacted in output).
 
 - Added "Most listened albums" and "Most listened artists" analytics cards to
-  the dashboard alongside Top Genres, merging local, remote HyperFidel Server, and
-  Plex playback. A shared period selector (All time / This year / This month /
-  Last 30 days / Last 7 days) governs all three cards. Album and artist entries
-  link into their own library (local, remote, or Plex).
+  the dashboard alongside Top Genres, merging local, remote HyperFidel Server,
+  and Plex playback. A shared period selector (All time / This year / This month
+  / Last 30 days / Last 7 days) governs all three cards. Album and artist
+  entries link into their own library (local, remote, or Plex).
 - Added a source filter (Tracks / Radio / Podcasts / Remote / Plex) to the daily
   playback-history dialog; only the categories present that day are shown.
 - AI chat messages are now copyable: text is selectable (Ctrl+C) and each user
@@ -5523,8 +5541,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Added an artist-info button beside the artist name in album/track detail
   headers, opening the same biography, image, and rename/merge view used by the
   artist list.
-- Restyled the favorite heart with a warmer HyperFidel-specific color and adjusted
-  glyph across tables, artwork cards, album headers, and the transport bar.
+- Restyled the favorite heart with a warmer HyperFidel-specific color and
+  adjusted glyph across tables, artwork cards, album headers, and the transport
+  bar.
 
 ### Fixed
 
@@ -5547,12 +5566,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
-- Fixed remote HyperFidel Server artist information from the shared Artists view so
-  the info, refresh, rename, and image actions use the clicked row's server
+- Fixed remote HyperFidel Server artist information from the shared Artists view
+  so the info, refresh, rename, and image actions use the clicked row's server
   instead of the previously active server context.
-- Fixed manually selected remote HyperFidel Server artist images disappearing when
-  reopening artist information by assigning stable artist-artwork URLs to the
-  updated row before caching the uploaded image bytes.
+- Fixed manually selected remote HyperFidel Server artist images disappearing
+  when reopening artist information by assigning stable artist-artwork URLs to
+  the updated row before caching the uploaded image bytes.
 - Restored the small thumbnail column in the Artists and Albums table views,
   including for existing saved column masks unless the thumbnail is hidden again
   through the column chooser.
@@ -5598,14 +5617,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   recorded in the roadmap under phase 39e.
 
 - The Tracks search now honours the active facet filters. The **source** facet
-  restricts which sources are searched at all (e.g. with only an HyperFidel Server
-  selected, typing in the search box searches just that server and hides local
-  results), while the favourite, genre, format, and bitrate facets additionally
-  filter the track results. Saving the search as a smart playlist now also
-  stores the search text (new `SearchText` criterion, matched case-insensitively
-  against title, artist, and album), and the smart-playlist editor exposes it as
-  a **Search text contains** field. The **Save smart playlist** action is
-  available whenever a search query or a facet filter is active.
+  restricts which sources are searched at all (e.g. with only an HyperFidel
+  Server selected, typing in the search box searches just that server and hides
+  local results), while the favourite, genre, format, and bitrate facets
+  additionally filter the track results. Saving the search as a smart playlist
+  now also stores the search text (new `SearchText` criterion, matched
+  case-insensitively against title, artist, and album), and the smart-playlist
+  editor exposes it as a **Search text contains** field. The **Save smart
+  playlist** action is available whenever a search query or a facet filter is
+  active.
 - The Folder structure view now groups its content by source: a top-level
   **Local** node (shown only when a local library directory is configured) and
   one node per configured HyperFidel Server (shown only when the server reports
@@ -5614,12 +5634,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   collapsed so every source stays visible at the top. Remote folder file nodes
   play through the authenticated stream URL and carry the same transport
   metadata as remote track rows.
-- Prepared shared local/HyperFidel Server row metadata for common Artists, Albums,
-  Tracks, and search-result library views, including an optional `OS` source
-  column with the server name as tooltip when remote rows are shown.
-- Local playlists can now contain mixed local and HyperFidel Server tracks. Server
-  tracks are persisted as `hyperfidel://` references so authenticated `?key=`
-  stream URLs are still not stored in SQLite.
+- Prepared shared local/HyperFidel Server row metadata for common Artists,
+  Albums, Tracks, and search-result library views, including an optional `OS`
+  source column with the server name as tooltip when remote rows are shown.
+- Local playlists can now contain mixed local and HyperFidel Server tracks.
+  Server tracks are persisted as `hyperfidel://` references so authenticated
+  `?key=` stream URLs are still not stored in SQLite.
 - Search result rows for tracks, albums, and artists now expose the same leading
   favorite heart action as the main library tables.
 - Smart playlists opened from the local playlist group now resolve against the
@@ -5654,8 +5674,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   theme foreground instead of black on the dark surface. The tooltip content is
   an explicit `TextBlock` with a local theme foreground, because a string
   tooltip does not inherit `ToolTip.Foreground` under the default tooltip theme.
-- The Albums table no longer freezes on startup once a remote HyperFidel Server is
-  merged into the library. Building a remote album row's right-click playlist
+- The Albums table no longer freezes on startup once a remote HyperFidel Server
+  is merged into the library. Building a remote album row's right-click playlist
   menu resolved the album's track list through a **synchronous** server request
   on the UI thread while the row was being realized inside the `DataGrid` layout
   pass, blocking the whole table (thread dump: `GetPathsForRow` →
@@ -5728,10 +5748,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   without leaving the view. **Recently added** albums now use the same artwork
   cards as the normal Albums view, so their covers can be changed (search /
   reassign / delete) and albums can be toggled as favorites directly from the
-  dashboard — for local and remote HyperFidel Server albums alike. The **Calendar**
-  and **Top genres** blocks are now visually separated and shown side by side on
-  wide windows (stacking on narrow ones), and Top genres is a modern analytics
-  card with numbered colour-coded rank chips and thin proportional bars.
+  dashboard — for local and remote HyperFidel Server albums alike. The
+  **Calendar** and **Top genres** blocks are now visually separated and shown
+  side by side on wide windows (stacking on narrow ones), and Top genres is a
+  modern analytics card with numbered colour-coded rank chips and thin
+  proportional bars.
 - Added a **Show all** link to the Dashboard's **Recently played** and
   **Recently added** sections. It opens a full-page view of up to 200 entries
   with the same cards and actions as the dashboard strips, and integrates with
@@ -5768,10 +5789,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   now refresh their title/artist from the configured HyperFidel Server metadata,
   and their hover border explicitly uses the current theme accent brush.
 - Added manual artist-image search to the artist-info view opened from a
-  currently playing remote HyperFidel Server track. The shared artist-image search
-  dialog now focuses and selects its editable query on open and starts a new
-  search with Enter, making it easier to change the search text and retry from
-  both track and artist artist-info views.
+  currently playing remote HyperFidel Server track. The shared artist-image
+  search dialog now focuses and selects its editable query on open and starts a
+  new search with Enter, making it easier to change the search text and retry
+  from both track and artist artist-info views.
 - Added an editable artist field to manual album-cover search. Album cover
   lookups now prefill the known album/display artist and send both
   `release:"album"` and `artist:"artist"` to MusicBrainz when the field is set,
@@ -5800,38 +5821,40 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   card hover/cover-reveal styles were scoped to `ListBoxItem` and now also react
   to the card border being hovered, so the shared artwork card animates in the
   dashboard strip and full view too.
-- Fixed the **Up next** queue order when starting a remote HyperFidel Server album
-  whose tracks span two directories (for example a multi-disc release without
-  disc-number tags). Double-clicking a remote track now builds the queue from
-  the actually clicked directory group in its displayed order, matching local
-  albums, instead of rebuilding it from the raw, ungrouped album track list.
-- Improved remote HyperFidel Server playback start latency on ASIO/cwASIO. A remote
-  PCM track (FLAC, MP3, etc.) is no longer treated as a possible native DSD
-  stream when the server metadata already identifies its format, so it skips the
-  two native DSF/DFF header probes (each a wasted HTTP round-trip) and starts
-  through the FFmpeg PCM path directly. This also restores gapless playback for
-  consecutive remote PCM tracks on ASIO/cwASIO, which previously played
-  track-by-track. Tracks with no usable format metadata still fall back to the
-  conservative native-DSD probe.
-- Further reduced remote HyperFidel Server playback start latency on all backends
-  by skipping the separate FFmpeg probe when the server already reports the
-  track's sample rate. The player now builds its technical info from the cached
-  server metadata and only starts the decoder, removing one HTTP round-trip per
-  track (initial start and gapless prefetch); DSD sources and tracks without a
-  reported sample rate still probe as before.
-- Fixed remote HyperFidel Server DSF playback using the FFmpeg PCM path while the
-  transport claimed native DSD output. Remote DSF files now stream natively over
-  HTTP byte ranges to ASIO/cwASIO, and the transport shows **DSD nativ** only
-  after the native DSF player has actually started; malformed or unsupported
-  remote DSF streams fall back to DSD-to-PCM and are labelled accordingly. The
-  remote native path now validates the actual DSF header instead of trusting
-  server metadata, retries transient ASIO driver-load failures while switching
-  from PCM playback, and accepts DSF headers that report 8-bit stored DSD bytes.
-- Added native DFF/DSDIFF playback for remote HyperFidel Server streams. The client
-  now parses the remote DFF chunk structure through HTTP byte-range reads and
-  streams uncompressed DSD data directly to ASIO/cwASIO without downloading the
-  complete file first; DST-compressed DFF remains unsupported and falls back to
-  DSD-to-PCM.
+- Fixed the **Up next** queue order when starting a remote HyperFidel Server
+  album whose tracks span two directories (for example a multi-disc release
+  without disc-number tags). Double-clicking a remote track now builds the queue
+  from the actually clicked directory group in its displayed order, matching
+  local albums, instead of rebuilding it from the raw, ungrouped album track
+  list.
+- Improved remote HyperFidel Server playback start latency on ASIO/cwASIO. A
+  remote PCM track (FLAC, MP3, etc.) is no longer treated as a possible native
+  DSD stream when the server metadata already identifies its format, so it skips
+  the two native DSF/DFF header probes (each a wasted HTTP round-trip) and
+  starts through the FFmpeg PCM path directly. This also restores gapless
+  playback for consecutive remote PCM tracks on ASIO/cwASIO, which previously
+  played track-by-track. Tracks with no usable format metadata still fall back
+  to the conservative native-DSD probe.
+- Further reduced remote HyperFidel Server playback start latency on all
+  backends by skipping the separate FFmpeg probe when the server already reports
+  the track's sample rate. The player now builds its technical info from the
+  cached server metadata and only starts the decoder, removing one HTTP
+  round-trip per track (initial start and gapless prefetch); DSD sources and
+  tracks without a reported sample rate still probe as before.
+- Fixed remote HyperFidel Server DSF playback using the FFmpeg PCM path while
+  the transport claimed native DSD output. Remote DSF files now stream natively
+  over HTTP byte ranges to ASIO/cwASIO, and the transport shows **DSD nativ**
+  only after the native DSF player has actually started; malformed or
+  unsupported remote DSF streams fall back to DSD-to-PCM and are labelled
+  accordingly. The remote native path now validates the actual DSF header
+  instead of trusting server metadata, retries transient ASIO driver-load
+  failures while switching from PCM playback, and accepts DSF headers that
+  report 8-bit stored DSD bytes.
+- Added native DFF/DSDIFF playback for remote HyperFidel Server streams. The
+  client now parses the remote DFF chunk structure through HTTP byte-range reads
+  and streams uncompressed DSD data directly to ASIO/cwASIO without downloading
+  the complete file first; DST-compressed DFF remains unsupported and falls back
+  to DSD-to-PCM.
 - Fixed missing transport waveforms for remote HyperFidel Server tracks when the
   server cannot generate waveform peaks for a format such as DFF. The client now
   falls back to locally analysing the authenticated stream URL with FFmpeg and
@@ -5874,16 +5897,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   behaviour while showing local-file peak data with the active transport accent
   as the played overlay.
 - Added cached waveform peak generation for local HyperFidel tracks and remote
-  HyperFidel Server tracks. The server now exposes per-track waveform data through
-  `GET /api/tracks/{id}/waveform` and stores generated peaks in its data
+  HyperFidel Server tracks. The server now exposes per-track waveform data
+  through `GET /api/tracks/{id}/waveform` and stores generated peaks in its data
   directory.
 - Added sanitized seek diagnostics in `logs/seek.log` for transport clicks, PCM
   decoder replacement, FFmpeg decoder startup, and HyperFidel Server server-side
   seek transcodes so intermittent remote seek failures can be diagnosed without
   writing API keys or Plex tokens to the log.
 - Added an album link to the now-playing transport metadata between title and
-  artist. Local and HyperFidel Server tracks open their normal album track detail
-  view from that link.
+  artist. Local and HyperFidel Server tracks open their normal album track
+  detail view from that link.
 - Added controlled web-browsing tools for the AI chat and external MCP clients:
   `search_web` (via a configurable SearXNG instance), `fetch_page` (readable
   plain text), and `fetch_page_as_markdown`. The MCP server — not the model —
@@ -5893,11 +5916,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   window), redirects are limited and followed manually, responses are size- and
   timeout-capped, non-text content is refused (no arbitrary downloads), an
   optional domain allowlist is supported, and every request is logged to
-  `%LOCALAPPDATA%\HyperFidel\logs\web-browsing.log`. The trusted SearXNG endpoint
-  is exempt from the private-network guard so a LAN/Docker instance works. The
-  SearXNG URL and limits are configurable under Settings → Integration → MCP
-  Server → Web browsing, and each web tool has its own enable/disable toggle
-  (bringing the tool count to 23).
+  `%LOCALAPPDATA%\HyperFidel\logs\web-browsing.log`. The trusted SearXNG
+  endpoint is exempt from the private-network guard so a LAN/Docker instance
+  works. The SearXNG URL and limits are configurable under Settings →
+  Integration → MCP Server → Web browsing, and each web tool has its own
+  enable/disable toggle (bringing the tool count to 23).
 - Added a `get_current_time` tool that returns the current local and UTC date,
   time, day of week, and time-zone name. It is available both to the embedded AI
   chat and to external MCP clients, and has its own enable/disable toggle in
@@ -5948,12 +5971,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Removed the bundled default SearXNG URL from the web-browsing settings so new
   installations start with an empty endpoint and require the user to enter their
   own instance.
-- Fixed Back navigation opening the wrong album after viewing a remote HyperFidel
-  Server album that was opened from the dashboard and then drilling into its
-  artist. Such a remote album was captured as a local album-tracks state and
-  restored through the local path, reopening a local album that merely shared
-  the numeric id. Remote albums are now detected by their catalog source and
-  restored through the remote path regardless of how they were opened.
+- Fixed Back navigation opening the wrong album after viewing a remote
+  HyperFidel Server album that was opened from the dashboard and then drilling
+  into its artist. Such a remote album was captured as a local album-tracks
+  state and restored through the local path, reopening a local album that merely
+  shared the numeric id. Remote albums are now detected by their catalog source
+  and restored through the remote path regardless of how they were opened.
 - Fixed the manual lyrics search/download dialog not appearing while a remote
   HyperFidel Server track is playing. The handler required a local database row
   (looked up by file path), which never matches a remote stream URL, so it
@@ -5998,9 +6021,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   (one or two initials over a deterministic accent-tinted gradient) instead of a
   flat grey rectangle, via the new reusable `InitialsAvatar` control. It is used
   in the album detail header, album/artist artwork cards, and the artist-info
-  image, and looks identical for local and remote (HyperFidel Server) entities. The
-  cover-search action now sits on a subtle scrim at the bottom of empty album
-  covers so it stays readable over the gradient.
+  image, and looks identical for local and remote (HyperFidel Server) entities.
+  The cover-search action now sits on a subtle scrim at the bottom of empty
+  album covers so it stays readable over the gradient.
 - The artist-info view now shows the artist's albums as a wrapped strip of
   clickable cover cards below the biography, so the view reads like a proper
   artist page instead of image-plus-text only. Album covers reuse the initials
@@ -6069,11 +6092,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   playback queue. Filtered, album, folder, playlist, and search-result playback
   still keeps the visible context as the queue.
 - Startup now writes detailed timing diagnostics to
-  `%LOCALAPPDATA%\HyperFidel\logs\startup-timing-latest.log`, including FFmpeg, the
-  initial database open, schema/migration substeps, main-window construction,
-  and background search-index work. The detailed database hook is disabled
-  before the main window opens so normal UI database reads do not flood the log
-  or slow the app down.
+  `%LOCALAPPDATA%\HyperFidel\logs\startup-timing-latest.log`, including FFmpeg,
+  the initial database open, schema/migration substeps, main-window
+  construction, and background search-index work. The detailed database hook is
+  disabled before the main window opens so normal UI database reads do not flood
+  the log or slow the app down.
 - Sidebar accordion chevrons now share one alignment and colour across static
   and dynamically generated navigation groups, and Plex library children use the
   same nav text styling as the other submenu rows.
@@ -6123,10 +6146,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Fixed
 
 - The Dashboard genre statistics (Top genres and the per-day calendar genres)
-  now include remote HyperFidel Server and Plex tracks. Their genre is captured at
-  playback time in a new `play_history.genre` column, so genre stats no longer
-  require a local library row. The calendar's daily total playback time already
-  counted these tracks.
+  now include remote HyperFidel Server and Plex tracks. Their genre is captured
+  at playback time in a new `play_history.genre` column, so genre stats no
+  longer require a local library row. The calendar's daily total playback time
+  already counted these tracks.
 - The now-playing artist button is now enabled while a remote HyperFidel Server
   track plays and opens that artist within the track's server library (instead
   of staying disabled to avoid opening an unrelated local artist).
@@ -6147,22 +6170,22 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   `/etc/hyperfidel-server/appsettings.json`. It is layered on top of the bundled
   defaults at startup, and runtime changes (such as adding a library directory
   through the client) are persisted there instead of to the read-only,
-  root-owned content-root copy under `/usr/lib/hyperfidel-server`, which previously
-  failed with `UnauthorizedAccessException` and is also overwritten on package
-  upgrades.
+  root-owned content-root copy under `/usr/lib/hyperfidel-server`, which
+  previously failed with `UnauthorizedAccessException` and is also overwritten
+  on package upgrades.
 
 ## [0.20.1] - 2026-06-29
 
 ### Fixed
 
 - The Linux HyperFidel Server package no longer crashes on startup
-  (`UnauthorizedAccessException` / `SIGABRT`) when run as the `hyperfidel-server`
-  systemd service. The service user has no writable home, so resolving the data
-  directory via `$HOME/.local/share` failed. The data directory can now be
-  overridden with the `HYPERFIDEL_DATA_DIR` environment variable; the systemd unit
-  sets it to `/var/lib/hyperfidel-server` (created via `StateDirectory` and the
-  package post-install) so the database, caches, and artwork are stored in a
-  dedicated service-owned directory.
+  (`UnauthorizedAccessException` / `SIGABRT`) when run as the
+  `hyperfidel-server` systemd service. The service user has no writable home, so
+  resolving the data directory via `$HOME/.local/share` failed. The data
+  directory can now be overridden with the `HYPERFIDEL_DATA_DIR` environment
+  variable; the systemd unit sets it to `/var/lib/hyperfidel-server` (created
+  via `StateDirectory` and the package post-install) so the database, caches,
+  and artwork are stored in a dedicated service-owned directory.
 - Plex folder browsing now shows tracks whose files have no title tag. Such
   tracks are returned by Plex with an empty title (common for audio-book folders
   containing files like `001.mp3`) and were dropped by the empty-title filter,
@@ -6189,45 +6212,46 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   time; measured, that bought about ten percent, and the remaining work is
   recorded in the roadmap under phase 39e.
 
-- Remote HyperFidel Server Tracks now caches the downloaded full track list under
-  `%LOCALAPPDATA%\HyperFidel\remote-track-cache\` and reuses it while the server's
-  `LibraryChangedAt` scan timestamp is unchanged, so revisiting the Tracks view
-  no longer re-downloads the whole library. The cache key includes the API key
-  (cached playback URLs embed it) and client-side favourites are re-applied
-  after loading so toggling a favourite is never masked by stale cached flags.
+- Remote HyperFidel Server Tracks now caches the downloaded full track list
+  under `%LOCALAPPDATA%\HyperFidel\remote-track-cache\` and reuses it while the
+  server's `LibraryChangedAt` scan timestamp is unchanged, so revisiting the
+  Tracks view no longer re-downloads the whole library. The cache key includes
+  the API key (cached playback URLs embed it) and client-side favourites are
+  re-applied after loading so toggling a favourite is never masked by stale
+  cached flags.
 
 ### Fixed
 
 - Remote HyperFidel Server folder view loading placeholder now uses the themed
   muted text brush, so the "loading" message is readable on the dark background
   instead of rendering as black text.
-- Remote HyperFidel Server Tracks now loads the unfiltered track list with a large
-  page size instead of 500 rows per request. On a large library (~75k tracks)
-  the old paging issued ~150 sequential HTTP requests and took over a minute, so
-  the Tracks view appeared empty unless the favourites filter (a single request)
-  was active; it now loads the whole library in one or two requests within a
-  couple of seconds.
-- Remote HyperFidel Server Tracks now applies its table columns immediately before
-  binding the loaded rows (matching the local Tracks view) instead of before the
-  async server load, so the DataGrid reliably realizes the rows.
-- Remote HyperFidel Server folder playback now registers full track metadata before
-  queuing streams, so the transport shows title/artist/artwork and enables
-  lyrics, artist info, favourites, and playlist actions like the local folder
-  view.
-- Remote HyperFidel Server folder context menus now route credential-bearing stream
-  URLs through the server playlist provider instead of falling back to
+- Remote HyperFidel Server Tracks now loads the unfiltered track list with a
+  large page size instead of 500 rows per request. On a large library (~75k
+  tracks) the old paging issued ~150 sequential HTTP requests and took over a
+  minute, so the Tracks view appeared empty unless the favourites filter (a
+  single request) was active; it now loads the whole library in one or two
+  requests within a couple of seconds.
+- Remote HyperFidel Server Tracks now applies its table columns immediately
+  before binding the loaded rows (matching the local Tracks view) instead of
+  before the async server load, so the DataGrid reliably realizes the rows.
+- Remote HyperFidel Server folder playback now registers full track metadata
+  before queuing streams, so the transport shows title/artist/artwork and
+  enables lyrics, artist info, favourites, and playlist actions like the local
+  folder view.
+- Remote HyperFidel Server folder context menus now route credential-bearing
+  stream URLs through the server playlist provider instead of falling back to
   queue-only actions, so files and folders can be saved to playlists on that
   server.
-- Remote HyperFidel Server Tracks now explicitly refreshes the table layout after
-  async row binding so the view appears immediately without requiring an
+- Remote HyperFidel Server Tracks now explicitly refreshes the table layout
+  after async row binding so the view appears immediately without requiring an
   unrelated sidebar interaction.
-- Remote HyperFidel Server Tracks now binds rows immediately instead of leaving the
-  table source empty until a deferred layout pass, fixing an initially blank
+- Remote HyperFidel Server Tracks now binds rows immediately instead of leaving
+  the table source empty until a deferred layout pass, fixing an initially blank
   Tracks view.
-- Remote HyperFidel Server folder views now clear stale local folder nodes before
-  loading, show a server-loading placeholder, and cache the server folder-track
-  list under `%LOCALAPPDATA%\HyperFidel\remote-folder-cache\`. The cache is reused
-  until the server reports a newer library-change timestamp.
+- Remote HyperFidel Server folder views now clear stale local folder nodes
+  before loading, show a server-loading placeholder, and cache the server
+  folder-track list under `%LOCALAPPDATA%\HyperFidel\remote-folder-cache\`. The
+  cache is reused until the server reports a newer library-change timestamp.
 - Library accordion headers are no longer treated as navigable views, preventing
   raw `LibraryGroup:...` tags from replacing the content title.
 - HyperFidel Server scan status now exposes `LibraryChangedAt`, a persisted Unix
@@ -6278,8 +6302,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Fixed
 
 - Automatic FFmpeg download on Windows now stores downloaded binaries in
-  `%LOCALAPPDATA%\HyperFidel\ffmpeg` instead of the application install directory,
-  so setup installations under `Program Files` work without elevation.
+  `%LOCALAPPDATA%\HyperFidel\ffmpeg` instead of the application install
+  directory, so setup installations under `Program Files` work without
+  elevation.
 - On first start or after a missing/corrupt output configuration, HyperFidel now
   creates and selects a `Default` WASAPI output profile using the Windows
   default multimedia output device so playback can work without manual device
@@ -6319,7 +6344,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   biography/image from Wikipedia or Last.fm on the client, then cached on the
   server (consistent with the existing artwork/biography upload pattern). A new
   `INowPlayingMetadataProvider` abstraction with local and HyperFidel Server
-  implementations (`HyperFidel/NowPlayingMetadataProviders.cs`) drives both flows.
+  implementations (`HyperFidel/NowPlayingMetadataProviders.cs`) drives both
+  flows.
 - New server endpoints `GET`/`PUT /api/tracks/{id}/lyrics` cache per-track
   lyrics; the remote track DTO now also carries the primary `ArtistId` so the
   client can resolve and cache the playing track's artist profile.
@@ -6342,28 +6368,29 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   in-library navigation.
 
 - Added a shared local/remote library catalog provider layer in the Windows
-  client. Local `AudioDatabase` rows and remote HyperFidel Server responses now map
-  into common artist, album, and track models before reaching the reusable UI
-  masks.
-- Remote HyperFidel Server album drill-downs now use the shared album-track detail
-  surface with the local-style album header, cover actions, favorite toggle, and
-  grouped track tables.
+  client. Local `AudioDatabase` rows and remote HyperFidel Server responses now
+  map into common artist, album, and track models before reaching the reusable
+  UI masks.
+- Remote HyperFidel Server album drill-downs now use the shared album-track
+  detail surface with the local-style album header, cover actions, favorite
+  toggle, and grouped track tables.
 - Remote HyperFidel Server album drill-downs opened from a selected artist now
   initially show only that artist's tracks and expose the same "show all album
   tracks" checkbox as local albums.
 - Back navigation from remote HyperFidel Server album details now preserves the
   remote server context instead of restoring the same numeric album ID against
   the local library.
-- Remote HyperFidel Server albums and artists now support artwork management from
-  the Windows client. The client runs the existing cover/artist-image searches,
-  uploads the selected image bytes to the server, and the server stores them in
-  its local artwork caches without performing external artwork lookups itself.
-- Remote HyperFidel Server artist biographies can now be refreshed from the Windows
-  client. Last.fm or Wikipedia requests run on the client, then the server
-  stores only the resulting cached biography, source URL, language, and optional
-  image bytes.
-- Remote HyperFidel Server artist-info views now expose the same rename/merge and
-  Wikimedia image-search actions as local artists. Renames and merges are
+- Remote HyperFidel Server albums and artists now support artwork management
+  from the Windows client. The client runs the existing cover/artist-image
+  searches, uploads the selected image bytes to the server, and the server
+  stores them in its local artwork caches without performing external artwork
+  lookups itself.
+- Remote HyperFidel Server artist biographies can now be refreshed from the
+  Windows client. Last.fm or Wikipedia requests run on the client, then the
+  server stores only the resulting cached biography, source URL, language, and
+  optional image bytes.
+- Remote HyperFidel Server artist-info views now expose the same rename/merge
+  and Wikimedia image-search actions as local artists. Renames and merges are
   committed through the server and rebuild the server Lucene index.
 - Local playlists now appear under the Local node in the Library sidebar. Each
   configured HyperFidel Server now exposes server-side playlists under its own
@@ -6411,25 +6438,25 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Settings navigation child items now keep normal title casing even when their
   parent group heading is uppercase.
 - HyperFidel Server connection settings now live under their own Settings >
-  Library > HyperFidel Server entry instead of Settings > Streaming services or the
-  local directories page.
+  Library > HyperFidel Server entry instead of Settings > Streaming services or
+  the local directories page.
 
 ### Fixed
 
-- Remote HyperFidel Server (and other HTTP-streamed) tracks now start much faster.
-  FFmpeg/ffprobe were blocking on their default 5-second / 5 MB stream-analysis
-  window on every decoder start over HTTP, which made the first play of a remote
-  track stall for ~5 seconds. The probe window is now capped (with HTTP
-  reconnect resilience) for `http(s)` inputs in the decoder and both PCM probe
-  paths.
-- Seeking within a remote HyperFidel Server track is now near-instant. Previously
-  the client seeked the HTTP stream itself, which for seektable-less files means
-  FFmpeg binary-searches via many range round-trips (~5 seconds). The client now
-  requests the stream with `?ss=<seconds>` and the server seeks the local file
-  and transcodes from that offset (fast local seek), so the client decodes the
-  offset stream from position 0. Plex and other HTTP sources keep client-side
-  seeking. The server stream/transcode is also now stopped promptly when the
-  client disconnects (e.g. on a rapid re-seek).
+- Remote HyperFidel Server (and other HTTP-streamed) tracks now start much
+  faster. FFmpeg/ffprobe were blocking on their default 5-second / 5 MB
+  stream-analysis window on every decoder start over HTTP, which made the first
+  play of a remote track stall for ~5 seconds. The probe window is now capped
+  (with HTTP reconnect resilience) for `http(s)` inputs in the decoder and both
+  PCM probe paths.
+- Seeking within a remote HyperFidel Server track is now near-instant.
+  Previously the client seeked the HTTP stream itself, which for seektable-less
+  files means FFmpeg binary-searches via many range round-trips (~5 seconds).
+  The client now requests the stream with `?ss=<seconds>` and the server seeks
+  the local file and transcodes from that offset (fast local seek), so the
+  client decodes the offset stream from position 0. Plex and other HTTP sources
+  keep client-side seeking. The server stream/transcode is also now stopped
+  promptly when the client disconnects (e.g. on a rapid re-seek).
 - The Library/sidebar sections again collapse and expand reliably. The sidebar
   navigation list is now backed by a non-virtualizing panel; the previous
   virtualizing panel recycled item containers and lost the per-item visibility
@@ -6450,27 +6477,28 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The sidebar accordion collapse chevrons now line up vertically across section
   headers and collapsible library groups; the section-header right padding was
   matched to the navigation-item padding so the arrows are flush.
-- Double-clicking a track in a remote HyperFidel Server album now plays the track
-  instead of navigating to an unrelated local album. The remote track list no
-  longer leaves the album view-mode toggle visible, and the album drill-down no
-  longer mistakes a remote track row's ID for a local album ID.
-- Remote HyperFidel Server artist-info buttons now open the selected server artist
-  instead of treating the server artist ID as a local library artist ID.
-- Remote HyperFidel Server album and artist artwork grids now load existing artwork
-  on initial navigation instead of showing placeholders until a later artwork
-  assignment refreshes the rows.
-- The remote HyperFidel Server album artwork button and cover context menu now use
-  the remote server artwork upload path instead of accidentally switching the
-  view to the local album library.
-- Adding the first HyperFidel Server now expands and rebuilds the sidebar section
-  so the configured server appears under the HyperFidel Server header after saving.
+- Double-clicking a track in a remote HyperFidel Server album now plays the
+  track instead of navigating to an unrelated local album. The remote track list
+  no longer leaves the album view-mode toggle visible, and the album drill-down
+  no longer mistakes a remote track row's ID for a local album ID.
+- Remote HyperFidel Server artist-info buttons now open the selected server
+  artist instead of treating the server artist ID as a local library artist ID.
+- Remote HyperFidel Server album and artist artwork grids now load existing
+  artwork on initial navigation instead of showing placeholders until a later
+  artwork assignment refreshes the rows.
+- The remote HyperFidel Server album artwork button and cover context menu now
+  use the remote server artwork upload path instead of accidentally switching
+  the view to the local album library.
+- Adding the first HyperFidel Server now expands and rebuilds the sidebar
+  section so the configured server appears under the HyperFidel Server header
+  after saving.
 - HyperFidel Server scans now run a missing-album-artwork repair pass after full
   scans and use physical source paths for CUE albums, allowing existing embedded
   covers to populate server-side album artwork even when tracks were otherwise
   unchanged.
-- HyperFidel Server album artwork requests now fall back to an on-demand embedded
-  artwork repair for the requested album, so existing file covers can appear
-  without a manual client-side cover assignment.
+- HyperFidel Server album artwork requests now fall back to an on-demand
+  embedded artwork repair for the requested album, so existing file covers can
+  appear without a manual client-side cover assignment.
 - Artwork file caches are now verified against the current application data
   root. If a server database contains artwork rows whose cached image files are
   missing or point to another environment, the original and thumbnail files are
@@ -6481,9 +6509,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The Linux HyperFidel Server project now references the SkiaSharp native Linux
   assets so album-artwork thumbnail generation works in headless deployments
   without requiring an external image conversion tool.
-- HyperFidel Server folder browsing now materializes `/api/folders/tracks` before
-  disposing SQLite, fixing the closed-connection exception that prevented the
-  remote folder structure from loading.
+- HyperFidel Server folder browsing now materializes `/api/folders/tracks`
+  before disposing SQLite, fixing the closed-connection exception that prevented
+  the remote folder structure from loading.
 
 ## [0.15.0] - 2026-06-27
 
@@ -6505,9 +6533,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   time; measured, that bought about ten percent, and the remaining work is
   recorded in the roadmap under phase 39e.
 
-- **HyperFidel.Core** — extracted the cross-platform library layer from the Windows
-  player into a standalone `net8.0` class library. `HyperFidel.Core` contains
-  `AudioDatabase`, `LibraryScanner`, `LibraryWatcherService`,
+- **HyperFidel.Core** — extracted the cross-platform library layer from the
+  Windows player into a standalone `net8.0` class library. `HyperFidel.Core`
+  contains `AudioDatabase`, `LibraryScanner`, `LibraryWatcherService`,
   `TrackSearchIndex`, `FfmpegLocator` (cross-platform; auto-downloads FFmpeg on
   Windows, expects system FFmpeg on Linux/macOS), `FfmpegPcmDecoder`,
   `ParametricEqualizer`, `EqualizerProfile`, `SmartPlaylistCriteria` (now
@@ -6539,35 +6567,37 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   - `GET /api/stream/path?p=` — stream by absolute file path
   - `GET /api/artwork/album/{albumId}?size=` — serve album artwork
   - `GET /api/artwork/track?p=` — serve track artwork by file path
-  - Configured via `appsettings.json` (`HyperFidel:ApiKey`, `HyperFidel:LibraryPaths`,
-    `HyperFidel:ScanOnStartup`, `HyperFidel:ServerName`)
+  - Configured via `appsettings.json` (`HyperFidel:ApiKey`,
+    `HyperFidel:LibraryPaths`, `HyperFidel:ScanOnStartup`,
+    `HyperFidel:ServerName`)
   - Binds to `http://0.0.0.0:5280` by default
 - **Linux server packages** — pushing a version tag also triggers
   `.github/workflows/server-release.yml`, which builds self-contained
   `HyperFidel.Server` binaries for `linux-x64` and `linux-arm64` and adds four
   packages to the same draft GitHub Release:
-  `hyperfidel-server_{version}_amd64.deb`, `hyperfidel-server_{version}_arm64.deb`,
+  `hyperfidel-server_{version}_amd64.deb`,
+  `hyperfidel-server_{version}_arm64.deb`,
   `hyperfidel-server-{version}-1.x86_64.rpm`,
   `hyperfidel-server-{version}-1.aarch64.rpm`. Each package installs to
-  `/usr/lib/hyperfidel-server/`, places a `/usr/bin/hyperfidel-server` symlink, ships
-  a default config at `/etc/hyperfidel-server/appsettings.json` (marked as a
-  conffile so upgrades do not overwrite user edits), and registers a systemd
-  unit `hyperfidel-server.service` running as a dedicated `hyperfidel-server` system
-  user. No .NET runtime is required on the target machine.
+  `/usr/lib/hyperfidel-server/`, places a `/usr/bin/hyperfidel-server` symlink,
+  ships a default config at `/etc/hyperfidel-server/appsettings.json` (marked as
+  a conffile so upgrades do not overwrite user edits), and registers a systemd
+  unit `hyperfidel-server.service` running as a dedicated `hyperfidel-server`
+  system user. No .NET runtime is required on the target machine.
 
 - **HyperFidel Server client** — the Windows player can now connect to remote
-  HyperFidel Server instances running on the local network. Add one or more servers
-  in Settings → Integration (name, URL, API key); each appears as an accordion
-  section in the sidebar. Selecting a server opens an Artists / Albums / Tracks
-  view backed by the server's REST API; double- clicking an artist or album
-  drills down, and double-clicking a track starts playback of that server's
-  audio stream (authenticated HTTP URL passed directly to FFmpeg — no file
-  download required). Album thumbnails are fetched from the server's
+  HyperFidel Server instances running on the local network. Add one or more
+  servers in Settings → Integration (name, URL, API key); each appears as an
+  accordion section in the sidebar. Selecting a server opens an Artists / Albums
+  / Tracks view backed by the server's REST API; double- clicking an artist or
+  album drills down, and double-clicking a track starts playback of that
+  server's audio stream (authenticated HTTP URL passed directly to FFmpeg — no
+  file download required). Album thumbnails are fetched from the server's
   `/api/artwork/album/{id}?size=96` endpoint. The server editor can also load,
   add, remove, and save the remote server's music directories through a
   server-side directory browser, start a server scan, and show live scan
-  progress for large directories. The HyperFidel Server section visibility can be
-  toggled from Settings → Appearance. API keys are stored in `settings.json`
+  progress for large directories. The HyperFidel Server section visibility can
+  be toggled from Settings → Appearance. API keys are stored in `settings.json`
   (the same policy as the embedded AI chat key).
 
 ### Fixed
@@ -6588,8 +6618,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The HyperFidel Server directory browser now shows the current server path in a
   read-only field, uses a `..` list entry for parent navigation, and widens the
   add-directory action so its text is not clipped.
-- On Unix-like HyperFidel Server hosts, the remote directory browser now opens `/`
-  directly instead of showing a Windows-style drive-root view.
+- On Unix-like HyperFidel Server hosts, the remote directory browser now opens
+  `/` directly instead of showing a Windows-style drive-root view.
 
 ## [0.14.0] - 2026-06-26
 
@@ -6616,8 +6646,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   (`.github/workflows/release.yml`), which publishes two self-contained packages
   as a draft GitHub Release: `HyperFidel-{version}-win-x64-Setup.exe` (installer
   with Start Menu entry and uninstaller) and
-  `HyperFidel-{version}-win-x64-Portable.zip` (extract anywhere and run). No .NET
-  installation is required on the target machine. Library data under
+  `HyperFidel-{version}-win-x64-Portable.zip` (extract anywhere and run). No
+  .NET installation is required on the target machine. Library data under
   `%LOCALAPPDATA%\HyperFidel\` is preserved on uninstall.
 
 ## [0.13.0] - 2026-06-26
@@ -7178,9 +7208,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   time; measured, that bought about ten percent, and the remaining work is
   recorded in the roadmap under phase 39e.
 
-- Licensed HyperFidel's original source code and documentation under Apache License
-  2.0, with repository and release copies of `LICENSE`, `NOTICE`, third-party
-  notices, and applicable license texts.
+- Licensed HyperFidel's original source code and documentation under Apache
+  License 2.0, with repository and release copies of `LICENSE`, `NOTICE`,
+  third-party notices, and applicable license texts.
 - Expanded the About dialog with the HyperFidel license, copyright, trademark
   scope, FFmpeg, Steinberg ASIO, and third-party licensing information.
 - Added real-time DSF/DFF-to-PCM playback through exclusive-mode WASAPI. The
@@ -7208,8 +7238,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   rebuild with normalized title values.
 - Fixed search and other text inputs switching to a white focused background
   while retaining white text in the dark theme. Normal, hover, focused,
-  placeholder, and border colors now follow HyperFidel's active light or dark input
-  palette.
+  placeholder, and border colors now follow HyperFidel's active light or dark
+  input palette.
 
 ## [0.5.0] - 2026-06-17
 

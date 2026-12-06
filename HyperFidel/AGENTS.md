@@ -5,8 +5,8 @@ This file applies to the Windows, Linux, and macOS Avalonia desktop client under
 
 > **Offline player.** HyperFidel is now a local-only offline player. All
 > networking was removed: there is no HyperFidel Server, Plex, MCP, AI Chat,
-> mobile web remote, browser audio, radio, podcasts, AirPlay, scrobbling,
-> online cover/artist metadata, cross-device resume or WebDAV upload. The
+> mobile web remote, browser audio, radio, podcasts, AirPlay, scrobbling, online
+> cover/artist metadata, cross-device resume or WebDAV upload. The
 > `HyperFidelServerClient`/`PlexServerClient` types that still appear below are
 > offline, network-free data stand-ins kept only so legacy local settings still
 > load. Any invariant below that mentions a remote source, server, upload,
@@ -19,16 +19,16 @@ This file applies to the Windows, Linux, and macOS Avalonia desktop client under
 - Follow the root mandatory completion checklist. In particular, feature and UI
   changes require `CHANGELOG.md` and usually `README.md`; architectural or
   behavioral changes require this file or the root `AGENTS.md` to be updated.
-- Build with `dotnet build HyperFidel/HyperFidel.csproj` after client changes. Linux
-  and macOS compile the `net10.0` compatibility build; Windows continues to
-  target `net10.0-windows10.0.19041.0`.
+- Build with `dotnet build HyperFidel/HyperFidel.csproj` after client changes.
+  Linux and macOS compile the `net10.0` compatibility build; Windows continues
+  to target `net10.0-windows10.0.19041.0`.
 - New visible text must use `LocalizationManager` and exist in German, English,
   French, Spanish, Russian, Simplified Chinese, and Hindi.
 - `ApplicationCredentialStore` is the only persistent client credential
   container. It uses current-user DPAPI on Windows and AES-GCM plus a
   current-user-only random key file on Linux/macOS. Any remaining credential
-  field must stay `[JsonIgnore]` in JSON settings models and must never appear in
-  caches, logs, diagnostics, documentation examples, or model context.
+  field must stay `[JsonIgnore]` in JSON settings models and must never appear
+  in caches, logs, diagnostics, documentation examples, or model context.
 - Artist information comes only from the local library cache. Online biography
   and image providers were removed; no `FANART_TV_API_KEY` or other provider key
   is read or copied into settings.
@@ -75,10 +75,10 @@ This file applies to the Windows, Linux, and macOS Avalonia desktop client under
   normal Artists/Albums/Tracks view with configured media sources. Reuse the
   existing detail/search/playlist exclusion guard; never present unavailable or
   partial catalogs as empty. Clear it with navigation and route server-only
-  Settings to HyperFidelServers, otherwise Library. Retain its original coordinator
-  Request at normal/cache publication and require IsCurrent before showing
-  guidance. Refresh notice visibility after load admission and invalidation,
-  including the watcher's dispatcher pass.
+  Settings to HyperFidelServers, otherwise Library. Retain its original
+  coordinator Request at normal/cache publication and require IsCurrent before
+  showing guidance. Refresh notice visibility after load admission and
+  invalidation, including the watcher's dispatcher pass.
 
 - Local folder scan guidance stays beside Directories and uses all seven
   languages. A newly selected folder starts the ordinary row scan after source
@@ -198,8 +198,9 @@ This file applies to the Windows, Linux, and macOS Avalonia desktop client under
   partials. Credential-free queue path persistence is decided by the shared,
   tested `HyperFidel.Library.QueuePathPolicy` in Core; never duplicate that URL
   policy in the desktop. Pure, UI-free desktop helpers must be extracted into
-  standalone testable types (for example `HyperFidel.Controls.ArtworkAccentColor`
-  or `HyperFidel.Controls.ListeningTrendGeometry`, covered by `HyperFidel.Tests`)
+  standalone testable types (for example
+  `HyperFidel.Controls.ArtworkAccentColor` or
+  `HyperFidel.Controls.ListeningTrendGeometry`, covered by `HyperFidel.Tests`)
   instead of remaining private `MainWindow` members. Extract further domains as
   new partials rather than letting `MainWindow.xaml.cs` grow again. Build with
   `dotnet build HyperFidel/HyperFidel.csproj` and run
@@ -339,14 +340,14 @@ This file applies to the Windows, Linux, and macOS Avalonia desktop client under
   preserve manual model-name entry, cancel superseded requests, and never show
   response bodies, endpoint URLs, or API keys in status messages or logs.
 - The explicit ReplayGain maintenance action processes the local library and
-  each configured HyperFidel Server sequentially. It polls the shared remote scan
-  status for progress, stops client-side polling when Settings closes, preserves
-  all existing track/album values, and reports servers that do not support or
-  cannot complete the authenticated maintenance request. An already accepted
-  server calculation continues independently on that server.
+  each configured HyperFidel Server sequentially. It polls the shared remote
+  scan status for progress, stops client-side polling when Settings closes,
+  preserves all existing track/album values, and reports servers that do not
+  support or cannot complete the authenticated maintenance request. An already
+  accepted server calculation continues independently on that server.
 - The desktop scan-time ReplayGain checkbox is local-only and says so. Each
-  HyperFidel Server dialog loads its server-owned scan-time preference through the
-  authenticated settings API, disables the control for older servers, and
+  HyperFidel Server dialog loads its server-owned scan-time preference through
+  the authenticated settings API, disables the control for older servers, and
   persists a changed value before saving paths so an automatically triggered
   server scan observes the new setting.
 - Every configured HyperFidel Server row exposes distinct **Scan library** and
@@ -575,8 +576,8 @@ This file applies to the Windows, Linux, and macOS Avalonia desktop client under
   Keep pause, seek, stop, output release, and fallback RAOP lifecycle behavior
   behind that existing player abstraction.
 - Preserve source identity on mixed rows. Remote rows must carry their
-  `HyperFidelServer`, server-side IDs, and authenticated playback metadata; never
-  persist credential-bearing URLs.
+  `HyperFidelServer`, server-side IDs, and authenticated playback metadata;
+  never persist credential-bearing URLs.
 - Playlist context actions for local and HyperFidel Server rows use the shared
   local mixed-playlist list. Remote selections retain playable URLs only for
   queue actions and persist stable `hyperfidel://serverId/track/trackId`
@@ -608,16 +609,16 @@ This file applies to the Windows, Linux, and macOS Avalonia desktop client under
   masks and catalog abstractions. Do not create parallel remote-only UI
   surfaces.
 - Album overview rows are logically coalesced across the local library and all
-  HyperFidel Server providers when normalized artist and trimmed album title match.
-  Mixed rows show `Local+OS` and retain every source-aware provider-local album ID;
-  opening one loads all of those records and uses the shared album folder-group
-  surface to keep physical releases/directories separate. Never discard
-  duplicate track titles because they may be different masterings. Conventional
-  CD/disc directory labels include their parent folder for context, while other
-  groups display the leaf directory rather than a full private path. Dashboard
-  recommendations and Recently Added album displays use the same cross-provider
-  logical identity and carry the complete album-ID set into the shared card
-  navigation.
+  HyperFidel Server providers when normalized artist and trimmed album title
+  match. Mixed rows show `Local+OS` and retain every source-aware provider-local
+  album ID; opening one loads all of those records and uses the shared album
+  folder-group surface to keep physical releases/directories separate. Never
+  discard duplicate track titles because they may be different masterings.
+  Conventional CD/disc directory labels include their parent folder for context,
+  while other groups display the leaf directory rather than a full private path.
+  Dashboard recommendations and Recently Added album displays use the same
+  cross-provider logical identity and carry the complete album-ID set into the
+  shared card navigation.
 - Album catalog/card surfaces, Dashboard album sections, Genre Cloud album
   recommendations, and album search results omit blank or localized explicit
   unknown album titles. This is presentation filtering only: never remove or
@@ -625,23 +626,22 @@ This file applies to the Windows, Linux, and macOS Avalonia desktop client under
   search.
 - Album list caches are versioned when their visibility semantics change.
   Catalog and detail surfaces must not expose provider-local album records that
-  have no remaining indexed tracks; local and updated HyperFidel Server providers
-  enforce the same rule through the shared Core queries.
+  have no remaining indexed tracks; local and updated HyperFidel Server
+  providers enforce the same rule through the shared Core queries.
 - Local directory settings expose both the normal incremental scan and an
   explicit complete metadata refresh. The latter calls
   `LibraryScanner.RefreshMetadataAsync`, remains cancellable, shows per-file
   progress, and warns that unchanged files are re-read and the operation is
   slower. It must never modify source media.
-- The HyperFidel Server connection dialog downloads and restores the authenticated
-  versioned server-library ZIP with transfer progress and explicit destructive
-  confirmation. Restored server paths refresh the dialog; audio files and API
-  credentials are never part of the archive.
-- The shared album artwork card and the compact Dashboard album card bind
-  their title tooltips to the complete album title so truncated labels remain
-  readable across local, unified, Dashboard, Genre Cloud, and HyperFidel Server
-  usages. The Dashboard carousels use the compact card sizes so the hero,
-  covers, and metadata fit a short window; the Albums view keeps the larger
-  cards.
+- The HyperFidel Server connection dialog downloads and restores the
+  authenticated versioned server-library ZIP with transfer progress and explicit
+  destructive confirmation. Restored server paths refresh the dialog; audio
+  files and API credentials are never part of the archive.
+- The shared album artwork card and the compact Dashboard album card bind their
+  title tooltips to the complete album title so truncated labels remain readable
+  across local, unified, Dashboard, Genre Cloud, and HyperFidel Server usages.
+  The Dashboard carousels use the compact card sizes so the hero, covers, and
+  metadata fit a short window; the Albums view keeps the larger cards.
 - Settings places the `Metadata` section as **Review metadata** in the
   **LIBRARY** navigation group. It analyzes physical folders rather than
   existing album rows, because incorrect tags may already have fragmented one
@@ -668,83 +668,84 @@ This file applies to the Windows, Linux, and macOS Avalonia desktop client under
   is a separate opt-in. Never remove anything without that confirmation, and
   invalidate the shared library view cache after a successful removal.
 - The shared Folder structure sidebar item is visible when either local media or
-  at least one HyperFidel Server is configured. Server-only setups must be able to
-  open `ShowUnifiedFolderTreeAsync` without configuring a local directory.
+  at least one HyperFidel Server is configured. Server-only setups must be able
+  to open `ShowUnifiedFolderTreeAsync` without configuring a local directory.
 - The Genre Cloud item follows the same unified-library visibility. It loads the
-  local snapshot and every configured HyperFidel Server concurrently, merges counts
-  by stable taxonomy key, applies client-side remote favorites and cross-source
-  listening-history affinity, and resolves recommendations to ordinary
-  source-aware `ContentRow` track rows. Recommendation scoring lives in the
-  pure, tested `HyperFidel.GenreRecommendationScore`; its tie-break variation must
-  stay deterministic (stable hash, never `HashCode.Combine` or `Random`), and
-  the perceptual background fingerprint lives in
+  local snapshot and every configured HyperFidel Server concurrently, merges
+  counts by stable taxonomy key, applies client-side remote favorites and
+  cross-source listening-history affinity, and resolves recommendations to
+  ordinary source-aware `ContentRow` track rows. Recommendation scoring lives in
+  the pure, tested `HyperFidel.GenreRecommendationScore`; its tie-break
+  variation must stay deterministic (stable hash, never `HashCode.Combine` or
+  `Random`), and the perceptual background fingerprint lives in
   `HyperFidel.Controls.GenreCloudImageFingerprint`. The explanatory hero was
   removed, so the elliptical cloud surface sits directly below the content
   header; drill-down transitions cross-fade the old level and stagger the new
-  count-scaled nodes. Cloud nodes
-  use measured, centered rows with explicit horizontal/vertical gaps and must
-  never overlap; excess rows scroll vertically. Nodes use the shared
-  gold-tinted rounded card, count pill, border, soft shadow, and hover glow;
-  breadcrumbs use the same rounded treatment. The recommendation mode uses the
-  same segmented `ViewModeRadioTheme` controls as the Artists/Albums view
-  selector and switches between the shared track table and source-aware album
-  artwork cards. The cloud surface owns a compact fixed-height main-content row
-  directly below the content header; never overlay it on results or compensate
-  with large result margins, and keep its node viewport small enough that the
-  recommendation table still shows at least one full row in a short window. Mode-button clicks must explicitly update both
+  count-scaled nodes. Cloud nodes use measured, centered rows with explicit
+  horizontal/vertical gaps and must never overlap; excess rows scroll
+  vertically. Nodes use the shared gold-tinted rounded card, count pill, border,
+  soft shadow, and hover glow; breadcrumbs use the same rounded treatment. The
+  recommendation mode uses the same segmented `ViewModeRadioTheme` controls as
+  the Artists/Albums view selector and switches between the shared track table
+  and source-aware album artwork cards. The cloud surface owns a compact
+  fixed-height main-content row directly below the content header; never overlay
+  it on results or compensate with large result margins, and keep its node
+  viewport small enough that the recommendation table still shows at least one
+  full row in a short window. Mode-button clicks must explicitly update both
   radio states and the visible result host. Opening an album recommendation must
-  collapse the cloud surface and use the normal star-sized album detail surface. Its navigation state retains the selected
-  taxonomy key and Tracks/Albums mode so Back restores the same cloud context,
-  selection, and scroll offset. Node labels and font scaling use track counts in
-  Tracks mode and distinct provider-local album counts in Albums mode; changing
-  the mode must rebuild the existing nodes without reloading the libraries. A
-  remote snapshot whose `ParentKey` differs from the requested key is stale
-  taxonomy data and must be rebuilt from that server's track facets. A selected
-  leaf with candidates but no child nodes displays its own name centrally; it is
-  not an empty-library state. The virtual `more-genres` node is localized while
-  its dynamic children retain the actual unmapped library tag names. Each
-  taxonomy level may render up to sixteen recommendation-ranked local and remote
-  artist images as a non-interactive grayscale tile background. Keep it faded
-  beneath a dark veil so node labels retain priority. Scale each image
-  proportionally to fit completely inside its tile instead of center-cropping
-  away substantial parts. Cache only the rendered mosaic for 24 hours under the
-  data root; authenticated remote artwork URLs and API keys must never be
-  written to that cache. The expensive merged nodes plus resolved track/album
-  recommendations are retained separately in a bounded in-memory LRU cache keyed
-  by taxonomy level and configured server identities. Each entry retains the
-  generation of its completed load separately. The key may contain a
-  process-local hash of a server URL for configuration invalidation, but never
-  the URL or API key itself. Runtime rows are never persisted directly;
-  sanitized restart DTOs use the separate preview contract below. Cached levels
-  bind before revalidation; mode switches reuse resolved rows without source
-  requests. Local watcher changes and changed remote `LibraryChangedAt` values
-  increment the generation and reject in-flight cache ownership while retaining
-  completed entries as stale previews. An in-flight load is shared and may
-  finish after its original navigation is cancelled so an immediate return can
-  reuse it. Settings > Appearance exposes an independent clear action for these
-  rendered mosaics. It must not remove source artist images or any other remote
-  artwork cache. The same section persists a background mode of None, Albums, or
-  Artists (default). None must skip image resolution, network downloads, and
-  rendering completely. Albums use the source-aware resolved recommendation
-  album rows. Derive the column count and requested image count from the
-  measured cloud-surface width, capped at 32 images. Dedupe decoded images by
-  perceptual fingerprint so copies reached through different local or server
-  identities are not repeated. Center sparse sets as one balanced row or two
-  balanced rows; never repeat them merely to fill the available slots. A single
-  row uses the complete mosaic height and derives tile width from its actual
-  column count; two rows divide the height evenly. Preserve proportional fitting
-  so this adaptive enlargement never crops or distorts an image. Keep the
-  independent cache-clear action beside the mode selector in Appearance, and
-  persist a zero-to-one opacity setting exposed as a 0–100% slider with a 50%
-  default. Disable that slider while the None mode is selected. The cloud footer
-  starts Infinite Mix from the genres represented by the current level. Below
-  the root, store the selected parent branch in `InfiniteMix.IncludedGenres`; at
-  the root, store every visible root branch. Candidate loading must expand each
-  branch to itself plus every recursive descendant so directly tagged parent
-  tracks and all subgenres participate. Open the normal profile dialog with
-  these includes prefilled, then load those branch snapshots instead of relying
-  on a bounded root snapshot. Reuse the normal initial-mix queue, progress
-  overlay, active-playback preservation, and persistence path.
+  collapse the cloud surface and use the normal star-sized album detail surface.
+  Its navigation state retains the selected taxonomy key and Tracks/Albums mode
+  so Back restores the same cloud context, selection, and scroll offset. Node
+  labels and font scaling use track counts in Tracks mode and distinct
+  provider-local album counts in Albums mode; changing the mode must rebuild the
+  existing nodes without reloading the libraries. A remote snapshot whose
+  `ParentKey` differs from the requested key is stale taxonomy data and must be
+  rebuilt from that server's track facets. A selected leaf with candidates but
+  no child nodes displays its own name centrally; it is not an empty-library
+  state. The virtual `more-genres` node is localized while its dynamic children
+  retain the actual unmapped library tag names. Each taxonomy level may render
+  up to sixteen recommendation-ranked local and remote artist images as a
+  non-interactive grayscale tile background. Keep it faded beneath a dark veil
+  so node labels retain priority. Scale each image proportionally to fit
+  completely inside its tile instead of center-cropping away substantial parts.
+  Cache only the rendered mosaic for 24 hours under the data root; authenticated
+  remote artwork URLs and API keys must never be written to that cache. The
+  expensive merged nodes plus resolved track/album recommendations are retained
+  separately in a bounded in-memory LRU cache keyed by taxonomy level and
+  configured server identities. Each entry retains the generation of its
+  completed load separately. The key may contain a process-local hash of a
+  server URL for configuration invalidation, but never the URL or API key
+  itself. Runtime rows are never persisted directly; sanitized restart DTOs use
+  the separate preview contract below. Cached levels bind before revalidation;
+  mode switches reuse resolved rows without source requests. Local watcher
+  changes and changed remote `LibraryChangedAt` values increment the generation
+  and reject in-flight cache ownership while retaining completed entries as
+  stale previews. An in-flight load is shared and may finish after its original
+  navigation is cancelled so an immediate return can reuse it. Settings >
+  Appearance exposes an independent clear action for these rendered mosaics. It
+  must not remove source artist images or any other remote artwork cache. The
+  same section persists a background mode of None, Albums, or Artists (default).
+  None must skip image resolution, network downloads, and rendering completely.
+  Albums use the source-aware resolved recommendation album rows. Derive the
+  column count and requested image count from the measured cloud-surface width,
+  capped at 32 images. Dedupe decoded images by perceptual fingerprint so copies
+  reached through different local or server identities are not repeated. Center
+  sparse sets as one balanced row or two balanced rows; never repeat them merely
+  to fill the available slots. A single row uses the complete mosaic height and
+  derives tile width from its actual column count; two rows divide the height
+  evenly. Preserve proportional fitting so this adaptive enlargement never crops
+  or distorts an image. Keep the independent cache-clear action beside the mode
+  selector in Appearance, and persist a zero-to-one opacity setting exposed as a
+  0–100% slider with a 50% default. Disable that slider while the None mode is
+  selected. The cloud footer starts Infinite Mix from the genres represented by
+  the current level. Below the root, store the selected parent branch in
+  `InfiniteMix.IncludedGenres`; at the root, store every visible root branch.
+  Candidate loading must expand each branch to itself plus every recursive
+  descendant so directly tagged parent tracks and all subgenres participate.
+  Open the normal profile dialog with these includes prefilled, then load those
+  branch snapshots instead of relying on a bounded root snapshot. Reuse the
+  normal initial-mix queue, progress overlay, active-playback preservation, and
+  persistence path.
 - Matching local and HyperFidel Server artists use
   `ArtistNameNormalizer.CreateComparisonKey` and one `UnifiedArtist` row. Its
   album drill-down combines every matching library while retaining each album's
@@ -755,22 +756,22 @@ This file applies to the Windows, Linux, and macOS Avalonia desktop client under
   drill-down even when the clicked track or row came from only one source. The
   unified row selects available biography and artwork from any matching
   identity. Profile downloads and manual image selections propagate to every
-  matching local and reachable HyperFidel Server identity; automatic profile images
-  must never overwrite a manually selected image. Manual artist-image uploads
-  and deletions propagate through the same identity set. Renaming a local or
-  remote identity likewise renames every normalized matching artist in the local
-  library and on reachable HyperFidel Servers; target-name collisions remain
-  unresolved until the user explicitly chooses a merge. A local merge's survivor
-  choice must be mapped by identity role (current versus existing target) to
-  equivalent collisions on every matching server. Artist rename synchronization
-  captures the original server set and copied connections before its first
-  await. Check configured source identity before lookup, after responses and
-  before every rename or merge. Changed or removed sources report incomplete
-  synchronization; added servers are excluded. Keep accepted data changes
-  independent of view navigation. Do not roll back admitted writes or delete a
-  changed source's artist-list cache. Album and artist detail upload/delete
-  actions route through the owning local or remote artwork provider and use
-  localized labels/tooltips. Plex identities remain separate.
+  matching local and reachable HyperFidel Server identity; automatic profile
+  images must never overwrite a manually selected image. Manual artist-image
+  uploads and deletions propagate through the same identity set. Renaming a
+  local or remote identity likewise renames every normalized matching artist in
+  the local library and on reachable HyperFidel Servers; target-name collisions
+  remain unresolved until the user explicitly chooses a merge. A local merge's
+  survivor choice must be mapped by identity role (current versus existing
+  target) to equivalent collisions on every matching server. Artist rename
+  synchronization captures the original server set and copied connections before
+  its first await. Check configured source identity before lookup, after
+  responses and before every rename or merge. Changed or removed sources report
+  incomplete synchronization; added servers are excluded. Keep accepted data
+  changes independent of view navigation. Do not roll back admitted writes or
+  delete a changed source's artist-list cache. Album and artist detail
+  upload/delete actions route through the owning local or remote artwork
+  provider and use localized labels/tooltips. Plex identities remain separate.
 - Manual artist-image upload/deletion synchronization copies its original server
   set before local work and retains configured source identity. Recheck after
   lookup, before each remote mutation and before cache cleanup; skip
@@ -882,16 +883,16 @@ This file applies to the Windows, Linux, and macOS Avalonia desktop client under
   the artist image at the left and the title, bounded scrollable biography,
   source link, rename, image search/upload/delete, and profile-refresh actions
   at the right without overlap. Its favorite button synchronizes all normalized
-  matching local and HyperFidel Server identities. The album strip below combines
-  matching local and HyperFidel Server identities and de-duplicates equivalent
-  title/year cards while retaining the chosen card's source-aware navigation.
-  Album cards open on double-click and pass their provider-local artist ID/name
-  into the album detail so its initial track list remains artist-scoped and its
-  show-all checkbox is available. The artist detail stays visible until loading
-  finishes, and Back restores that same detail. Refreshing the profile must
-  restore that unified album strip. The normal Back action returns to the
-  originating view in one step; the transport info overlay remains independently
-  closable.
+  matching local and HyperFidel Server identities. The album strip below
+  combines matching local and HyperFidel Server identities and de-duplicates
+  equivalent title/year cards while retaining the chosen card's source-aware
+  navigation. Album cards open on double-click and pass their provider-local
+  artist ID/name into the album detail so its initial track list remains
+  artist-scoped and its show-all checkbox is available. The artist detail stays
+  visible until loading finishes, and Back restores that same detail. Refreshing
+  the profile must restore that unified album strip. The normal Back action
+  returns to the originating view in one step; the transport info overlay
+  remains independently closable.
 - Artist detail reuse must reset all profile-bound controls and owning IDs
   before resolving the next artist, so a missing or slow profile can never show
   the previous artist's image/biography or mutate the previous identity. The
@@ -909,13 +910,13 @@ This file applies to the Windows, Linux, and macOS Avalonia desktop client under
   strip starts below the hero.
 - Artist-detail album cards expose the same missing-artwork cover-search,
   favorite, and source-badge controls as the shared Albums artwork cards.
-  Equivalent local/server albums show `Local+OS`, apply favorite changes to every
-  represented identity, and open their combined logical album detail. Below the
-  album strip, the detail page shows one source-aware local/HyperFidel Server track
-  table ordered by album, disc, and track number. Its rows reuse the normal
-  favorite, source, album-link, context-menu, and double-click playback
-  behavior; track loading must not block profile rendering or discard already
-  loaded album cards when one source fails. That embedded table uses the
+  Equivalent local/server albums show `Local+OS`, apply favorite changes to
+  every represented identity, and open their combined logical album detail.
+  Below the album strip, the detail page shows one source-aware local/HyperFidel
+  Server track table ordered by album, disc, and track number. Its rows reuse
+  the normal favorite, source, album-link, context-menu, and double-click
+  playback behavior; track loading must not block profile rendering or discard
+  already loaded album cards when one source fails. That embedded table uses the
   complete shared Tracks column set and a dedicated `ArtistInfoTracks`
   column-settings key, so header right-click selection, display order, and
   widths persist independently from the main Tracks table.
@@ -1097,22 +1098,22 @@ This file applies to the Windows, Linux, and macOS Avalonia desktop client under
 - Keep long mixed-library row composition off the visible `DataGrid` until the
   result is complete, unless a proven virtualized/paged strategy is used.
 - Use shared typography, brushes, vector icons, control themes, loading helpers,
-  and context-menu patterns from the existing application resources. The
-  desktop default typeface is the bundled `Noto Serif SC`, mapped to the
-  `HyperFidel Serif` alias through `FontManagerOptions` in `Program.cs`, with the
-  bundled `Noto Serif Devanagari` and system `Noto Serif` as fallbacks. Do not
-  restore Inter as the default, and keep the font files under
-  `Assets/Fonts` as `AvaloniaResource` entries so the app never depends on a
-  system font installation.
+  and context-menu patterns from the existing application resources. The desktop
+  default typeface is the bundled `Noto Serif SC`, mapped to the
+  `HyperFidel Serif` alias through `FontManagerOptions` in `Program.cs`, with
+  the bundled `Noto Serif Devanagari` and system `Noto Serif` as fallbacks. Do
+  not restore Inter as the default, and keep the font files under `Assets/Fonts`
+  as `AvaloniaResource` entries so the app never depends on a system font
+  installation.
 - The bulk action bar also offers a genre field. Local rows go through
   `AudioDatabase.SetTrackGenres`; HyperFidel Server rows go through
   `HyperFidelServerClient.UpdateTrackGenreAsync` to that server's
   `PUT /api/tracks/{id}/genre`. Both are library-only overrides that never
   rewrite media files, and failures are reported per selection.
 - The shared content table supports multi-selection for track rows. Selecting
-  more than one local or HyperFidel Server track in a Tracks view reveals the bulk
-  action bar (`BulkEditBar`) with **Mark as favorite**, **Remove favorite**, and
-  a personal-rating selector. Local rows use the transactional
+  more than one local or HyperFidel Server track in a Tracks view reveals the
+  bulk action bar (`BulkEditBar`) with **Mark as favorite**, **Remove
+  favorite**, and a personal-rating selector. Local rows use the transactional
   `AudioDatabase.SetTrackFavorites`/`SetTrackUserRatings`; remote rows update
   the profile-scoped `HyperFidelServerFavorites` container and the server rating
   API. The bar stays hidden for every other entity type or view and must never
@@ -1129,9 +1130,9 @@ This file applies to the Windows, Linux, and macOS Avalonia desktop client under
   `AppSettings.BackupTarget` holds the enable flag, URL, optional sub-folder,
   and user name; the password is overlaid from `ApplicationCredentialStore` and
   stays `[JsonIgnore]`. Only plain `http`/`https` URLs without embedded
-  credentials are accepted (`HyperFidel.Library.BackupTargets`), the upload itself
-  is best effort and never removes the local archive, and credentials must never
-  appear in a URL, a log, or an error message
+  credentials are accepted (`HyperFidel.Library.BackupTargets`), the upload
+  itself is best effort and never removes the local archive, and credentials
+  must never appear in a URL, a log, or an error message
   (`HyperFidel.Library.BackupUploader`). The scheduled and **Back up now** paths
   share `MainWindow.TryUploadBackupAsync`; the explicit **Export library**
   action still writes only the user-chosen local ZIP.
@@ -1175,31 +1176,30 @@ This file applies to the Windows, Linux, and macOS Avalonia desktop client under
   `MainWindow.CrossDeviceResume.cs`. The last audible position is published at
   most every 20 seconds and only through the authenticated, profile-scoped
   `SaveTrackPositionAsync`, and the **Resume** transport action appears only
-  when the pure, tested `HyperFidel.Library.CrossDeviceResume.ShouldOffer` accepts
-  the stored position. Never persist a credential-bearing stream URL for this,
-  never block playback on a publish or fetch failure, and clear the prompt when
-  the now-playing remote row changes.
+  when the pure, tested `HyperFidel.Library.CrossDeviceResume.ShouldOffer`
+  accepts the stored position. Never persist a credential-bearing stream URL for
+  this, never block playback on a publish or fetch failure, and clear the prompt
+  when the now-playing remote row changes.
 - Optional UI motion is governed by `AppSettings.ReduceMotion` through the pure,
   tested `HyperFidel.Controls.MotionPreferences` helper. The Genre Cloud, the
-  Dashboard cover stage, the lyrics view scroll, sidebar/settings selection,
-  the sidebar logo glow, the top-level view surface, the content header and
-  immersive lyrics and segmented view-mode pills must ask that helper instead
-  of building transitions or frame loops directly. Navigation and segmented
-  motion stays brief (at most 200 ms), never blocks loading or ownership
-  checks, and must not run when the preference is reduced.
-  The album and artist artwork grids open the selected card on Enter or Space
-  through `ActivateArtworkCardAsync`, and transport controls keep an
+  Dashboard cover stage, the lyrics view scroll, sidebar/settings selection, the
+  sidebar logo glow, the top-level view surface, the content header and
+  immersive lyrics and segmented view-mode pills must ask that helper instead of
+  building transitions or frame loops directly. Navigation and segmented motion
+  stays brief (at most 200 ms), never blocks loading or ownership checks, and
+  must not run when the preference is reduced. The album and artist artwork
+  grids open the selected card on Enter or Space through
+  `ActivateArtworkCardAsync`, and transport controls keep an
   `AutomationProperties.Name` that matches their localized tooltip.
 
 - Enhanced-LRC word timestamps (`<mm:ss.xx>`) are parsed by
   `LyricsService.ParseLrc` into `TimedLyricLine.Words`, which also strips the
   markers from the line text. The main lyrics view exposes those words through
   `LyricWordViewModel` and lights each word in the accent colour once playback
-  reaches its timestamp. The main lyrics list
-  keeps every line realised and eases its scroll offset to the active line
-  through `MotionPreferences` instead of jumping with `ScrollIntoView`. Plain
-  synchronized lines keep the line-level highlight through `LyricLineSelector`,
-  which is also the word-level selector.
+  reaches its timestamp. The main lyrics list keeps every line realised and
+  eases its scroll offset to the active line through `MotionPreferences` instead
+  of jumping with `ScrollIntoView`. Plain synchronized lines keep the line-level
+  highlight through `LyricLineSelector`, which is also the word-level selector.
 - The lyrics view's **Immersive playback** action shows the same lyrics page in
   a fullscreen window state, hides the sidebar, transport bar and content
   header, and restores the previous window state when the action or the close
@@ -1260,8 +1260,8 @@ This file applies to the Windows, Linux, and macOS Avalonia desktop client under
   similarity reference track. It never touches the database or the network
   itself: the caller supplies the search through `Search` (the editor receives
   it via `ReferenceTrackPicker`), and `MainWindow.SearchReferenceTracksAsync`
-  queries the local index plus every configured HyperFidel Server, returning only
-  credential-free `local`/`server:<id>` identities.
+  queries the local index plus every configured HyperFidel Server, returning
+  only credential-free `local`/`server:<id>` identities.
 
 - The smart-playlist editor (`SmartPlaylistDialog`) must show every stored
   criterion and must never drop a criterion it cannot rebuild from its own input
@@ -1294,14 +1294,19 @@ This file applies to the Windows, Linux, and macOS Avalonia desktop client under
   identities reject legacy potentially incomplete snapshots. Every full-catalog
   disk-cache writer must use strict requests and finish every page successfully.
   Reapply current client favorites after loading cached tracks.
+- Floating frames own the main-window elevation: the sidebar, content panel and
+  transport are inset, rounded and shadowed surfaces over themed backdrop
+  resources. Do not reintroduce full-width bevel lines, acrylic/transparency
+  hints, or per-view frame margins; immersive lyrics must zero and restore the
+  frame chrome through the shared `FrameChrome.For(bool)` helper.
 - Artwork grids are physical objects, not web cards: the album/artist templates
   render a bare cover with a soft drop shadow and a one-pixel light edge, and
   metadata sits directly on the content well. Hover lifts the cover through the
   shared `coverFrame` gold rim instead of growing a border around the whole
-  tile. Other interactive cards use the shared gold gradient hover border.
-  Main sidebar entries carry a source-appropriate shared vector icon; smart
-  playlists use the shared 13-px icon footprint and spacing but retain a
-  dedicated orange vector lightning icon for emphasis.
+  tile. Other interactive cards use the shared gold gradient hover border. Main
+  sidebar entries carry a source-appropriate shared vector icon; smart playlists
+  use the shared 13-px icon footprint and spacing but retain a dedicated orange
+  vector lightning icon for emphasis.
 - Every artwork card that supports double-click navigation also exposes its
   primary entity name as an `EntityLinkButtonTheme` link to the identical
   destination. Link clicks must be handled independently so they neither invoke
@@ -1331,14 +1336,14 @@ This file applies to the Windows, Linux, and macOS Avalonia desktop client under
   through `/usr/bin/pkexec` and the distribution package manager; a downloaded
   package must never be launched as an executable. The client must await the
   privileged package-manager exit and shut down only after exit code zero;
-  authentication cancellation and package-manager failures keep HyperFidel open and
-  are logged.
+  authentication cancellation and package-manager failures keep HyperFidel open
+  and are logged.
 - Tagged macOS releases publish architecture-specific `osx-arm64` and `osx-x64`
   application bundles as installable PKGs, portable ZIPs, and tar archives. The
-  PKG installs `HyperFidel.app` beneath `/Applications`; all package variants must
-  remain required inputs to the signed release manifest. Each bundle must
-  contain `Contents/Resources/HyperFidel.icns` generated from `Logo/icon.png` and
-  referenced by `CFBundleIconFile` in `Info.plist`. macOS automatic updates
+  PKG installs `HyperFidel.app` beneath `/Applications`; all package variants
+  must remain required inputs to the signed release manifest. Each bundle must
+  contain `Contents/Resources/HyperFidel.icns` generated from `Logo/icon.png`
+  and referenced by `CFBundleIconFile` in `Info.plist`. macOS automatic updates
   select the current architecture's signed PKG, verify its digest through
   `ReleaseUpdateService`, and open the verified file through `/usr/bin/open`; do
   not invoke `installer` or request privileges directly.
@@ -1369,23 +1374,24 @@ This file applies to the Windows, Linux, and macOS Avalonia desktop client under
   metadata field without exposing authenticated remote playback URLs. Remote
   HyperFidel Server paths use the configured server name as a prefix.
 - Persisted Up Next entries from HyperFidel Server must use stable
-  `hyperfidel://serverId/track/trackId` references rather than credential-bearing
-  stream URLs. Restore those references asynchronously after startup and resolve
-  them only when playback or metadata requires it. Build and parse these
-  references (and the `hyperfidel-album:serverId:albumId` drag references) only
-  through the tested `HyperFidel.PlaylistReferences`; never inline the format.
-- The single-track **Play more like this** action may combine local and HyperFidel
-  Server similarity vectors, but it must load them asynchronously, resolve each
-  provider-local result through its owning catalog, and keep server URLs and
-  credentials out of feature vectors and persisted identities. Its transient
-  ranked candidates refill through the normal Infinite Mix threshold; stopping
-  or starting a regular mix must clear that transient profile. Quick mood mixes
-  use the same transient continuation path and must begin with the track whose
-  context menu launched the action. Compact vectors use one coalesced
-  five-minute memory cache; unified catalog invalidation must also invalidate
-  this cache, and diagnostics may log only aggregate vector counts and elapsed
-  time, never library metadata. After a similarity or mood mix is queued,
-  navigation must switch to the Up Next view so the generated queue is
+  `hyperfidel://serverId/track/trackId` references rather than
+  credential-bearing stream URLs. Restore those references asynchronously after
+  startup and resolve them only when playback or metadata requires it. Build and
+  parse these references (and the `hyperfidel-album:serverId:albumId` drag
+  references) only through the tested `HyperFidel.PlaylistReferences`; never
+  inline the format.
+- The single-track **Play more like this** action may combine local and
+  HyperFidel Server similarity vectors, but it must load them asynchronously,
+  resolve each provider-local result through its owning catalog, and keep server
+  URLs and credentials out of feature vectors and persisted identities. Its
+  transient ranked candidates refill through the normal Infinite Mix threshold;
+  stopping or starting a regular mix must clear that transient profile. Quick
+  mood mixes use the same transient continuation path and must begin with the
+  track whose context menu launched the action. Compact vectors use one
+  coalesced five-minute memory cache; unified catalog invalidation must also
+  invalidate this cache, and diagnostics may log only aggregate vector counts
+  and elapsed time, never library metadata. After a similarity or mood mix is
+  queued, navigation must switch to the Up Next view so the generated queue is
   immediately visible.
 - Infinite Mix refills own a mix version, captured playback intent and
   preparation lease. Stop, mix pause and replacement cancel publication; guard
@@ -1430,17 +1436,17 @@ This file applies to the Windows, Linux, and macOS Avalonia desktop client under
   not create a tight request loop.
 - Remote album lists are cached by `LibraryChangedAt`, but artwork mutations do
   not advance that scan timestamp. Every successful remote album artwork upload,
-  reassignment, or deletion must therefore call `DeleteHyperFidelAlbumListCache` so
-  Genre Cloud and other later album views reload current artwork metadata.
+  reassignment, or deletion must therefore call `DeleteHyperFidelAlbumListCache`
+  so Genre Cloud and other later album views reload current artwork metadata.
 - Local album artwork writes generate cache files and Skia thumbnails and must
   run off the UI thread through `LocalLibraryCatalogProvider`. After assignment,
   update the bound `ContentRow` in place; do not rebuild the complete unified
   Albums view merely to display the new bitmap. Album detail may reload only its
   compact header row.
 - macOS must configure `AvaloniaNativePlatformOptions.RenderingMode` with OpenGL
-  first and software second. Do not re-enable Metal without verifying HyperFidel's
-  gradient and rounded-surface shaders on both Intel and Apple Silicon Macs;
-  Skia's Metal compiler can reject them after its 300-ms timeout.
+  first and software second. Do not re-enable Metal without verifying
+  HyperFidel's gradient and rounded-surface shaders on both Intel and Apple
+  Silicon Macs; Skia's Metal compiler can reject them after its 300-ms timeout.
 - FFmpeg discovery on macOS must not rely only on the inherited `PATH`, because
   Finder-launched bundles omit common package-manager prefixes. Probe the
   application and per-user cache plus conventional Homebrew, MacPorts, pkgsrc,
@@ -1584,8 +1590,8 @@ This file applies to the Windows, Linux, and macOS Avalonia desktop client under
   rows restore normally; a Plex library tag remains pending while Plex
   navigation loads asynchronously, with Tracks as the temporary/safe fallback.
 - Dashboard Recently Played cards show the persisted album below the artist.
-  When the history identity can resolve a local, HyperFidel Server, or Plex album,
-  the album name opens that source's album detail without triggering card
+  When the history identity can resolve a local, HyperFidel Server, or Plex
+  album, the album name opens that source's album detail without triggering card
   playback. The full Recently Played view must batch-resolve missing local
   history IDs so older entries expose the same artist and album links as newer
   entries.
@@ -1598,16 +1604,16 @@ This file applies to the Windows, Linux, and macOS Avalonia desktop client under
   rating plus cached MusicBrainz recording rating metadata. Personal ratings
   remain editable through the bulk action bar and MCP and are shown in track
   information; the shared track tables no longer expose a personal-rating star
-  column. MusicBrainz lookup runs on
-  the client, prefers the recording MBID, and accepts an artist/title fallback
-  only when optional duration filtering leaves one exact result. Server scans
-  must preserve client-resolved recording MBIDs and all rating fields. Album
-  detail rendering starts a cancellable refresh only after track rows are bound;
-  values fetched within 30 days must not be queried again. Resolve missing MBIDs
-  conservatively and persist every unambiguous identity, then fetch each rating
-  through the direct recording lookup; MusicBrainz batch search rating fields
-  are not reliable enough to cache. De-duplicate known MBIDs across mirrored
-  local/server album rows before issuing direct lookups; use the tested
+  column. MusicBrainz lookup runs on the client, prefers the recording MBID, and
+  accepts an artist/title fallback only when optional duration filtering leaves
+  one exact result. Server scans must preserve client-resolved recording MBIDs
+  and all rating fields. Album detail rendering starts a cancellable refresh
+  only after track rows are bound; values fetched within 30 days must not be
+  queried again. Resolve missing MBIDs conservatively and persist every
+  unambiguous identity, then fetch each rating through the direct recording
+  lookup; MusicBrainz batch search rating fields are not reliable enough to
+  cache. De-duplicate known MBIDs across mirrored local/server album rows before
+  issuing direct lookups; use the tested
   `HyperFidel.MusicBrainzRatingGrouping.Partition` for that case-insensitive
   grouping instead of ad-hoc `GroupBy`/`Guid.TryParse` filters. The rating cell
   displays a localized **Load rating** action before its first lookup, a loading
@@ -1620,11 +1626,11 @@ This file applies to the Windows, Linux, and macOS Avalonia desktop client under
   local/server Lucene document; never replace the row's embedded genre or
   contact MusicBrainz from a normal library scan. A single client-side
   background enrichment worker starts on first playback, covers the local
-  library and every configured HyperFidel Server, and advances only while playback
-  is active and not paused. Album-detail and explicit rating requests increment
-  the foreground gate so the worker yields between requests; all calls still
-  share the MusicBrainz service throttle. Known recording lookups use the 30-day
-  cache lifetime. An unresolved conservative metadata lookup persists its
+  library and every configured HyperFidel Server, and advances only while
+  playback is active and not paused. Album-detail and explicit rating requests
+  increment the foreground gate so the worker yields between requests; all calls
+  still share the MusicBrainz service throttle. Known recording lookups use the
+  30-day cache lifetime. An unresolved conservative metadata lookup persists its
   attempt timestamp and is retried after 90 days. The worker must never block
   the UI thread or run from a normal library scan.
 - Dashboard track recommendations rank compact local per-track candidates
@@ -1641,15 +1647,16 @@ This file applies to the Windows, Linux, and macOS Avalonia desktop client under
   the full recommendation list as its queue, neighboring cards are progressively
   scaled, angled, and faded, and navigation crossfades rotated stage frames.
   Only the centered card shows the play affordance, and
-  `RecommendationStageLayout` always keeps a centered card for short lists.
-  The List view uses compact playable track strips. Clicking a card or strip
-  reuses `PlayTrackFromRowsAsync`, never album navigation. The period/mood
-  filters and the shared stage ReduceMotion, index and ownership guards are
-  unchanged. `AppSettings.DashboardRecommendationStageView` persists the
-  List/Stage switch immediately and defaults to Stage.
+  `RecommendationStageLayout` always keeps a centered card for short lists. The
+  List view uses compact playable track strips. Clicking a card or strip reuses
+  `PlayTrackFromRowsAsync`, never album navigation. The period/mood filters and
+  the shared stage ReduceMotion, index and ownership guards are unchanged.
+  `AppSettings.DashboardRecommendationStageView` persists the List/Stage switch
+  immediately and defaults to Stage.
 - Dashboard favorite counters must use the same currently resolvable local and
-  HyperFidel Server track set as the unified Favorites view; never count raw remote
-  favorite keys from settings without validating current facets and track rows.
+  HyperFidel Server track set as the unified Favorites view; never count raw
+  remote favorite keys from settings without validating current facets and track
+  rows.
 - Dashboard album and track counters represent the same local-plus-HyperFidel
   Server row sets as the shared Albums and Tracks views. Use the remote
   `/api/library/summary` aggregate endpoint, with lightweight-list fallbacks for
@@ -1669,22 +1676,22 @@ This file applies to the Windows, Linux, and macOS Avalonia desktop client under
   styles and must not replace their shadow or rim through pointer-event
   assignments.
 - Audio routing invariants remain: native ASIO/cwASIO DSD is bit-perfect;
-  volume, ReplayGain, PCM boost, and equalization affect PCM paths only.
-  Direct ALSA bypasses the system mixer, so `WindowsEndpointVolumeSynchronizer`
-  mirrors the PipeWire/PulseAudio default sink volume through `pactl` while an
-  `alsa:` profile is selected. The mirror drives the software PCM gain and
-  writes slider changes back to the default sink; it must never claim to be
-  part of the audio path, and OpenAL profiles keep their system-mixed volume.
-  `AlsaHardwareVolume` must set the card's playback mixer to unity and unmute
-  it before every direct ALSA open (PCM and DoP), because a hardware control
-  left low by the system mixer is outside the software volume path and would
-  cap the maximum volume. PCM software gain uses a cubic perceptual curve
-  (`volume³`); bit-perfect DSF/DFF players bypass software gain and must apply
-  the same slider through `AlsaHardwareVolume.SetVolume` so DSD volume is not
-  fixed at full scale. New players must start silent (`_volume = 0`) and receive
-  the prepared volume, or the crossfade's zero, before their first audible
-  buffer; DSD players mute the hardware mixer at creation. Never let a newly
-  created player emit at its default full scale while the outgoing track fades.
+  volume, ReplayGain, PCM boost, and equalization affect PCM paths only. Direct
+  ALSA bypasses the system mixer, so `WindowsEndpointVolumeSynchronizer` mirrors
+  the PipeWire/PulseAudio default sink volume through `pactl` while an `alsa:`
+  profile is selected. The mirror drives the software PCM gain and writes slider
+  changes back to the default sink; it must never claim to be part of the audio
+  path, and OpenAL profiles keep their system-mixed volume. `AlsaHardwareVolume`
+  must set the card's playback mixer to unity and unmute it before every direct
+  ALSA open (PCM and DoP), because a hardware control left low by the system
+  mixer is outside the software volume path and would cap the maximum volume.
+  PCM software gain uses a cubic perceptual curve (`volume³`); bit-perfect
+  DSF/DFF players bypass software gain and must apply the same slider through
+  `AlsaHardwareVolume.SetVolume` so DSD volume is not fixed at full scale. New
+  players must start silent (`_volume = 0`) and receive the prepared volume, or
+  the crossfade's zero, before their first audible buffer; DSD players mute the
+  hardware mixer at creation. Never let a newly created player emit at its
+  default full scale while the outgoing track fades.
 - The persisted DoP preference and forced DSD-to-PCM conversion are mutually
   exclusive. DoP is bit-perfect encapsulation and must bypass PCM gain and
   equalizer processing. Linux local and HTTP-range-streamed stereo DSF DoP uses
@@ -1706,10 +1713,10 @@ This file applies to the Windows, Linux, and macOS Avalonia desktop client under
 - Local `cue://` tracks and `mka://chapter/` tracks both resolve through the
   shared segment-aware PCM playback, waveform, queue, and history paths.
 - Windows-specific code stays in this project and must be excluded from the
-  Linux and macOS targets in `HyperFidel.csproj`. The compatibility types currently
-  live under `Compatibility/Linux`; shared non-Windows PCM playback uses OpenAL,
-  loading `libopenal.so.1` on Linux and the system OpenAL framework on macOS.
-  Linux additionally enumerates direct ALSA `hw:` devices through
+  Linux and macOS targets in `HyperFidel.csproj`. The compatibility types
+  currently live under `Compatibility/Linux`; shared non-Windows PCM playback
+  uses OpenAL, loading `libopenal.so.1` on Linux and the system OpenAL framework
+  on macOS. Linux additionally enumerates direct ALSA `hw:` devices through
   `libasound.so.2` and selectable OpenAL devices through `libopenal.so.1`. The
   output-profile dialog presents these as separate output types and classifies
   persisted profiles by their device ID (`alsa:` means direct ALSA); never mix
@@ -1722,37 +1729,38 @@ This file applies to the Windows, Linux, and macOS Avalonia desktop client under
   preferable to silent conversion, while same-rate runs remain gapless. Before
   opening direct ALSA, temporarily disable the matching PipeWire/PulseAudio card
   profile and restore it on release, including after a crashed process; do not
-  yield to the system mixer while the DAC can be taken exclusively. An `EBUSY` open failure must identify PipeWire/other-process
-  ownership and explain that changing the desktop default does not release the
-  card. The shared device-information window must use ALSA/OpenAL terminology on
-  Linux and must not expose its historical WASAPI labels there. OpenAL requests
-  the source rate when creating the context, then queries the negotiated OpenAL
-  mixer rate and uses that value for FFmpeg decoding and transport output-rate
-  reporting. Compatibility types must not persist credentials in plaintext or
-  claim unavailable WASAPI, ASIO, endpoint-volume, or SMTC capabilities.
+  yield to the system mixer while the DAC can be taken exclusively. An `EBUSY`
+  open failure must identify PipeWire/other-process ownership and explain that
+  changing the desktop default does not release the card. The shared
+  device-information window must use ALSA/OpenAL terminology on Linux and must
+  not expose its historical WASAPI labels there. OpenAL requests the source rate
+  when creating the context, then queries the negotiated OpenAL mixer rate and
+  uses that value for FFmpeg decoding and transport output-rate reporting.
+  Compatibility types must not persist credentials in plaintext or claim
+  unavailable WASAPI, ASIO, endpoint-volume, or SMTC capabilities.
   Cross-platform behavior shared with the server belongs in `HyperFidel.Core`.
 - The Linux target exposes system-media control through MPRIS 2 instead of SMTC.
   `HyperFidel/Compatibility/Linux/MprisMediaTransport.cs` registers
-  `org.mpris.MediaPlayer2.hyperfidel` on the session bus and is compiled only under
-  the `HYPERFIDEL_LINUX` define, because `Tmds.DBus.Protocol` is referenced on
-  Linux only. It connects asynchronously and must stay inert (never throw into
-  playback) when the session bus is unavailable. The non-Windows
-  `WindowsMediaTransportService` forwards to it so the shared transport methods
-  remain the single source of playback state. MPRIS volume changes route through
-  the existing `VolumeSlider`/`ApplySystemVolume` path and are echoed back with
-  `SetVolume`. Never publish a credential-bearing artwork URL (`?key=`, Plex
-  token, user info) through `mpris:artUrl`; gate remote artwork URLs through the
-  shared `QueuePathPolicy.CanPersist`. Remote HyperFidel Server covers must instead
-  use the locally cached `remote-artworks/track-art-<server>-<track>.img` file,
-  and the now-playing media metadata must be refreshed after the asynchronous
-  artwork download completes so the credential-free local file is published.
-  Keep the `VolumeChangeRequested`/`SetVolume` members on the Windows
-  implementation as no-ops so the shared `MainWindow` code compiles for every
-  target.
+  `org.mpris.MediaPlayer2.hyperfidel` on the session bus and is compiled only
+  under the `HYPERFIDEL_LINUX` define, because `Tmds.DBus.Protocol` is
+  referenced on Linux only. It connects asynchronously and must stay inert
+  (never throw into playback) when the session bus is unavailable. The
+  non-Windows `WindowsMediaTransportService` forwards to it so the shared
+  transport methods remain the single source of playback state. MPRIS volume
+  changes route through the existing `VolumeSlider`/`ApplySystemVolume` path and
+  are echoed back with `SetVolume`. Never publish a credential-bearing artwork
+  URL (`?key=`, Plex token, user info) through `mpris:artUrl`; gate remote
+  artwork URLs through the shared `QueuePathPolicy.CanPersist`. Remote
+  HyperFidel Server covers must instead use the locally cached
+  `remote-artworks/track-art-<server>-<track>.img` file, and the now-playing
+  media metadata must be refreshed after the asynchronous artwork download
+  completes so the credential-free local file is published. Keep the
+  `VolumeChangeRequested`/`SetVolume` members on the Windows implementation as
+  no-ops so the shared `MainWindow` code compiles for every target.
 - The Windows installer shortcuts must carry the same `HyperFidel.AudioPlayer`
   application user model ID that `App.xaml.cs` assigns to the process. Windows
-  uses that identity to attribute the SMTC media session to HyperFidel instead of
-  showing an unknown application.
+  uses that identity to attribute the SMTC media session to HyperFidel instead
+  of showing an unknown application.
 - Keep the Linux-only direct `Tmds.DBus.Protocol` dependency at 0.92.0 or newer
   within the compatible package line: its non-blocking observer dispatch avoids
   a shutdown race with Avalonia's stopped UI dispatcher.
