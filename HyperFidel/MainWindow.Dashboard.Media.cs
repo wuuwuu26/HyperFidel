@@ -67,7 +67,7 @@ public partial class MainWindow : Window
 
     private void DashboardBuildMediaOverview(
         List<DailyHistoryEntry> recentlyPlayed,
-        Dictionary<long, string> recentThumbs,
+        Dictionary<string, string> recentThumbs,
         HashSet<long> recentFavorites,
         List<DashboardAlbum> recentAlbums)
     {
@@ -284,16 +284,16 @@ public partial class MainWindow : Window
 
     /// <summary>Builds the horizontal "recently played" strip of compact history cards.</summary>
     /// <param name="entries">Recent, de-duplicated playback-history entries.</param>
-    /// <param name="thumbs">Local album thumbnail paths keyed by album identifier.</param>
+    /// <param name="thumbs">Each track own cover artwork path keyed by track path.</param>
     private void DashboardBuildRecentlyPlayed(
         List<DailyHistoryEntry> entries,
-        Dictionary<long, string> thumbs,
+        Dictionary<string, string> thumbs,
         HashSet<long> favoriteTrackIds)
         => DashboardPanel.Children.Add(DashboardCreateRecentlyPlayedStrip(entries, thumbs, favoriteTrackIds));
 
     private ScrollViewer DashboardCreateRecentlyPlayedStrip(
         List<DailyHistoryEntry> entries,
-        Dictionary<long, string> thumbs,
+        Dictionary<string, string> thumbs,
         HashSet<long> favoriteTrackIds)
     {
         var scroll = new ScrollViewer
@@ -423,12 +423,12 @@ public partial class MainWindow : Window
 
     /// <summary>Builds a compact recently played card for the dashboard strip or full-page history grid.</summary>
     /// <param name="entry">Playback-history entry to render.</param>
-    /// <param name="thumbs">Local album thumbnail paths keyed by album identifier.</param>
+    /// <param name="thumbs">Each track own cover artwork path keyed by track path.</param>
     /// <param name="expandedSpacing">Whether to use the roomier spacing needed by the full-page grid.</param>
     /// <returns>The card control.</returns>
     private Control BuildRecentlyPlayedCard(
         DailyHistoryEntry entry,
-        Dictionary<long, string> thumbs,
+        Dictionary<string, string> thumbs,
         HashSet<long> favoriteTrackIds,
         bool expandedSpacing = false)
     {
@@ -478,7 +478,7 @@ public partial class MainWindow : Window
         };
         artContent.Children.Add(initialsAvatar);
 
-        string? thumbPath = entry.AlbumId is long albumId && thumbs.TryGetValue(albumId, out var path) ? path : null;
+        string? thumbPath = thumbs.TryGetValue(entry.Path, out var path) ? path : null;
         if (!string.IsNullOrEmpty(thumbPath))
         {
             var thumbImage = new Image

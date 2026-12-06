@@ -91,6 +91,45 @@ public sealed class PerTrackArtworkTests
         }
     }
 
+    /// <summary>
+    /// The strict bulk lookup returns each track's own cover and omits tracks
+    /// that only have an album cover, so callers can show a placeholder instead
+    /// of silently falling back to the shared album art.
+    /// </summary>
+    [Fact]
+    public void GetTrackOriginalArtworkByTrackPaths_UsesOnlyEachTracksOwnCover()
+    {
+        var root = Path.Combine(
+            Path.GetTempPath(),
+            $"hyperfidel-strict-art-{Guid.NewGuid():N}");
+        Directory.CreateDirectory(root);
+        var databasePath = Path.Combine(root, "library.db");
+        var withCover = Path.Combine(root, "with.flac");
+        var withoutCover = Path.Combine(root, "without.flac");
+        var cover = new byte[] { 7, 6, 5, 4 };
+        try
+        {
+            using (var db = new AudioDatabase(databasePath))
+            {
+                db.Upsert(CreateTrack(withCover, "Album", cover));
+                db.Upsert(CreateTrack(withoutCover, "Album", null));
+            }
+
+            using var reopened = new AudioDatabase(databasePath);
+            var paths = reopened.GetTrackOriginalArtworkByTrackPaths(
+                new[] { withCover, withoutCover });
+
+            Assert.True(paths.ContainsKey(withCover));
+            Assert.Equal(cover, File.ReadAllBytes(paths[withCover]));
+            Assert.False(paths.ContainsKey(withoutCover));
+        }
+        finally
+        {
+            CoreTestDatabase.ClearPool(databasePath);
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
     private static TrackRecord CreateTrack(
         string path, string album, byte[]? cover) => new()
         {

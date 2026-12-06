@@ -3134,9 +3134,11 @@ responsiveness, not a measured portable first-frame deadline.
      cards use compact 156 × 230 proportions with a 140-px cover; the Recently
      Added carousel uses the compact `DashboardAlbumCardTemplate` (148 × 230,
      140-px cover), while the Albums view keeps the larger shared
-     `AlbumArtworkCardTemplate`. Each shows a local/remote album thumbnail or
-     `InitialsAvatar`, hover play overlay, favorite heart, and an `L`, `OS`, or
-     `P` source badge. Local and remote HyperFidel hearts are toggleable; Plex
+     `AlbumArtworkCardTemplate`. Recently played cards show each track's own
+     embedded cover (`GetTrackOriginalArtworkByTrackPaths`, strict: no album
+     fallback) or `InitialsAvatar`; Recently Added cards still use the album
+     cover. They also show a hover play overlay, favorite heart, and a source
+     badge. Local and remote HyperFidel hearts are toggleable; Plex
      hearts are display-only because Plex favorites are not persisted. A card is
      playable (`IsPlayableHistoryEntry`) when the entry is a music track (media
      type `track`, not radio/podcast) that is either a locally available file or

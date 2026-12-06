@@ -98,10 +98,10 @@ public partial class MainWindow
 
     /// <summary>Sanitized history and recent-album strip inputs.</summary>
     /// <param name="History">History entries with unsafe paths removed.</param>
-    /// <param name="Thumbs">Safe local thumbnail paths.</param>
+    /// <param name="Thumbs">Safe track-cover paths keyed by track path.</param>
     /// <param name="Favorites">Personal favorite track identities.</param>
     /// <param name="Albums">Portable recent albums.</param>
-    private sealed record PreviewMedia(List<DailyHistoryEntry> History, Dictionary<long, string> Thumbs,
+    private sealed record PreviewMedia(List<DailyHistoryEntry> History, Dictionary<string, string> Thumbs,
         HashSet<long> Favorites, List<PreviewAlbum> Albums);
 
     /// <summary>Portable listening and calendar data without authenticated history paths.</summary>

@@ -2578,6 +2578,39 @@ public sealed class AudioDatabase : IDisposable
         return result;
     }
 
+    /// <summary>
+    /// Loads the full-resolution artwork path of each track's own embedded cover,
+    /// keyed by track path. Tracks without their own cover are omitted; the album
+    /// cover is deliberately not used as a fallback.
+    /// </summary>
+    /// <param name="paths">Track paths.</param>
+    /// <returns>Track path to original artwork path, omitting tracks without a cover of their own.</returns>
+    public Dictionary<string, string> GetTrackOriginalArtworkByTrackPaths(IEnumerable<string> paths)
+    {
+        var pathList = paths.Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+        if (pathList.Count == 0)
+            return [];
+        using var cmd = _conn.CreateCommand();
+        var parameters = pathList.Select((path, i) =>
+        {
+            var name = $"$path{i}";
+            Add(cmd, name, path);
+            return name;
+        }).ToList();
+        cmd.CommandText = $"""
+            SELECT t.path, aw.original_path
+            FROM tracks t
+            JOIN artworks aw ON aw.id = t.artwork_id
+            WHERE t.path IN ({string.Join(", ", parameters)})
+              AND aw.original_path IS NOT NULL;
+            """;
+        using var reader = cmd.ExecuteReader();
+        var result = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        while (reader.Read())
+            result[reader.GetString(0)] = reader.GetString(1);
+        return result;
+    }
+
     public List<ArtistInfo> GetArtistsByTrackIds(IEnumerable<long> ids)
     {
         var idList = ids.ToList();
