@@ -46,7 +46,7 @@ public static class ThemeManager
         resources["AppNavSelectedTextBrush"]     = Brush(dark ? "#FFF6E0" : "#2A2418");
         resources["AppPrimaryTextBrush"]         = Brush(dark ? "#F6F0E2" : "#2A2418");
         resources["AppSecondaryTextBrush"]       = Brush(dark ? "#C6BBA2" : "#6A5E44");
-        resources["AppMutedTextBrush"]           = Brush(dark ? "#8A8070" : "#8A7E63");
+        resources["AppMutedTextBrush"]           = Brush(dark ? "#918876" : "#8A7E63");
         resources["AppGridLineBrush"]            = Brush(dark ? "#2A2416" : "#E8DFC8");
         resources["AppColumnHeaderBrush"]        = Brush(dark ? "#E616130C" : "#F7F2E4");
         resources["AppTransportBrush"]           = Brush(dark ? "#F20C0A06" : "#FFFFFF");
@@ -123,16 +123,20 @@ public static class ThemeManager
     private static LinearGradientBrush Gradient(string top, string bottom) =>
         CreateGradient((top, 0), (bottom, 1));
 
-    /// <summary>Creates a vertical three-stop gradient used for the window backdrop.</summary>
-    /// <param name="top">Colour at the top edge.</param>
-    /// <param name="middle">Colour at 55 percent of the height.</param>
-    /// <param name="bottom">Colour at the bottom edge.</param>
+    /// <summary>Creates a diagonal three-stop gradient used for the window backdrop.</summary>
+    /// <param name="top">Colour at the top-left edge.</param>
+    /// <param name="middle">Colour at 55 percent of the diagonal.</param>
+    /// <param name="bottom">Colour at the bottom-right edge.</param>
     /// <returns>The configured brush.</returns>
-    private static LinearGradientBrush Gradient(string top, string middle, string bottom) =>
-        CreateGradient((top, 0), (middle, 0.55), (bottom, 1));
+    private static LinearGradientBrush Gradient(string top, string middle, string bottom)
+    {
+        var brush = CreateGradient((top, 0), (middle, 0.55), (bottom, 1));
+        brush.EndPoint = new RelativePoint(1, 1, RelativeUnit.Relative);
+        return brush;
+    }
 
-    /// <summary>Builds a top-to-bottom gradient from explicit colour stops.</summary>
-    /// <param name="stops">Colour and relative offset pairs, ordered from top to bottom.</param>
+    /// <summary>Builds a gradient from explicit colour stops ordered along the gradient axis.</summary>
+    /// <param name="stops">Colour and relative offset pairs, ordered along the gradient axis.</param>
     /// <returns>The configured brush.</returns>
     private static LinearGradientBrush CreateGradient(params (string Color, double Offset)[] stops)
     {
